@@ -1,0 +1,32 @@
+{
+ "headline_variant": "V5",
+ "rule": "best fit-period excess return E among variants with >= 30 fit trades (PLAN.md section 7)",
+ "fit": {
+  "V1": {
+   "E": 0.7652,
+   "trades": 134,
+   "P": 0.0398
+  },
+  "V2": {
+   "E": 1.4487,
+   "trades": 72,
+   "P": 0.0119
+  },
+  "V3": {
+   "E": 0.5453,
+   "trades": 113,
+   "P": 0.1429
+  },
+  "V4": {
+   "E": 0.8503,
+   "trades": 71,
+   "P": 0.0
+  },
+  "V5": {
+   "E": 2.0473,
+   "trades": 44,
+   "P": 0.0
+  }
+ },
+ "trade_confirmed": true
+}

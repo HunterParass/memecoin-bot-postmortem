@@ -1,0 +1,3898 @@
+{
+"KXCUOMODROPOUT-25|587539": {
+"accept": "n"
+},
+"KXCUOMODROPOUT-25-CSIL|587537": {
+"accept": "n"
+},
+"KXCUOMODROPOUT-25-EADA|587538": {
+"accept": "n"
+},
+"KXEUROVISION-25-UNI|518862": {
+"accept": "n"
+},
+"FEDDECISION-24JUL-H25|502388": {
+"accept": "n"
+},
+"FEDDECISION-24JUN-H25|501307": {
+"accept": "n"
+},
+"FEDDECISION-24MAY-H25|500357": {
+"accept": "n"
+},
+"FEDDECISION-24NOV-C26|504492": {
+"accept": "n"
+},
+"FEDDECISION-24SEP-C26|504070": {
+"accept": "n"
+},
+"KXFEDDECISION-24DEC-H26|504588": {
+"accept": "n"
+},
+"KXFEDDECISION-25DEC-H26|570363": {
+"accept": "n"
+},
+"KXFEDDECISION-25JAN-C26|512323": {
+"accept": "n"
+},
+"KXFEDDECISION-25JAN-H26|512325": {
+"accept": "n"
+},
+"KXFEDDECISION-25JUL-C26|528973": {
+"accept": "n"
+},
+"KXFEDDECISION-25JUL-H26|528975": {
+"accept": "n"
+},
+"KXFEDDECISION-25JUN-C26|521835": {
+"accept": "n"
+},
+"KXFEDDECISION-25JUN-H26|521837": {
+"accept": "n"
+},
+"KXFEDDECISION-25MAR-H26|516011": {
+"accept": "n"
+},
+"KXFEDDECISION-25MAY-C26|519777": {
+"accept": "n"
+},
+"KXFEDDECISION-25MAY-H26|519784": {
+"accept": "n"
+},
+"KXFEDDECISION-25OCT-C26|553811": {
+"accept": "n"
+},
+"KXFEDDECISION-25OCT-H26|553813": {
+"accept": "n"
+},
+"KXFEDDECISION-25SEP-C26|542538": {
+"accept": "n"
+},
+"KXFEDDECISION-25SEP-H26|542540": {
+"accept": "n"
+},
+"KXFEDDECISION-26APR-C26|669661": {
+"accept": "n"
+},
+"KXFEDDECISION-26APR-H26|669663": {
+"accept": "n"
+},
+"KXFEDDECISION-26JAN-C26|601698": {
+"accept": "n"
+},
+"KXFEDDECISION-26JAN-H26|601700": {
+"accept": "n"
+},
+"KXFEDDECISION-26JUL-C26|1654957": {
+"accept": "n"
+},
+"KXFEDDECISION-26JUL-H26|1654959": {
+"accept": "n"
+},
+"KXFEDDECISION-26JUN-C26|906973": {
+"accept": "n"
+},
+"KXFEDDECISION-26JUN-H26|906975": {
+"accept": "n"
+},
+"KXFEDDECISION-26MAR-C26|654413": {
+"accept": "n"
+},
+"KXFEDDECISION-26MAR-H26|654415": {
+"accept": "n"
+},
+"KXFEDDECISION-26OCT-C26|2589811": {
+"accept": "n"
+},
+"KXFEDDECISION-26OCT-H26|2589813": {
+"accept": "n"
+},
+"KXFEDDECISION-26SEP-C26|2252243": {
+"accept": "n"
+},
+"KXFEDDECISION-26SEP-H26|2252245": {
+"accept": "n"
+},
+"KXFLPRIMARY-02D26-AGRE|1282961": {
+"accept": "n"
+},
+"KXFLPRIMARY-02R26-AROG|1282960": {
+"accept": "n"
+},
+"KXFLPRIMARY-03D26-SHAR|1282969": {
+"accept": "n"
+},
+"KXFLPRIMARY-04D26-LHOL|1282977": {
+"accept": "n"
+},
+"KXFLPRIMARY-05R26-JRUT|1282984": {
+"accept": "n"
+},
+"KXFLPRIMARY-06D26-EYON|1282993": {
+"accept": "n"
+},
+"KXFLPRIMARY-07R26-RELI|1283000": {
+"accept": "n"
+},
+"KXFLPRIMARY-09R26-DGRE|1283016": {
+"accept": "n"
+},
+"KXFLPRIMARY-11D26-JPER|1283033": {
+"accept": "n"
+},
+"KXFLPRIMARY-11R26-JSTR|1283032": {
+"accept": "n"
+},
+"KXFLPRIMARY-13D26-LGRA|942401": {
+"accept": "n"
+},
+"KXFLPRIMARY-13R26-ALUN|942400": {
+"accept": "n"
+},
+"KXFLPRIMARY-14R26-MBEL|1283048": {
+"accept": "n"
+},
+"KXFLPRIMARY-16R26-SGRU|1283064": {
+"accept": "n"
+},
+"KXFLPRIMARY-20D26-DSCH|1283097": {
+"accept": "n"
+},
+"KXFLPRIMARY-22R26-CASK|1283112": {
+"accept": "n"
+},
+"KXFLPRIMARY-23D26-LFRA|942409": {
+"accept": "n"
+},
+"KXFLPRIMARY-24D26-OGIL|1283121": {
+"accept": "n"
+},
+"KXFLPRIMARY-25D26-JMOS|1283129": {
+"accept": "n"
+},
+"KXFLPRIMARY-25R26-SSIN|1283128": {
+"accept": "n"
+},
+"KXFLPRIMARY-27D26-EROD|1283145": {
+"accept": "n"
+},
+"BTCMAX100-24-OCT31-100000|512600": {
+"flags": "src;rule",
+"note": "K 'before Dec 1' vs P 'in November'; CF Benchmarks vs Binance",
+"accept": "y"
+},
+"KXALIENS-26|516925": {
+"note": "K title says 2026 but its subtitle is 'Before 2026'; same year 2025",
+"accept": "y"
+},
+"KXATTENDSOTU-AGRE|1321390": {
+"accept": "y",
+"flags": "rule",
+"note": "attendance - K counts any credible report incl. own posts; P physical attendance; P No if postponed"
+},
+"KXATTENDSOTU-AKEN|1386768": {
+"accept": "y",
+"flags": "rule",
+"note": "attendance - K counts any credible report incl. own posts; P physical attendance; P No if postponed"
+},
+"KXATTENDSOTU-AOC|1321393": {
+"accept": "y",
+"flags": "rule",
+"note": "attendance - K counts any credible report incl. own posts; P physical attendance; P No if postponed"
+},
+"KXATTENDSOTU-BTRU|1386769": {
+"accept": "y",
+"flags": "rule",
+"note": "attendance - K counts any credible report incl. own posts; P physical attendance; P No if postponed"
+},
+"KXATTENDSOTU-DROD|1386788": {
+"accept": "y",
+"flags": "rule",
+"note": "attendance - K counts any credible report incl. own posts; P physical attendance; P No if postponed"
+},
+"KXATTENDSOTU-DWHI|1321391": {
+"accept": "y",
+"flags": "rule",
+"note": "attendance - K counts any credible report incl. own posts; P physical attendance; P No if postponed"
+},
+"KXATTENDSOTU-EKIR|1321386": {
+"accept": "y",
+"flags": "rule",
+"note": "attendance - K counts any credible report incl. own posts; P physical attendance; P No if postponed"
+},
+"KXATTENDSOTU-EMUS|1321389": {
+"accept": "y",
+"flags": "rule",
+"note": "attendance - K counts any credible report incl. own posts; P physical attendance; P No if postponed"
+},
+"KXATTENDSOTU-GINF|1321397": {
+"accept": "y",
+"flags": "rule",
+"note": "attendance - K counts any credible report incl. own posts; P physical attendance; P No if postponed"
+},
+"KXATTENDSOTU-GSAN|1386780": {
+"accept": "y",
+"flags": "rule",
+"note": "attendance - K counts any credible report incl. own posts; P physical attendance; P No if postponed"
+},
+"KXATTENDSOTU-IOMA|1386770": {
+"accept": "y",
+"flags": "rule",
+"note": "attendance - K counts any credible report incl. own posts; P physical attendance; P No if postponed"
+},
+"KXATTENDSOTU-ITRU|1386758": {
+"accept": "y",
+"flags": "rule",
+"note": "attendance - K counts any credible report incl. own posts; P physical attendance; P No if postponed"
+},
+"KXATTENDSOTU-JHUA|1321396": {
+"accept": "y",
+"flags": "rule",
+"note": "attendance - K counts any credible report incl. own posts; P physical attendance; P No if postponed"
+},
+"KXATTENDSOTU-JKUS|1321385": {
+"accept": "y",
+"flags": "rule",
+"note": "attendance - K counts any credible report incl. own posts; P physical attendance; P No if postponed"
+},
+"KXATTENDSOTU-JSHE|1386789": {
+"accept": "y",
+"flags": "rule",
+"note": "attendance - K counts any credible report incl. own posts; P physical attendance; P No if postponed"
+},
+"KXATTENDSOTU-KBJ|1386776": {
+"accept": "y",
+"flags": "rule",
+"note": "attendance - K counts any credible report incl. own posts; P physical attendance; P No if postponed"
+},
+"KXATTENDSOTU-KPAT|1386760": {
+"accept": "y",
+"flags": "rule",
+"note": "attendance - K counts any credible report incl. own posts; P physical attendance; P No if postponed"
+},
+"KXATTENDSOTU-MCM|1386781": {
+"accept": "y",
+"flags": "rule",
+"note": "attendance - K counts any credible report incl. own posts; P physical attendance; P No if postponed"
+},
+"KXATTENDSOTU-MMCC|1386759": {
+"accept": "y",
+"flags": "rule",
+"note": "attendance - K counts any credible report incl. own posts; P physical attendance; P No if postponed"
+},
+"KXATTENDSOTU-NMIN|1321387": {
+"accept": "y",
+"flags": "rule",
+"note": "attendance - K counts any credible report incl. own posts; P physical attendance; P No if postponed"
+},
+"KXATTENDSOTU-NPEL|1386739": {
+"accept": "y",
+"flags": "rule",
+"note": "attendance - K counts any credible report incl. own posts; P physical attendance; P No if postponed"
+},
+"KXATTENDSOTU-NSHI|1321388": {
+"accept": "y",
+"flags": "rule",
+"note": "attendance - K counts any credible report incl. own posts; P physical attendance; P No if postponed"
+},
+"KXATTENDSOTU-SBES|1386663": {
+"accept": "y",
+"flags": "rule",
+"note": "attendance - K counts any credible report incl. own posts; P physical attendance; P No if postponed"
+},
+"KXATTENDSOTU-SCOL|1386722": {
+"accept": "y",
+"flags": "rule",
+"note": "attendance - K counts any credible report incl. own posts; P physical attendance; P No if postponed"
+},
+"KXATTENDSOTU-TCAR|1321394": {
+"accept": "y",
+"flags": "rule",
+"note": "attendance - K counts any credible report incl. own posts; P physical attendance; P No if postponed"
+},
+"KXBRPRES-26-ACUR|601836": {
+"accept": "y"
+},
+"KXBRPRES-26-AREB|601832": {
+"accept": "y"
+},
+"KXBRPRES-26-EBOL|601823": {
+"accept": "y"
+},
+"KXBRPRES-26-FH|601821": {
+"accept": "y"
+},
+"KXBRPRES-26-JB|601820": {
+"accept": "y"
+},
+"KXBRPRES-26-MB|601822": {
+"accept": "y"
+},
+"KXBRPRES-26-RCAI|601827": {
+"accept": "y"
+},
+"KXBRPRES-26-RJUN|601824": {
+"accept": "y"
+},
+"KXBRPRES-26-RSAN|601825": {
+"accept": "y"
+},
+"KXBRPRES-26-RZEM|601828": {
+"accept": "y"
+},
+"FEDDECISION-24JAN31-C25|253364": {
+"accept": "y"
+},
+"FEDDECISION-24JAN31-H0|253361": {
+"accept": "y"
+},
+"FEDDECISION-24JUL-C25|502386": {
+"accept": "y"
+},
+"FEDDECISION-24JUN-C25|501305": {
+"accept": "y"
+},
+"FEDDECISION-24MAY-C25|500359": {
+"accept": "y"
+},
+"KXFEDDECISION-24DEC-C25|504586": {
+"accept": "y"
+},
+"KXFEDDECISION-25DEC-C25|570361": {
+"accept": "y"
+},
+"KXFEDDECISION-25MAR-C25|516009": {
+"accept": "y"
+},
+"KXFIRSTSUPERBOWLSONG-26FEB09-BAI|811828": {
+"accept": "y"
+},
+"KXFIRSTSUPERBOWLSONG-26FEB09-LAC|811836": {
+"accept": "y"
+},
+"KXFIRSTSUPERBOWLSONG-26FEB09-LAJ|811843": {
+"accept": "y"
+},
+"KXFIRSTSUPERBOWLSONG-26FEB09-LAM|811831": {
+"accept": "y"
+},
+"KXFIRSTSUPERBOWLSONG-26FEB09-LAS|811847": {
+"accept": "y"
+},
+"KXFIRSTSUPERBOWLSONG-26FEB09-MEP|811844": {
+"accept": "y"
+},
+"KXFIRSTSUPERBOWLSONG-26FEB09-NOM|811846": {
+"accept": "y"
+},
+"KXFIRSTSUPERBOWLSONG-26FEB09-OJI|811842": {
+"accept": "y"
+},
+"KXFIRSTSUPERBOWLSONG-26FEB09-PER|811837": {
+"accept": "y"
+},
+"KXFIRSTSUPERBOWLSONG-26FEB09-TIT|811829": {
+"accept": "y"
+},
+"KXFIRSTSUPERBOWLSONG-26FEB09-TOB|811841": {
+"accept": "y"
+},
+"KXFOMENSINGLES-25-AF|541875": {
+"accept": "y"
+},
+"KXFOMENSINGLES-25-ALE|541867": {
+"accept": "y"
+},
+"KXFOMENSINGLES-25-AZ|541848": {
+"accept": "y"
+},
+"KXFOMENSINGLES-25-BS|541860": {
+"accept": "y"
+},
+"KXFOMENSINGLES-25-CA|541849": {
+"accept": "y"
+},
+"KXFOMENSINGLES-25-CR|541853": {
+"accept": "y"
+},
+"KXFOMENSINGLES-25-DM|541857": {
+"accept": "y"
+},
+"KXFOMENSINGLES-25-FT|541861": {
+"accept": "y"
+},
+"KXFOMENSINGLES-25-HR|541856": {
+"accept": "y"
+},
+"KXFOMENSINGLES-25-JD|541851": {
+"accept": "y"
+},
+"KXFOMENSINGLES-25-JF|541876": {
+"accept": "y"
+},
+"KXFOMENSINGLES-25-JS|541847": {
+"accept": "y"
+},
+"KXFOMENSINGLES-25-LM|541855": {
+"accept": "y"
+},
+"KXFOMENSINGLES-25-ND|541852": {
+"accept": "y"
+},
+"KXFOMENSINGLES-25-TP|541858": {
+"accept": "y"
+},
+"KXGAMEAWARDS-2025-BP|663343": {
+"accept": "n",
+"note": "K is The Game Awards; P is the Steam Awards"
+},
+"KXGAMEAWARDS-2025-COB|663340": {
+"accept": "n",
+"note": "K is The Game Awards; P is the Steam Awards"
+},
+"KXGAMEAWARDS-2025-DS2|663342": {
+"accept": "n",
+"note": "K is The Game Awards; P is the Steam Awards"
+},
+"KXGAMEAWARDS-2025-HAD|663341": {
+"accept": "n",
+"note": "K is The Game Awards; P is the Steam Awards"
+},
+"KXGAMEAWARDS-2025-KING|663346": {
+"accept": "n",
+"note": "K is The Game Awards; P is the Steam Awards"
+},
+"KXLEADEROUT-26-AKHA|524150": {
+"accept": "n"
+},
+"KXLEADEROUT-26-KST|705786": {
+"accept": "n"
+},
+"KXLEADEROUT-26-NMO|705795": {
+"accept": "n"
+},
+"KXLEADEROUT-26-UVO|705790": {
+"accept": "n"
+},
+"KXLEAVEADMIN-26-HLUT|535728": {
+"accept": "n"
+},
+"KXLEAVEADMIN-26-KLEA|535738": {
+"accept": "n"
+},
+"KXLEAVEADMIN-26-MRUB|535734": {
+"accept": "n"
+},
+"KXLEAVEADMIN-26-PBON|535737": {
+"accept": "n"
+},
+"KXLEAVEADMIN-26-PHEG|535731": {
+"accept": "n"
+},
+"KXLEAVEADMIN-26-PNAV|535739": {
+"accept": "n"
+},
+"KXLEAVEADMIN-26-RKEN|535732": {
+"accept": "n"
+},
+"KXLEAVEADMIN-26-SBES|535729": {
+"accept": "n"
+},
+"KXLEAVEADMIN-26-TGAB|535730": {
+"accept": "n"
+},
+"KXMADUROOUT-25-NMAD|658462": {
+"accept": "n"
+},
+"KXMAYORNYCNOMD-25-BL|538935": {
+"accept": "n"
+},
+"KXMAYORNYCNOMD-25-SS|538934": {
+"accept": "n"
+},
+"KXMAYORNYCNOMD-25-ZMY|538933": {
+"accept": "n"
+},
+"KXMAYORNYCPARTY-25-EADA|523977": {
+"accept": "n"
+},
+"KXFOWOMENSINGLES-25-AS|546613": {
+"accept": "y"
+},
+"KXFOWOMENSINGLES-25-CG|546615": {
+"accept": "y"
+},
+"KXFOWOMENSINGLES-25-ES|546621": {
+"accept": "y"
+},
+"KXFOWOMENSINGLES-25-IS|546614": {
+"accept": "y"
+},
+"KXFOWOMENSINGLES-25-JP|546617": {
+"accept": "y"
+},
+"KXFOWOMENSINGLES-25-LOI|546644": {
+"accept": "y"
+},
+"KXFOWOMENSINGLES-25-MA|546616": {
+"accept": "y"
+},
+"KXFOWOMENSINGLES-25-MK|546622": {
+"accept": "y"
+},
+"KXFOWOMENSINGLES-25-QZ|546618": {
+"accept": "y"
+},
+"GAMEAWARDS-2024-AB|513744": {
+"accept": "y"
+},
+"GAMEAWARDS-2024-B|513745": {
+"accept": "y"
+},
+"GAMEAWARDS-2024-BM|513746": {
+"accept": "y"
+},
+"GAMEAWARDS-2024-ER|513747": {
+"accept": "y"
+},
+"GAMEAWARDS-2024-FF7R|513748": {
+"accept": "y"
+},
+"GAMEAWARDS-2024-MR|513749": {
+"accept": "y"
+},
+"KXGRAMAOTY-67-B|513551": {
+"accept": "y"
+},
+"KXGRAMAOTY-67-CC|513549": {
+"accept": "y"
+},
+"KXGRAMAOTY-67-D|513552": {
+"accept": "y"
+},
+"KXGRAMAOTY-67-HMHAS|513553": {
+"accept": "y"
+},
+"KXGRAMAOTY-67-NBS|513548": {
+"accept": "y"
+},
+"KXGRAMAOTY-67-SNS|513550": {
+"accept": "y"
+},
+"KXGRAMAOTY-67-TRAFOAMP|513554": {
+"accept": "y"
+},
+"KXGRAMAOTY-67-TTPD|513555": {
+"accept": "y"
+},
+"KXGRAMBNA-67-BB|518721": {
+"accept": "y"
+},
+"KXGRAMBNA-67-CR|518738": {
+"accept": "y"
+},
+"KXGRAMBNA-67-D|518734": {
+"accept": "y"
+},
+"KXGRAMBNA-67-K|518736": {
+"accept": "y"
+},
+"KXGRAMBNA-67-R|518737": {
+"accept": "y"
+},
+"KXGRAMBNA-67-S|518739": {
+"accept": "y"
+},
+"KXGRAMBNA-67-SC|518733": {
+"accept": "y"
+},
+"KXGRAMBNA-67-TS|518740": {
+"accept": "y"
+},
+"KXGRAMSOTY-67-ABS|513570": {
+"accept": "y"
+},
+"KXGRAMSOTY-67-BOAF|513574": {
+"accept": "y"
+},
+"KXGRAMSOTY-67-DWAS|513575": {
+"accept": "y"
+},
+"KXGRAMSOTY-67-F|513577": {
+"accept": "y"
+},
+"KXGRAMSOTY-67-GLB|513578": {
+"accept": "y"
+},
+"KXGRAMSOTY-67-NLU|513579": {
+"accept": "y"
+},
+"KXGRAMSOTY-67-PPP|513580": {
+"accept": "y"
+},
+"KXGRAMSOTY-67-THE|513581": {
+"accept": "y"
+},
+"KXHONDURASPRES-25-SNAS|668100": {
+"accept": "y"
+},
+"KXINAUG-25-AOC|517694": {
+"accept": "y",
+"flags": "rule",
+"note": "attendance - K reported presence vs P physical attendance"
+},
+"KXINAUG-25-BC|512228": {
+"accept": "y",
+"flags": "rule",
+"note": "attendance - K reported presence vs P physical attendance"
+},
+"KXINAUG-25-BG|518947": {
+"accept": "y",
+"flags": "rule",
+"note": "attendance - K reported presence vs P physical attendance"
+},
+"KXINAUG-25-BN|517036": {
+"accept": "y",
+"flags": "rule",
+"note": "attendance - K reported presence vs P physical attendance"
+},
+"KXINAUG-25-BO|512227": {
+"accept": "y",
+"flags": "rule",
+"note": "attendance - K reported presence vs P physical attendance"
+},
+"KXINAUG-25-EA|518939": {
+"accept": "y",
+"flags": "rule",
+"note": "attendance - K reported presence vs P physical attendance"
+},
+"KXINAUG-25-EM|515763": {
+"accept": "y",
+"flags": "rule",
+"note": "attendance - K reported presence vs P physical attendance"
+},
+"KXINAUG-25-GM|518948": {
+"accept": "y",
+"flags": "rule",
+"note": "attendance - K reported presence vs P physical attendance"
+},
+"KXINAUG-25-GWB|512230": {
+"accept": "y",
+"flags": "rule",
+"note": "attendance - K reported presence vs P physical attendance"
+},
+"KXINAUG-25-HRC|512229": {
+"accept": "y",
+"flags": "rule",
+"note": "attendance - K reported presence vs P physical attendance"
+},
+"KXINAUG-25-JB|512226": {
+"accept": "y",
+"flags": "rule",
+"note": "attendance - K reported presence vs P physical attendance"
+},
+"KXINAUG-25-JBO|518371": {
+"accept": "y",
+"flags": "rule",
+"note": "attendance - K reported presence vs P physical attendance"
+},
+"KXINAUG-25-JC|512235": {
+"accept": "y",
+"flags": "rule",
+"note": "attendance - K reported presence vs P physical attendance"
+},
+"KXINAUG-25-JM|515764": {
+"accept": "y",
+"flags": "rule",
+"note": "attendance - K reported presence vs P physical attendance"
+},
+"KXINAUG-25-JR|515762": {
+"accept": "y",
+"flags": "rule",
+"note": "attendance - K reported presence vs P physical attendance"
+},
+"KXINAUG-25-KH|510893": {
+"accept": "y",
+"flags": "rule",
+"note": "attendance - K reported presence vs P physical attendance"
+},
+"KXINAUG-25-MO|512236": {
+"accept": "y",
+"flags": "rule",
+"note": "attendance - K reported presence vs P physical attendance"
+},
+"KXINAUG-25-MZ|515489": {
+"accept": "y",
+"flags": "rule",
+"note": "attendance - K reported presence vs P physical attendance"
+},
+"KXINAUG-25-NP|512231": {
+"accept": "y",
+"flags": "rule",
+"note": "attendance - K reported presence vs P physical attendance"
+},
+"KXINAUG-25-RG|512237": {
+"accept": "y",
+"flags": "rule",
+"note": "attendance - K reported presence vs P physical attendance"
+},
+"KXINAUG-25-VP|515512": {
+"accept": "y",
+"flags": "rule",
+"note": "attendance - K reported presence vs P physical attendance"
+},
+"KXINAUG-25-VZ|515513": {
+"accept": "y",
+"flags": "rule",
+"note": "attendance - K reported presence vs P physical attendance"
+},
+"KXINAUG-25-XJ|515473": {
+"accept": "y",
+"flags": "rule",
+"note": "attendance - K reported presence vs P physical attendance"
+},
+"KXINDY500-25-AP|542718": {
+"accept": "y"
+},
+"KXINDY500-25-PO|542719": {
+"accept": "y"
+},
+"KXIPO-25-AINTUITION|595365": {
+"accept": "y",
+"flags": "rule",
+"note": "K - S-1 effective, priced or ticker assigned counts; P - first sale of stock completed"
+},
+"KXIPO-25-ANDURIL|595352": {
+"accept": "y",
+"flags": "rule",
+"note": "K - S-1 effective, priced or ticker assigned counts; P - first sale of stock completed"
+},
+"KXIPO-25-ANTHROPIC|595360": {
+"accept": "y",
+"flags": "rule",
+"note": "K - S-1 effective, priced or ticker assigned counts; P - first sale of stock completed"
+},
+"KXIPO-25-ANYSPHERE|595356": {
+"accept": "y",
+"flags": "rule",
+"note": "K - S-1 effective, priced or ticker assigned counts; P - first sale of stock completed"
+},
+"KXIPO-25-BREX|595354": {
+"accept": "y",
+"flags": "rule",
+"note": "K - S-1 effective, priced or ticker assigned counts; P - first sale of stock completed"
+},
+"KXIPO-25-CELONIS|595350": {
+"accept": "y",
+"flags": "rule",
+"note": "K - S-1 effective, priced or ticker assigned counts; P - first sale of stock completed"
+},
+"KXIPO-25-CEREBRAS|595348": {
+"accept": "y",
+"flags": "rule",
+"note": "K - S-1 effective, priced or ticker assigned counts; P - first sale of stock completed"
+},
+"KXIPO-25-DATABRICKS|595364": {
+"accept": "y",
+"flags": "rule",
+"note": "K - S-1 effective, priced or ticker assigned counts; P - first sale of stock completed"
+},
+"KXIPO-25-DEEL|595359": {
+"accept": "y",
+"flags": "rule",
+"note": "K - S-1 effective, priced or ticker assigned counts; P - first sale of stock completed"
+},
+"KXIPO-25-DISCORD|595345": {
+"accept": "y",
+"flags": "rule",
+"note": "K - S-1 effective, priced or ticker assigned counts; P - first sale of stock completed"
+},
+"KXIPO-25-KLARNA|535381": {
+"accept": "y",
+"flags": "rule",
+"note": "K - S-1 effective, priced or ticker assigned counts; P - first sale of stock completed"
+},
+"KXIPO-25-MISTRAL|595358": {
+"accept": "y",
+"flags": "rule",
+"note": "K - S-1 effective, priced or ticker assigned counts; P - first sale of stock completed"
+},
+"KXIPO-25-OPENAI|595353": {
+"accept": "y",
+"flags": "rule",
+"note": "K - S-1 effective, priced or ticker assigned counts; P - first sale of stock completed"
+},
+"KXIPO-25-RAMP|595349": {
+"accept": "y",
+"flags": "rule",
+"note": "K - S-1 effective, priced or ticker assigned counts; P - first sale of stock completed"
+},
+"KXIPO-25-REMOTE|595357": {
+"accept": "y",
+"flags": "rule",
+"note": "K - S-1 effective, priced or ticker assigned counts; P - first sale of stock completed"
+},
+"KXIPO-25-RIP|595347": {
+"accept": "y",
+"flags": "rule",
+"note": "K - S-1 effective, priced or ticker assigned counts; P - first sale of stock completed"
+},
+"KXIPO-25-RIPPLING|595355": {
+"accept": "y",
+"flags": "rule",
+"note": "K - S-1 effective, priced or ticker assigned counts; P - first sale of stock completed"
+},
+"KXIPO-25-SPACEX|595363": {
+"accept": "y",
+"flags": "rule",
+"note": "K - S-1 effective, priced or ticker assigned counts; P - first sale of stock completed"
+},
+"KXIPO-25-STRIPE|595346": {
+"accept": "y",
+"flags": "rule",
+"note": "K - S-1 effective, priced or ticker assigned counts; P - first sale of stock completed"
+},
+"KXIPO-25-VANTA|595351": {
+"accept": "y",
+"flags": "rule",
+"note": "K - S-1 effective, priced or ticker assigned counts; P - first sale of stock completed"
+},
+"KXIPO-25-XAI|595362": {
+"accept": "y",
+"flags": "rule",
+"note": "K - S-1 effective, priced or ticker assigned counts; P - first sale of stock completed"
+},
+"KXLEAVEADMIN-26-DBON|562669": {
+"accept": "y"
+},
+"KXLEAVEADMIN-26-KPAT|663844": {
+"accept": "y"
+},
+"KXMASTERS-25-BD|525548": {
+"accept": "y"
+},
+"KXMASTERS-25-CCON|525549": {
+"accept": "y"
+},
+"KXMASTERS-25-CM|525531": {
+"accept": "y"
+},
+"KXMASTERS-25-CYOU|525543": {
+"accept": "y"
+},
+"KXMASTERS-25-HM|525534": {
+"accept": "y"
+},
+"KXMASTERS-25-JROS|525547": {
+"accept": "y"
+},
+"KXMASTERS-25-JS|525542": {
+"accept": "y"
+},
+"KXMASTERS-25-JT|525536": {
+"accept": "y"
+},
+"KXMASTERS-25-LA|525532": {
+"accept": "y"
+},
+"KXMASTERS-25-PC|525535": {
+"accept": "y"
+},
+"KXMASTERS-25-RHEN|525541": {
+"accept": "y"
+},
+"KXMASTERS-25-RM|525530": {
+"accept": "y"
+},
+"KXMASTERS-25-SBUR|525544": {
+"accept": "y"
+},
+"KXMASTERS-25-SIM|525545": {
+"accept": "y"
+},
+"KXMASTERS-25-SL|525550": {
+"accept": "y"
+},
+"KXMASTERS-25-SS|525528": {
+"accept": "y"
+},
+"KXMASTERS-25-STHE|525538": {
+"accept": "y"
+},
+"KXMASTERS-25-TFIN|525539": {
+"accept": "y"
+},
+"KXMASTERS-25-TFLE|525546": {
+"accept": "y"
+},
+"KXMASTERS-25-TH|525912": {
+"accept": "y"
+},
+"KXMASTERS-25-TKIM|525537": {
+"accept": "y"
+},
+"KXMASTERS-25-VH|525533": {
+"accept": "y"
+},
+"KXMASTERS-25-WCLA|525540": {
+"accept": "y"
+},
+"KXMASTERS-25-XS|525529": {
+"accept": "y"
+},
+"KXMLBHRDERBY-26-BHARPER3|2871624": {
+"accept": "y"
+},
+"KXMLBHRDERBY-26-BRICE22|2871620": {
+"accept": "y"
+},
+"KXMLBHRDERBY-26-JCAGLIANONE14|2871622": {
+"accept": "y"
+},
+"KXMLBHRDERBY-26-JCAMINERO13|2871621": {
+"accept": "y"
+},
+"KXMLBHRDERBY-26-JWALKER18|2871623": {
+"accept": "y"
+},
+"KXNBADRAFT1-25-CF|539392": {
+"accept": "n"
+},
+"KXNCAAF-26-UT|558890": {
+"accept": "n"
+},
+"KXNFLDRAFTPICK-26-3-TSIM|1911831": {
+"accept": "n"
+},
+"KXNFLDRAFTTOP-26-R1-CBEC|580092": {
+"accept": "n"
+},
+"KXNFLDRAFTTOP-26-R1-CLOM|580097": {
+"accept": "n"
+},
+"KXNFLDRAFTTOP-26-R1-DALL|580085": {
+"accept": "n"
+},
+"KXNFLDRAFTTOP-26-R1-KFAU|580089": {
+"accept": "n"
+},
+"KXNFLDRAFTTOP-26-R1-PWOO|580088": {
+"accept": "n"
+},
+"KXNFLDRAFTTOP-26-R1-TSIM|580107": {
+"accept": "n"
+},
+"KXNOBELPEACE-26-NAR|637027": {
+"accept": "n"
+},
+"OSCARNOMPIC-25-CW|592998": {
+"accept": "n"
+},
+"KXPAYROLLS-24DEC-T100000|515412": {
+"p_side": 1,
+"flags": "rule",
+"note": "opposite wording (above vs less than); a print exactly on the line resolves both NO",
+"accept": "y"
+},
+"KXPAYROLLS-24NOV-T100000|512933": {
+"p_side": 1,
+"flags": "rule",
+"note": "opposite wording (above vs less than); a print exactly on the line resolves both NO",
+"accept": "y"
+},
+"KXPAYROLLS-25AUG-T50000|569248": {
+"p_side": 1,
+"flags": "rule",
+"note": "opposite wording (above vs less than); a print exactly on the line resolves both NO",
+"accept": "y"
+},
+"KXPAYROLLS-25FEB-T100000|522445": {
+"p_side": 1,
+"flags": "rule",
+"note": "opposite wording (above vs less than); a print exactly on the line resolves both NO",
+"accept": "y"
+},
+"KXPAYROLLS-25JAN-T100000|518326": {
+"p_side": 1,
+"flags": "rule",
+"note": "opposite wording (above vs less than); a print exactly on the line resolves both NO",
+"accept": "y"
+},
+"KXPAYROLLS-25SEP-T0|588732": {
+"p_side": 1,
+"flags": "rule",
+"note": "opposite wording (above vs less than); a print exactly on the line resolves both NO",
+"accept": "y"
+},
+"KXPAYROLLS-26JAN-T0|1144341": {
+"p_side": 1,
+"flags": "rule",
+"note": "opposite wording (above vs less than); a print exactly on the line resolves both NO",
+"accept": "y"
+},
+"KXPAYROLLS-25JUN-T200000|550427": {
+"flags": "rule",
+"note": "'X or more' vs 'above X': a print exactly on X differs",
+"accept": "y"
+},
+"KXPAYROLLS-25MAY-T200000|540902": {
+"flags": "rule",
+"note": "'X or more' vs 'above X': a print exactly on X differs",
+"accept": "y"
+},
+"KXMLBHRDERBY-26-KSCHWARBER12|2871625": {
+"accept": "y"
+},
+"KXMLBHRDERBY-26-MMURAKAMI5|2871626": {
+"accept": "y"
+},
+"KXMLBHRDERBY-26-WCONTRERAS40|2871619": {
+"accept": "y"
+},
+"KXNATHANSHD-25-JCHE|559005": {
+"accept": "y"
+},
+"KXNBAALLSTARMVP-26-AEDW|1361519": {
+"accept": "y"
+},
+"KXNBAALLSTARMVP-26-BING|1361539": {
+"accept": "y"
+},
+"KXNBAALLSTARMVP-26-CCUN|1361517": {
+"accept": "y"
+},
+"KXNBAALLSTARMVP-26-CHOL|1361520": {
+"accept": "y"
+},
+"KXNBAALLSTARMVP-26-DAVD|1361532": {
+"accept": "y"
+},
+"KXNBAALLSTARMVP-26-DBOO|1361516": {
+"accept": "y"
+},
+"KXNBAALLSTARMVP-26-DMIT|1361529": {
+"accept": "y"
+},
+"KXNBAALLSTARMVP-26-GANT|1361531": {
+"accept": "y"
+},
+"KXNBAALLSTARMVP-26-JBRO|1361523": {
+"accept": "y"
+},
+"KXNBAALLSTARMVP-26-JDUR|1361518": {
+"accept": "y"
+},
+"KXNBAALLSTARMVP-26-JJOH|1361521": {
+"accept": "y"
+},
+"KXNBAALLSTARMVP-26-JMUR|1361535": {
+"accept": "y"
+},
+"KXNBAALLSTARMVP-26-KDUR|1361526": {
+"accept": "y"
+},
+"KXNBAALLSTARMVP-26-KLEO|1361528": {
+"accept": "y"
+},
+"KXNBAALLSTARMVP-26-KTOW|1361537": {
+"accept": "y"
+},
+"KXNBAALLSTARMVP-26-LDON|1361533": {
+"accept": "y"
+},
+"KXNBAALLSTARMVP-26-LJAM|1361527": {
+"accept": "y"
+},
+"KXNBAALLSTARMVP-26-NJOK|1361534": {
+"accept": "y"
+},
+"KXNBAALLSTARMVP-26-NPOW|1361530": {
+"accept": "y"
+},
+"KXNBAALLSTARMVP-26-PSIA|1361536": {
+"accept": "y"
+},
+"KXNBAALLSTARMVP-26-SBAR|1361515": {
+"accept": "y"
+},
+"KXNBAALLSTARMVP-26-TMAX|1361522": {
+"accept": "y"
+},
+"KXNBAALLSTARMVP-26-VWEM|1361538": {
+"accept": "y"
+},
+"KXNBADRAFTPICK-26-5-KWAG|2167724": {
+"accept": "y"
+},
+"KXNBASLAMDUNK-26-CBRY|1360188": {
+"accept": "y"
+},
+"KXNBASLAMDUNK-26-JHAY|1360189": {
+"accept": "y"
+},
+"KXNBASLAMDUNK-26-JRIC|1360191": {
+"accept": "y"
+},
+"KXNBASLAMDUNK-26-KJOH|1360190": {
+"accept": "y"
+},
+"KXNCAAF-26-ASU|558902": {
+"accept": "y"
+},
+"KXNCAAF-26-AUB|558893": {
+"accept": "y"
+},
+"KXNCAAF-26-BAMA|558884": {
+"accept": "y"
+},
+"KXNCAAF-26-BAY|558904": {
+"accept": "y"
+},
+"KXNCAAF-26-CLEM|558885": {
+"accept": "y"
+},
+"KXNCAAF-26-FL|558892": {
+"accept": "y"
+},
+"KXNCAAF-26-GT|558908": {
+"accept": "y"
+},
+"KXNCAAF-26-ILL|558906": {
+"accept": "y"
+},
+"KXNCAAF-26-IND|558909": {
+"accept": "y"
+},
+"KXNCAAF-26-IOWA|558910": {
+"accept": "y"
+},
+"KXNCAAF-26-JMU|558913": {
+"accept": "y"
+},
+"KXNCAAF-26-LSU|558887": {
+"accept": "y"
+},
+"KXNCAAF-26-LV|558898": {
+"accept": "y"
+},
+"KXNCAAF-26-MI|558889": {
+"accept": "y"
+},
+"KXNCAAF-26-MIZZ|558911": {
+"accept": "y"
+},
+"KXNCAAF-26-ND|558886": {
+"accept": "y"
+},
+"KXNCAAF-26-NEB|558903": {
+"accept": "y"
+},
+"KXNCAAF-26-OKL|558894": {
+"accept": "y"
+},
+"KXNCAAF-26-OM|558888": {
+"accept": "y"
+},
+"KXNCAAF-26-ORE|558883": {
+"accept": "y"
+},
+"KXNCAAF-26-SC|558895": {
+"accept": "y"
+},
+"KXNCAAF-26-SMU|558899": {
+"accept": "y"
+},
+"KXNCAAF-26-TCU|558907": {
+"accept": "y"
+},
+"KXNCAAF-26-TEN|558896": {
+"accept": "y"
+},
+"KXNCAAF-26-TTU|558900": {
+"accept": "y"
+},
+"KXNCAAF-26-TULN|558914": {
+"accept": "y"
+},
+"KXNCAAF-26-UGA|558880": {
+"accept": "y"
+},
+"KXNCAAF-26-USC|558897": {
+"accept": "y"
+},
+"KXNCAAF-26-UTAH|558901": {
+"accept": "y"
+},
+"KXNCAAFACC-25-GT|559277": {
+"accept": "y"
+},
+"KXNCAAFACC-25-VT|559282": {
+"accept": "y"
+},
+"KXNCAAFB12-25-ARIZ|559304": {
+"accept": "y"
+},
+"KXNCAAFB12-25-BAY|559294": {
+"accept": "y"
+},
+"KXNCAAFB12-25-COLO|559301": {
+"accept": "y"
+},
+"KXNCAAFB12-25-TCU|559296": {
+"accept": "y"
+},
+"KXNCAAFB12-25-WVU|559303": {
+"accept": "y"
+},
+"KXNCAAFSEC-25-VAN|559342": {
+"accept": "y"
+},
+"KXNFLAFCWEST-25-KC|540278": {
+"accept": "y"
+},
+"KXNFLAFCWEST-25-LV|540280": {
+"accept": "y"
+},
+"KXNFLNFCNORTH-25-GB|540295": {
+"accept": "y"
+},
+"KXNFLNFCSOUTH-25-NO|540299": {
+"accept": "y"
+},
+"KXNFLNFCSOUTH-25-TB|540298": {
+"accept": "y"
+},
+"KXNHL-25-BOS|509087": {
+"accept": "y"
+},
+"KXNHL-25-CAR|509090": {
+"accept": "y"
+},
+"KXNHL-25-COL|509118": {
+"accept": "y"
+},
+"KXNHL-25-DAL|509093": {
+"accept": "y"
+},
+"KXNHL-25-EDM|509095": {
+"accept": "y"
+},
+"KXNHL-25-FLA|509096": {
+"accept": "y"
+},
+"KXNHL-25-LAK|509097": {
+"accept": "y"
+},
+"KXNHL-25-MIN|509098": {
+"accept": "y"
+},
+"KXNHL-25-NJD|509101": {
+"accept": "y"
+},
+"KXNHL-25-NYR|509103": {
+"accept": "y"
+},
+"KXNHL-25-OTT|509104": {
+"accept": "y"
+},
+"KXNHL-25-STL|509109": {
+"accept": "y"
+},
+"KXNHL-25-TBL|509110": {
+"accept": "y"
+},
+"KXNHL-25-TOR|509111": {
+"accept": "y"
+},
+"KXNHL-25-VGK|509113": {
+"accept": "y"
+},
+"KXNHL-25-WPG|509115": {
+"accept": "y"
+},
+"KXNHLEAST-26-BOS|629090": {
+"accept": "y"
+},
+"KXNHLEAST-26-BUF|629091": {
+"accept": "y"
+},
+"KXNHLEAST-26-CAR|629100": {
+"accept": "y"
+},
+"KXNHLEAST-26-CBJ|629101": {
+"accept": "y"
+},
+"KXNHLEAST-26-DET|629092": {
+"accept": "y"
+},
+"KXNHLEAST-26-FLA|629095": {
+"accept": "y"
+},
+"KXNHLEAST-26-MTL|629096": {
+"accept": "y"
+},
+"KXNHLEAST-26-NJ|629102": {
+"accept": "y"
+},
+"KXNHLEAST-26-NYI|629103": {
+"accept": "y"
+},
+"KXNHLEAST-26-OTT|629097": {
+"accept": "y"
+},
+"KXNHLEAST-26-PHI|629105": {
+"accept": "y"
+},
+"KXNHLEAST-26-PIT|629106": {
+"accept": "y"
+},
+"KXNHLEAST-26-TB|629098": {
+"accept": "y"
+},
+"KXNHLEAST-26-TOR|629099": {
+"accept": "y"
+},
+"KXNHLEAST-26-WSH|629107": {
+"accept": "y"
+},
+"KXNHLWEST-26-ANA|629117": {
+"accept": "y"
+},
+"KXNHLWEST-26-COL|629111": {
+"accept": "y"
+},
+"KXNHLWEST-26-DAL|629112": {
+"accept": "y"
+},
+"KXNHLWEST-26-EDM|629119": {
+"accept": "y"
+},
+"KXNHLWEST-26-LA|629120": {
+"accept": "y"
+},
+"KXNHLWEST-26-MIN|629113": {
+"accept": "y"
+},
+"KXNHLWEST-26-NSH|629114": {
+"accept": "y"
+},
+"KXNHLWEST-26-SEA|629122": {
+"accept": "y"
+},
+"KXNHLWEST-26-SJ|629121": {
+"accept": "y"
+},
+"KXNHLWEST-26-STL|629115": {
+"accept": "y"
+},
+"KXNHLWEST-26-UTA|629109": {
+"accept": "y"
+},
+"KXNHLWEST-26-VGK|629124": {
+"accept": "y"
+},
+"KXNHLWEST-26-WPG|629116": {
+"accept": "y"
+},
+"KXNOBELPEACE-25-DJT|516944": {
+"accept": "y"
+},
+"KXNOBELPEACE-25-EM|520928": {
+"accept": "y"
+},
+"KXNOBELPEACE-26-DOC|637036": {
+"accept": "y"
+},
+"KXNOBELPEACE-26-SUD|637022": {
+"accept": "y"
+},
+"KXPAYROLLS-24NOV-T250000|512941": {
+"accept": "y"
+},
+"KXPAYROLLS-25APR-T250000|534904": {
+"accept": "y"
+},
+"KXPAYROLLS-25AUG-T200000|569252": {
+"accept": "y"
+},
+"KXPAYROLLS-25FEB-T300000|522450": {
+"accept": "y"
+},
+"KXPAYROLLS-25JAN-T300000|518331": {
+"accept": "y"
+},
+"KXPAYROLLS-25JUL-T200000|559824": {
+"accept": "y"
+},
+"KXPAYROLLS-25SEP-T125000|588860": {
+"accept": "y"
+},
+"KXPAYROLLS-26JAN-T125000|1144347": {
+"accept": "y"
+},
+"KXPAYROLLS-26MAR-T-100000|1517753": {
+"accept": "n"
+},
+"KXPGA-25-JN|544358": {
+"accept": "n"
+},
+"KXPGARYDERMATCH-25SEP28HATMOR-USA|525504": {
+"accept": "n"
+},
+"KXPGARYDERMATCH-25SEP28RAHSCH-USA|525502": {
+"accept": "n"
+},
+"RATECUTCOUNT-24DEC31-T6|254580": {
+"accept": "n"
+},
+"KXSBSETLISTS-25-KK|520935": {
+"accept": "n"
+},
+"KXSBSETLISTS-25-MT|520944": {
+"accept": "n"
+},
+"KXSENATEMID-26-MMCM|2822677": {
+"accept": "n"
+},
+"SHUTDOWNBY-24|506202": {
+"accept": "n"
+},
+"KXTIME-25-AHM|524164": {
+"accept": "n"
+},
+"KXTIME-25-DEM|555832": {
+"accept": "n"
+},
+"KXTIME-25-GEO|839550": {
+"accept": "n"
+},
+"KXTIME-25-LIS|540592": {
+"accept": "n"
+},
+"KXTIME-25-YAN|558665": {
+"accept": "n"
+},
+"TIME-24-SA|508203": {
+"accept": "n"
+},
+"TIME-24-TS|254426": {
+"accept": "n"
+},
+"KXTRUMPATTEND|2952156": {
+"accept": "n"
+},
+"KXTRUMPSAYMONTH-26MAR01-BARA|1403325": {
+"accept": "n"
+},
+"KXUEFACL-25-B|529046": {
+"accept": "n"
+},
+"KXWCGROUPQUAL-26A-CZE|839360": {
+"accept": "n"
+},
+"KXWCGROUPQUAL-26A-MEX|839357": {
+"accept": "n"
+},
+"KXWCGROUPQUAL-26A-RSA|839358": {
+"accept": "n"
+},
+"KXWCGROUPQUAL-26B-BIH|839395": {
+"accept": "n"
+},
+"KXWCGROUPQUAL-26B-CAN|839394": {
+"accept": "n"
+},
+"KXWCGROUPQUAL-26B-QAT|839396": {
+"accept": "n"
+},
+"KXWCGROUPQUAL-26B-SUI|839397": {
+"accept": "n"
+},
+"KXWCGROUPQUAL-26C-BRA|839399": {
+"accept": "n"
+},
+"KXWCGROUPQUAL-26C-HTI|839401": {
+"accept": "n"
+},
+"KXWCGROUPQUAL-26C-MAR|839400": {
+"accept": "n"
+},
+"KXWCGROUPQUAL-26C-SCO|839402": {
+"accept": "n"
+},
+"KXWCGROUPQUAL-26D-AUS|839422": {
+"accept": "n"
+},
+"KXWCGROUPQUAL-26D-PAR|839421": {
+"accept": "n"
+},
+"KXWCGROUPQUAL-26E-CIV|839431": {
+"accept": "n"
+},
+"KXWCGROUPQUAL-26E-ECU|839432": {
+"accept": "n"
+},
+"KXWCGROUPQUAL-26E-GER|839429": {
+"accept": "n"
+},
+"KXWCGROUPQUAL-26F-JPN|839435": {
+"accept": "n"
+},
+"KXWCGROUPQUAL-26F-SWE|839436": {
+"accept": "n"
+},
+"KXWCGROUPQUAL-26F-TUN|839437": {
+"accept": "n"
+},
+"KXWCGROUPQUAL-26G-EGY|839440": {
+"accept": "n"
+},
+"KXWCGROUPQUAL-26G-NZL|839442": {
+"accept": "n"
+},
+"KXWCGROUPQUAL-26H-CPV|839562": {
+"accept": "n"
+},
+"KXWCGROUPQUAL-26H-ESP|839561": {
+"accept": "n"
+},
+"KXWCGROUPQUAL-26H-KSA|839563": {
+"accept": "n"
+},
+"KXWCGROUPQUAL-26H-URU|839564": {
+"accept": "n"
+},
+"KXWCGROUPQUAL-26I-IRQ|839961": {
+"accept": "n"
+},
+"KXWCGROUPQUAL-26I-NOR|839962": {
+"accept": "n"
+},
+"KXWCGROUPQUAL-26I-SEN|839960": {
+"accept": "n"
+},
+"KXWCGROUPQUAL-26J-ARG|839969": {
+"accept": "n"
+},
+"KXWCGROUPQUAL-26J-DZA|839970": {
+"accept": "n"
+},
+"KXWCGROUPQUAL-26J-JOR|839972": {
+"accept": "n"
+},
+"KXWCGROUPQUAL-26K-COD|840172": {
+"accept": "n"
+},
+"KXWCGROUPQUAL-26K-COL|840174": {
+"accept": "n"
+},
+"KXWCGROUPQUAL-26K-UZB|840173": {
+"accept": "n"
+},
+"KXWCGROUPQUAL-26L-CRO|840396": {
+"accept": "n"
+},
+"KXWCGROUPQUAL-26L-GHA|840398": {
+"accept": "n"
+},
+"KXWCGROUPQUAL-26L-PAN|840402": {
+"accept": "n"
+},
+"KXWLEADER-25-JT|516945": {
+"accept": "n"
+},
+"KXWLEADER-25-KJU|524146": {
+"accept": "n"
+},
+"KXWLEADER-25-MCAR|530829": {
+"accept": "n"
+},
+"KXWLEADER-25-NMAD|637092": {
+"accept": "n"
+},
+"KXWLEADER-25-XJIN|524148": {
+"accept": "n"
+},
+"KXWLEADER-25JUL01-XJIN|534952": {
+"accept": "n"
+},
+"PAYROLLS-24APR-T150000|500767": {
+"p_side": 1,
+"flags": "rule",
+"note": "opposite wording (above vs less than); a print exactly on the line resolves both NO",
+"accept": "y"
+},
+"PAYROLLS-24JUN-T150000|502203": {
+"p_side": 1,
+"flags": "rule",
+"note": "opposite wording (above vs less than); a print exactly on the line resolves both NO",
+"accept": "y"
+},
+"PAYROLLS-24OCT-T100000|509239": {
+"p_side": 1,
+"flags": "rule",
+"note": "opposite wording (above vs less than); a print exactly on the line resolves both NO",
+"accept": "y"
+},
+"PAYROLLS-24SEP-T100000|506505": {
+"p_side": 1,
+"flags": "rule",
+"note": "opposite wording (above vs less than); a print exactly on the line resolves both NO",
+"accept": "y"
+},
+"KXPAYROLLS-26OCT-T100000|5211630": {
+"flags": "rule",
+"note": "'above X' vs 'at least X': a score exactly X differs",
+"accept": "y"
+},
+"KXRT-COY-96|3684632": {
+"flags": "rule",
+"note": "'above X' vs 'at least X': a score exactly X differs",
+"accept": "y"
+},
+"KXRT-DIG-60|3684965": {
+"flags": "rule",
+"note": "'above X' vs 'at least X': a score exactly X differs",
+"accept": "y"
+},
+"KXRT-EBE-50|6279938": {
+"flags": "rule",
+"note": "'above X' vs 'at least X': a score exactly X differs",
+"accept": "y"
+},
+"KXRT-EBE-60|6279939": {
+"flags": "rule",
+"note": "'above X' vs 'at least X': a score exactly X differs",
+"accept": "y"
+},
+"KXRT-END-86|3565172": {
+"flags": "rule",
+"note": "'above X' vs 'at least X': a score exactly X differs",
+"accept": "y"
+},
+"KXRT-HOW-60|1395248": {
+"flags": "rule",
+"note": "'above X' vs 'at least X': a score exactly X differs",
+"accept": "y"
+},
+"KXRT-HUN-70|5420125": {
+"flags": "rule",
+"note": "'above X' vs 'at least X': a score exactly X differs",
+"accept": "y"
+},
+"KXRT-INT-55|2159339": {
+"flags": "rule",
+"note": "'above X' vs 'at least X': a score exactly X differs",
+"accept": "y"
+},
+"KXRT-INT-60|2159340": {
+"flags": "rule",
+"note": "'above X' vs 'at least X': a score exactly X differs",
+"accept": "y"
+},
+"KXRT-MEL-10|1193321": {
+"flags": "rule",
+"note": "'above X' vs 'at least X': a score exactly X differs",
+"accept": "y"
+},
+"KXRT-MIC-40|2054634": {
+"flags": "rule",
+"note": "'above X' vs 'at least X': a score exactly X differs",
+"accept": "y"
+},
+"KXRT-MIC-45|2054635": {
+"flags": "rule",
+"note": "'above X' vs 'at least X': a score exactly X differs",
+"accept": "y"
+},
+"KXRT-MIC-50|2054636": {
+"flags": "rule",
+"note": "'above X' vs 'at least X': a score exactly X differs",
+"accept": "y"
+},
+"KXRT-RES-98|4621192": {
+"flags": "rule",
+"note": "'above X' vs 'at least X': a score exactly X differs",
+"accept": "y"
+},
+"KXRT-SCR-50|1436674": {
+"flags": "rule",
+"note": "'above X' vs 'at least X': a score exactly X differs",
+"accept": "y"
+},
+"KXRT-SCR-60|1436675": {
+"flags": "rule",
+"note": "'above X' vs 'at least X': a score exactly X differs",
+"accept": "y"
+},
+"KXRT-SCR-70|1436676": {
+"flags": "rule",
+"note": "'above X' vs 'at least X': a score exactly X differs",
+"accept": "y"
+},
+"KXRT-SPI-85|2758456": {
+"flags": "rule",
+"note": "'above X' vs 'at least X': a score exactly X differs",
+"accept": "y"
+},
+"KXRT-SPI-90|2758457": {
+"flags": "rule",
+"note": "'above X' vs 'at least X': a score exactly X differs",
+"accept": "y"
+},
+"KXRT-SPI-91|3214862": {
+"flags": "rule",
+"note": "'above X' vs 'at least X': a score exactly X differs",
+"accept": "y"
+},
+"KXRT-SPI-92|3214861": {
+"flags": "rule",
+"note": "'above X' vs 'at least X': a score exactly X differs",
+"accept": "y"
+},
+"KXRT-SPI-95|2758458": {
+"flags": "rule",
+"note": "'above X' vs 'at least X': a score exactly X differs",
+"accept": "y"
+},
+"KXRT-SUP-45|1809145": {
+"flags": "rule",
+"note": "'above X' vs 'at least X': a score exactly X differs",
+"accept": "y"
+},
+"KXRT-SUP-55|1809147": {
+"flags": "rule",
+"note": "'above X' vs 'at least X': a score exactly X differs",
+"accept": "y"
+},
+"KXRT-SUP-60|1809148": {
+"flags": "rule",
+"note": "'above X' vs 'at least X': a score exactly X differs",
+"accept": "y"
+},
+"KXRT-TON-95|3392823": {
+"flags": "rule",
+"note": "'above X' vs 'at least X': a score exactly X differs",
+"accept": "y"
+},
+"KXRT-WIL-65|1706698": {
+"flags": "rule",
+"note": "'above X' vs 'at least X': a score exactly X differs",
+"accept": "y"
+},
+"KXRT-WILD-92|5387005": {
+"flags": "rule",
+"note": "'above X' vs 'at least X': a score exactly X differs",
+"accept": "y"
+},
+"KXRT-WILD-95|5387006": {
+"flags": "rule",
+"note": "'above X' vs 'at least X': a score exactly X differs",
+"accept": "y"
+},
+"KXRT-WUT-65|1361476": {
+"flags": "rule",
+"note": "'above X' vs 'at least X': a score exactly X differs",
+"accept": "y"
+},
+"KXRT-WUT-70|1361477": {
+"flags": "rule",
+"note": "'above X' vs 'at least X': a score exactly X differs",
+"accept": "y"
+},
+"KXRT-WUT-80|1361479": {
+"flags": "rule",
+"note": "'above X' vs 'at least X': a score exactly X differs",
+"accept": "y"
+},
+"KXSPACEXCOUNT-25-200|516811": {
+"flags": "rule",
+"note": "'above X' vs 'at least X': a score exactly X differs",
+"accept": "y"
+},
+"KXTOPAI-26-JAN01-01A1|520435": {
+"flags": "rule",
+"accept": "y"
+},
+"KXWLEADER-25-VP|536502": {
+"flags": "time",
+"note": "K 'before 2026' vs P 'in 2025'",
+"accept": "y"
+},
+"PAYROLLS-24APR-T303000|500771": {
+"accept": "y"
+},
+"PAYROLLS-24OCT-T250000|509243": {
+"accept": "y"
+},
+"KXPGA-25-AN|525903": {
+"accept": "y"
+},
+"KXPGA-25-BD|525641": {
+"accept": "y"
+},
+"KXPGA-25-CM|525625": {
+"accept": "y"
+},
+"KXPGA-25-CY|525637": {
+"accept": "y"
+},
+"KXPGA-25-JOS|525636": {
+"accept": "y"
+},
+"KXPGA-25-JR|525642": {
+"accept": "y"
+},
+"KXPGA-25-JT|525630": {
+"accept": "y"
+},
+"KXPGA-25-JV|525643": {
+"accept": "y"
+},
+"KXPGA-25-LA|525626": {
+"accept": "y"
+},
+"KXPGA-25-MH|525644": {
+"accept": "y"
+},
+"KXPGA-25-PC|525629": {
+"accept": "y"
+},
+"KXPGA-25-RM|525624": {
+"accept": "y"
+},
+"KXPGA-25-SB|525638": {
+"accept": "y"
+},
+"KXPGA-25-SK|525905": {
+"accept": "y"
+},
+"KXPGA-25-SS|525622": {
+"accept": "y"
+},
+"KXPGA-25-TF|525640": {
+"accept": "y"
+},
+"KXPGA-25-TOF|525633": {
+"accept": "y"
+},
+"KXPGA-25-TOK|525631": {
+"accept": "y"
+},
+"KXPGA-25-VH|525627": {
+"accept": "y"
+},
+"KXPGA-25-WCLA|525634": {
+"accept": "y"
+},
+"KXPGA-25-XS|525623": {
+"accept": "y"
+},
+"KXPREMIERLEAGUE-25-ARS|506729": {
+"accept": "y"
+},
+"KXPREMIERLEAGUE-25-LIV|506747": {
+"accept": "y"
+},
+"KXPRESROMANIA24-EL|512341": {
+"accept": "y"
+},
+"KXPRESROMANIA24-GS|512339": {
+"accept": "y"
+},
+"KXPRESROMANIA24-MC|512338": {
+"accept": "y"
+},
+"KXRANKLISTTIMEMAG-26JAN-ARI|839560": {
+"accept": "y"
+},
+"KXRANKLISTTIMEMAG-26JAN-BAD|839529": {
+"accept": "y"
+},
+"KXRANKLISTTIMEMAG-26JAN-CHAT|839553": {
+"accept": "y"
+},
+"KXRANKLISTTIMEMAG-26JAN-CLA|839545": {
+"accept": "y"
+},
+"KXRANKLISTTIMEMAG-26JAN-DAR|839551": {
+"accept": "y"
+},
+"KXRANKLISTTIMEMAG-26JAN-MARI|839543": {
+"accept": "y"
+},
+"KXRANKLISTTIMEMAG-26JAN-SHO|839558": {
+"accept": "y"
+},
+"KXRANKLISTTIMEMAG-26JAN-VLA|839542": {
+"accept": "y"
+},
+"RATECUTCOUNT-24DEC31-T2|254576": {
+"accept": "y"
+},
+"RATECUTCOUNT-24DEC31-T3|254577": {
+"accept": "y"
+},
+"RATECUTCOUNT-24DEC31-T4|254578": {
+"accept": "y"
+},
+"RATECUTCOUNT-24DEC31-T5|254579": {
+"accept": "y"
+},
+"KXSB-25-BUF|503300": {
+"accept": "y"
+},
+"KXSB-25-KC|503313": {
+"accept": "y"
+},
+"KXSB-25-PHI|503322": {
+"accept": "y"
+},
+"KXSB-25-WAS|503328": {
+"accept": "y"
+},
+"KXSBADS-25-CC|520340": {
+"accept": "y",
+"flags": "rule",
+"note": "which brands count for a company differ"
+},
+"KXSBADS-25-P|520346": {
+"accept": "y",
+"flags": "rule",
+"note": "which brands count for a company differ"
+},
+"KXSBADS-25-PR|520349": {
+"accept": "y",
+"flags": "rule",
+"note": "which brands count for a company differ"
+},
+"KXSBADS-25-SF|520350": {
+"accept": "y",
+"flags": "rule",
+"note": "which brands count for a company differ"
+},
+"KXSBADS-25-V|520343": {
+"accept": "y",
+"flags": "rule",
+"note": "which brands count for a company differ"
+},
+"KXSHUTDOWNBY-25|518036": {
+"accept": "y"
+},
+"KXSUPERBOWLAD-SB2026-ALLS|1090127": {
+"accept": "y",
+"flags": "rule",
+"note": "which brands count for a company differ"
+},
+"KXSUPERBOWLAD-SB2026-ANTHROPIC|1090120": {
+"accept": "y",
+"flags": "rule",
+"note": "which brands count for a company differ"
+},
+"KXSUPERBOWLAD-SB2026-COIN|1090117": {
+"accept": "y",
+"flags": "rule",
+"note": "which brands count for a company differ"
+},
+"KXSUPERBOWLAD-SB2026-NVIDIA|1090129": {
+"accept": "y",
+"flags": "rule",
+"note": "which brands count for a company differ"
+},
+"KXSUPERBOWLAD-SB2026-OPENAI|1090121": {
+"accept": "y",
+"flags": "rule",
+"note": "which brands count for a company differ"
+},
+"KXTIME-25-BEN|555829": {
+"accept": "y"
+},
+"KXTIME-25-CHA|555830": {
+"accept": "y"
+},
+"KXTIME-25-DT|555821": {
+"accept": "y"
+},
+"KXTIME-25-EM|555822": {
+"accept": "y"
+},
+"KXTIME-25-JEN|555836": {
+"accept": "y"
+},
+"KXTIME-25-JP|555838": {
+"accept": "y"
+},
+"KXTIME-25-PLEOXIV|555828": {
+"accept": "y"
+},
+"KXTIME-25-SA|555837": {
+"accept": "y"
+},
+"KXTIME-25-TS|555839": {
+"accept": "y"
+},
+"KXTIME-25-VOL|555825": {
+"accept": "y"
+},
+"KXTIME-25-XIJ|555823": {
+"accept": "y"
+},
+"KXTIME-25-ZOH|555831": {
+"accept": "y"
+},
+"TIME-24-AI|513990": {
+"accept": "y"
+},
+"TIME-24-BN|513992": {
+"accept": "y"
+},
+"TIME-24-DT|513984": {
+"accept": "y"
+},
+"TIME-24-EM|513985": {
+"accept": "y"
+},
+"TIME-24-JR|513993": {
+"accept": "y"
+},
+"TIME-24-KH|513989": {
+"accept": "y"
+},
+"KXTOPARTIST-25-BB|572179": {
+"accept": "y"
+},
+"KXTOPARTIST-25-BM|572187": {
+"accept": "y"
+},
+"KXTOPARTIST-25-KL|572188": {
+"accept": "y"
+},
+"KXTOPARTIST-25-TS|572183": {
+"accept": "y"
+},
+"TOPARTIST-24-TS|514221": {
+"accept": "y"
+},
+"KXTOPMODEL-26OCT19-GEMI|5376971": {
+"accept": "y"
+},
+"KXTOPMONTHLY-26APR-BAD|1705041": {
+"accept": "y"
+},
+"KXTOPMONTHLY-26APR-BRU|1705039": {
+"accept": "y"
+},
+"KXTOPMONTHLY-26APR-JUS|1705052": {
+"accept": "y"
+},
+"KXTOPMONTHLY-26AUG-BRU|3214898": {
+"accept": "y"
+},
+"KXTOPMONTHLY-26FEB-BAD|1335108": {
+"accept": "y"
+},
+"KXTOPMONTHLY-26FEB-BIL|1335113": {
+"accept": "y"
+},
+"KXTOPMONTHLY-26FEB-BRU|1335106": {
+"accept": "y"
+},
+"KXTOPMONTHLY-26FEB-KEN|1335110": {
+"accept": "y"
+},
+"KXTOPMONTHLY-26FEB-LAD|1335114": {
+"accept": "y"
+},
+"KXTOPMONTHLY-26FEB-TAY|1335111": {
+"accept": "y"
+},
+"KXTOPMONTHLY-26JUL-BRU|2859853": {
+"accept": "y"
+},
+"KXTOPMONTHLY-26MAR-BAD|1449472": {
+"accept": "y"
+},
+"KXTOPMONTHLY-26MAR-BRU|1449470": {
+"accept": "y"
+},
+"KXTOPMONTHLY-26MAR-TAY|1449475": {
+"accept": "y"
+},
+"KXTRUMPUFC-324|1176441": {
+"accept": "y"
+},
+"KXTRUMPUFC-325|1271556": {
+"accept": "y"
+},
+"KXTRUMPUFC-UFC327|1385620": {
+"accept": "y"
+},
+"KXUEFACL-25-A|507285": {
+"accept": "y"
+},
+"KXUEFACL-25-ACM|507284": {
+"accept": "y"
+},
+"KXUEFACL-25-AV|507286": {
+"accept": "y"
+},
+"KXUEFACL-25-BD|507294": {
+"accept": "y"
+},
+"KXUEFACL-25-BE|507292": {
+"accept": "y"
+},
+"KXUEFACL-25-BL|507290": {
+"accept": "y"
+},
+"KXUEFACL-25-BM|507291": {
+"accept": "y"
+},
+"KXUEFACL-25-IM|507300": {
+"accept": "y"
+},
+"KXUEFACL-25-J|507301": {
+"accept": "y"
+},
+"KXUEFACL-25-LI|507302": {
+"accept": "y"
+},
+"KXUEFACL-25-MC|507268": {
+"accept": "y"
+},
+"KXUEFACL-25-PSG|507305": {
+"accept": "y"
+},
+"KXUEFACL-25-RM|507308": {
+"accept": "y"
+},
+"KXUSOMENSINGLES-25-ADM|541818": {
+"accept": "y"
+},
+"KXUSOMENSINGLES-25-AUG|541826": {
+"accept": "y"
+},
+"KXUSOMENSINGLES-25-AZ|541812": {
+"accept": "y"
+},
+"KXUSOMENSINGLES-25-BS|541824": {
+"accept": "y"
+},
+"KXUSOMENSINGLES-25-BUB|541831": {
+"accept": "y"
+},
+"KXUSOMENSINGLES-25-CA|541813": {
+"accept": "y"
+},
+"KXUSOMENSINGLES-25-CR|541817": {
+"accept": "y"
+},
+"KXUSOMENSINGLES-25-DM|541821": {
+"accept": "y"
+},
+"KXUSOMENSINGLES-25-FT|541825": {
+"accept": "y"
+},
+"KXUSOMENSINGLES-25-HR|541820": {
+"accept": "y"
+},
+"KXUSOMENSINGLES-25-JD|541815": {
+"accept": "y"
+},
+"KXUSOMENSINGLES-25-JS|541811": {
+"accept": "y"
+},
+"KXUSOMENSINGLES-25-MUS|541819": {
+"accept": "y"
+},
+"KXUSOMENSINGLES-25-ND|541816": {
+"accept": "y"
+},
+"KXUSOMENSINGLES-25-RUB|541827": {
+"accept": "y"
+},
+"KXUSOMENSINGLES-25-SHA|541835": {
+"accept": "y"
+},
+"KXUSOMENSINGLES-25-TF|541814": {
+"accept": "y"
+},
+"KXUSOMENSINGLES-25-TP|541822": {
+"accept": "y"
+},
+"KXUSOPEN-25-ASCO|525909": {
+"accept": "y"
+},
+"KXUSOPEN-25-BD|525589": {
+"accept": "y"
+},
+"KXUSOPEN-25-BK|525591": {
+"accept": "y"
+},
+"KXUSOPEN-25-CAME|525585": {
+"accept": "y"
+},
+"KXUSOPEN-25-CM|525573": {
+"accept": "y"
+},
+"KXUSOPEN-25-HMAT|525576": {
+"accept": "y"
+},
+"KXUSOPEN-25-JNIE|525592": {
+"accept": "y"
+},
+"KXUSOPEN-25-JP|525584": {
+"accept": "y"
+},
+"KXUSOPEN-25-JR|525590": {
+"accept": "y"
+},
+"KXUSOPEN-25-JSPA|525908": {
+"accept": "y"
+},
+"KXUSOPEN-25-JT|525578": {
+"accept": "y"
+},
+"KXUSOPEN-25-LA|525574": {
+"accept": "y"
+},
+"KXUSOPEN-25-PCAN|525577": {
+"accept": "y"
+},
+"KXUSOPEN-25-RHEN|525583": {
+"accept": "y"
+},
+"KXUSOPEN-25-RM|525572": {
+"accept": "y"
+},
+"KXUSOPEN-25-SBUR|525586": {
+"accept": "y"
+},
+"KXUSOPEN-25-SIM|525587": {
+"accept": "y"
+},
+"KXUSOPEN-25-SS|525570": {
+"accept": "y"
+},
+"KXUSOPEN-25-TF|525588": {
+"accept": "y"
+},
+"KXUSOPEN-25-TFIN|525581": {
+"accept": "y"
+},
+"KXUSOPEN-25-TH|525907": {
+"accept": "y"
+},
+"KXUSOPEN-25-TKIM|525579": {
+"accept": "y"
+},
+"KXUSOPEN-25-VH|525575": {
+"accept": "y"
+},
+"KXUSOPEN-25-XS|525571": {
+"accept": "y"
+},
+"KXUSOWOMENSINGLES-25-AA|566268": {
+"accept": "y"
+},
+"KXUSOWOMENSINGLES-25-AE|566297": {
+"accept": "y"
+},
+"KXUSOWOMENSINGLES-25-ALE|566295": {
+"accept": "y"
+},
+"KXUSOWOMENSINGLES-25-AS|566263": {
+"accept": "y"
+},
+"KXUSOWOMENSINGLES-25-CG|566265": {
+"accept": "y"
+},
+"KXUSOWOMENSINGLES-25-CT|566293": {
+"accept": "y"
+},
+"KXUSOWOMENSINGLES-25-ER|566267": {
+"accept": "y"
+},
+"KXUSOWOMENSINGLES-25-ERA|566277": {
+"accept": "y"
+},
+"KXUSOWOMENSINGLES-25-IS|566264": {
+"accept": "y"
+},
+"KXUSOWOMENSINGLES-25-JP|566270": {
+"accept": "y"
+},
+"KXUSOWOMENSINGLES-25-JPA|566272": {
+"accept": "y"
+},
+"KXUSOWOMENSINGLES-25-KM|566273": {
+"accept": "y"
+},
+"KXUSOWOMENSINGLES-25-KRE|566280": {
+"accept": "y"
+},
+"KXUSOWOMENSINGLES-25-MA|566266": {
+"accept": "y"
+},
+"KXUSOWOMENSINGLES-25-MK|566281": {
+"accept": "y"
+},
+"KXUSOWOMENSINGLES-25-NO|566271": {
+"accept": "y"
+},
+"KXUSOWOMENSINGLES-25-VON|566286": {
+"accept": "y"
+},
+"KXVOTERFK-26-BC|520075": {
+"accept": "y"
+},
+"KXVOTERFK-26-JC|518537": {
+"accept": "y"
+},
+"KXVOTERFK-26-JF|518535": {
+"accept": "y"
+},
+"KXVOTERFK-26-LM|518536": {
+"accept": "y"
+},
+"KXVOTERFK-26-MM|518533": {
+"accept": "y"
+},
+"KXVOTERFK-26-SC|518534": {
+"accept": "y"
+},
+"KXVOTETULSI-26-BC|520707": {
+"accept": "y"
+},
+"KXVOTETULSI-26-CL|520709": {
+"accept": "y"
+},
+"KXVOTETULSI-26-JC|518544": {
+"accept": "y"
+},
+"KXVOTETULSI-26-JE|520710": {
+"accept": "y"
+},
+"KXVOTETULSI-26-JF|518542": {
+"accept": "y"
+},
+"KXVOTETULSI-26-LM|518543": {
+"accept": "y"
+},
+"KXVOTETULSI-26-MM|518540": {
+"accept": "y"
+},
+"KXVOTETULSI-26-SC|518541": {
+"accept": "y"
+},
+"KXWMENSINGLES-25-ADM|541782": {
+"accept": "y"
+},
+"KXWMENSINGLES-25-AZ|541776": {
+"accept": "y"
+},
+"KXWMENSINGLES-25-BUB|541795": {
+"accept": "y"
+},
+"KXWMENSINGLES-25-CA|541777": {
+"accept": "y"
+},
+"KXWMENSINGLES-25-DM|541785": {
+"accept": "y"
+},
+"KXWMENSINGLES-25-GD|541792": {
+"accept": "y"
+},
+"KXWMENSINGLES-25-JDRA|541779": {
+"accept": "y"
+},
+"KXWMENSINGLES-25-JS|541775": {
+"accept": "y"
+},
+"KXWMENSINGLES-25-KHA|541794": {
+"accept": "y"
+},
+"KXWMENSINGLES-25-LM|541783": {
+"accept": "y"
+},
+"KXWMENSINGLES-25-ND|541780": {
+"accept": "y"
+},
+"KXWMENSINGLES-25-NOR|541796": {
+"accept": "y"
+},
+"KXWMENSINGLES-25-PAU|541786": {
+"accept": "y"
+},
+"KXWMENSINGLES-25-RUB|541791": {
+"accept": "y"
+},
+"KXWMENSINGLES-25-SHN|541788": {
+"accept": "y"
+},
+"KXWMENSINGLES-25-TF|541778": {
+"accept": "y"
+},
+"KXWMENSINGLES-25-TIA|541789": {
+"accept": "y"
+},
+"KXWWOMENSINGLES-25-ANA|551681": {
+"accept": "y"
+},
+"KXWWOMENSINGLES-25-AS|551656": {
+"accept": "y"
+},
+"KXWWOMENSINGLES-25-BB|551669": {
+"accept": "y"
+},
+"KXWWOMENSINGLES-25-BK|551662": {
+"accept": "y"
+},
+"KXWWOMENSINGLES-25-CG|551658": {
+"accept": "y"
+},
+"KXWWOMENSINGLES-25-EN|551670": {
+"accept": "y"
+},
+"KXWWOMENSINGLES-25-ER|551657": {
+"accept": "y"
+},
+"KXWWOMENSINGLES-25-ERA|551663": {
+"accept": "y"
+},
+"KXWWOMENSINGLES-25-IS|551659": {
+"accept": "y"
+},
+"KXWWOMENSINGLES-25-JP|551665": {
+"accept": "y"
+},
+"KXWWOMENSINGLES-25-JPE|551668": {
+"accept": "y"
+},
+"KXWWOMENSINGLES-25-LS|551676": {
+"accept": "y"
+},
+"KXWWOMENSINGLES-25-MA|551660": {
+"accept": "y"
+},
+"KXWWOMENSINGLES-25-MV|551675": {
+"accept": "y"
+},
+"KXWWOMENSINGLES-25-NO|551671": {
+"accept": "y"
+},
+"KXWWOMENSINGLES-25-QZ|551666": {
+"accept": "y"
+},
+"KXCAPRIMARY-01FIRST26-JGAL|1280932": {
+"accept": "n"
+},
+"KXCAPRIMARY-04FIRST26-MTHO|2822661": {
+"accept": "n"
+},
+"KXCAPRIMARY-0726-MVAN|2822668": {
+"accept": "n"
+},
+"KXCAPRIMARY-07FIRST26-DMAT|2822667": {
+"accept": "n"
+},
+"KXCAPRIMARY-0926-JHAR|1280997": {
+"accept": "n"
+},
+"KXCAPRIMARY-11FIRST26-CCHA|2866199": {
+"accept": "n"
+},
+"KXCAPRIMARY-11FIRST26-SWIE|2866200": {
+"accept": "n"
+},
+"KXCAPRIMARY-1426-AWAH|2866226": {
+"accept": "n"
+},
+"KXCAPRIMARY-1626-PSOU|1281044": {
+"accept": "n"
+},
+"KXCAPRIMARY-1626-SLIC|1281045": {
+"accept": "n"
+},
+"KXCAPRIMARY-18FIRST26-ZLOF|1281053": {
+"accept": "n"
+},
+"KXCAPRIMARY-27FIRST26-JGIB|703689": {
+"accept": "n"
+},
+"KXCAPRIMARY-3026-LFRI|1281133": {
+"accept": "n"
+},
+"KXCAPRIMARY-3026-SMEY|1281132": {
+"accept": "n"
+},
+"KXCAPRIMARY-3226-BSHE|1281149": {
+"accept": "n"
+},
+"KXCAPRIMARY-34FIRST26-JGOM|2866295": {
+"accept": "n"
+},
+"KXCAPRIMARY-35FIRST26-NTOR|1281173": {
+"accept": "n"
+},
+"KXCAPRIMARY-3726-SKAM|2866301": {
+"accept": "n"
+},
+"KXCAPRIMARY-3826-HSOL|1281197": {
+"accept": "n"
+},
+"KXCAPRIMARY-39FIRST26-MTAK|1281205": {
+"accept": "n"
+},
+"KXCAPRIMARY-40FIRST26-YKIM|2866308": {
+"accept": "n"
+},
+"KXCAPRIMARY-43FIRST26-MWAT|1282785": {
+"accept": "n"
+},
+"KXCAPRIMARY-4826-MWIL|1282825": {
+"accept": "n"
+},
+"KXCAPRIMARY-49FIRST26-MLEV|1282833": {
+"accept": "n"
+},
+"KXCAPRIMARY-51FIRST26-SJAC|1282849": {
+"accept": "n"
+},
+"KXGOVGANOMD-26-KLB|629337": {
+"accept": "n"
+},
+"KXGOVSCNOMR-26-PEVE|2896160": {
+"accept": "n"
+},
+"KXOSCARGUESTS-25-KHAR|525159": {
+"accept": "n"
+},
+"KXWCATTEND-26JUL20-RIH|2000240": {
+"accept": "n"
+},
+"KXWCATTEND-26JUL20-TAY|2000245": {
+"accept": "n"
+},
+"KXWCATTEND-26JUL20-TOM|2947704": {
+"accept": "n"
+},
+"KXRTCAPTAINAMERICA-50|520574": {
+"p_side": 1,
+"flags": "rule",
+"note": "K above 50 vs P less than 50; exactly 50 resolves both NO",
+"accept": "y"
+},
+"KXGOVIANOMR-26-ASTE|904319": {
+"flags": "rule",
+"note": "K nominee vs P primary winner (a convention can pick another)",
+"accept": "y"
+},
+"KXGOVIANOMR-26-BSHE|904318": {
+"flags": "rule",
+"note": "K nominee vs P primary winner (a convention can pick another)",
+"accept": "y"
+},
+"KXGOVIANOMR-26-RFEE|904316": {
+"flags": "rule",
+"note": "K nominee vs P primary winner (a convention can pick another)",
+"accept": "y"
+},
+"KXPRESCHILE-25-EMAT|541623": {
+"flags": "rule",
+"note": "unclear on each side whether a runoff counts",
+"accept": "y"
+},
+"KXPRESCHILE-25-FPAR|541628": {
+"flags": "rule",
+"note": "unclear on each side whether a runoff counts",
+"accept": "y"
+},
+"KXPRESCHILE-25-JJAR|541615": {
+"flags": "rule",
+"note": "unclear on each side whether a runoff counts",
+"accept": "y"
+},
+"KXPRESCHILE-25-JKAI|541621": {
+"flags": "rule",
+"note": "unclear on each side whether a runoff counts",
+"accept": "y"
+},
+"KXRTAVATARFIREANDASH-60|916062": {
+"flags": "rule",
+"note": "'above X' vs 'at least X'",
+"accept": "y"
+},
+"KXRTAVATARFIREANDASH-65|916063": {
+"flags": "rule",
+"note": "'above X' vs 'at least X'",
+"accept": "y"
+},
+"KXRTAVATARFIREANDASH-70|916064": {
+"flags": "rule",
+"note": "'above X' vs 'at least X'",
+"accept": "y"
+},
+"KXRTAVATARFIREANDASH-75|916065": {
+"flags": "rule",
+"note": "'above X' vs 'at least X'",
+"accept": "y"
+},
+"KXRTMOANA2-90|514056": {
+"flags": "rule",
+"note": "'above X' vs 'at least X'",
+"accept": "y"
+},
+"KXVMA-BA26-OLI|4710296": {
+"flags": "rule",
+"note": "K names the artist, P the nominated work",
+"accept": "y"
+},
+"KXVMA-BCO26-ELL|4710422": {
+"flags": "rule",
+"note": "K names the artist, P the nominated work",
+"accept": "y"
+},
+"KXVMA-BDA26-PIN|4710399": {
+"flags": "rule",
+"note": "K names the artist, P the nominated work",
+"accept": "y"
+},
+"KXVMA-BL26-ANI|4710335": {
+"flags": "rule",
+"note": "K names the artist, P the nominated work",
+"accept": "y"
+},
+"KXVMA-BL26-BAD|4710336": {
+"flags": "rule",
+"note": "K names the artist, P the nominated work",
+"accept": "y"
+},
+"KXVMA-BL26-SHA|4710341": {
+"flags": "rule",
+"note": "K names the artist, P the nominated work",
+"accept": "y"
+},
+"KXVMA-VOTY26-ARI|4710033": {
+"flags": "rule",
+"note": "K names the artist, P the nominated work",
+"accept": "y"
+},
+"KXVMA-VOTY26-MAD|4710036": {
+"flags": "rule",
+"note": "K names the artist, P the nominated work",
+"accept": "y"
+},
+"KXVMA-VOTY26-TAY|4710038": {
+"flags": "rule",
+"note": "K names the artist, P the nominated work",
+"accept": "y"
+},
+"KXPRESVISIT-26-CA|518864": {
+"flags": "time",
+"note": "K 'first year' / 'before 2026' vs P 'in 2025'",
+"accept": "y"
+},
+"KXPRESVISIT-26-FR|518871": {
+"flags": "time",
+"note": "K 'first year' / 'before 2026' vs P 'in 2025'",
+"accept": "y"
+},
+"KXPRESVISIT-26-IN|566646": {
+"flags": "time",
+"note": "K 'first year' / 'before 2026' vs P 'in 2025'",
+"accept": "y"
+},
+"KXPRESVISIT-26-J|518868": {
+"flags": "time",
+"note": "K 'first year' / 'before 2026' vs P 'in 2025'",
+"accept": "y"
+},
+"KXPRESVISIT-26-MEX|518865": {
+"flags": "time",
+"note": "K 'first year' / 'before 2026' vs P 'in 2025'",
+"accept": "y"
+},
+"KXPRESVISIT-26-NK|571891": {
+"flags": "time",
+"note": "K 'first year' / 'before 2026' vs P 'in 2025'",
+"accept": "y"
+},
+"KXPRESVISIT-26-PRC|519732": {
+"flags": "time",
+"note": "K 'first year' / 'before 2026' vs P 'in 2025'",
+"accept": "y"
+},
+"KXPRESVISIT-26-RU|518889": {
+"flags": "time",
+"note": "K 'first year' / 'before 2026' vs P 'in 2025'",
+"accept": "y"
+},
+"KXPRESVISIT-26-SA|518866": {
+"flags": "time",
+"note": "K 'first year' / 'before 2026' vs P 'in 2025'",
+"accept": "y"
+},
+"KXPRESVISIT-26-SK|518870": {
+"flags": "time",
+"note": "K 'first year' / 'before 2026' vs P 'in 2025'",
+"accept": "y"
+},
+"KXPRESVISIT-26-T|578194": {
+"flags": "time",
+"note": "K 'first year' / 'before 2026' vs P 'in 2025'",
+"accept": "y"
+},
+"KXPRESVISIT-26-UK|518862": {
+"flags": "time",
+"note": "K 'first year' / 'before 2026' vs P 'in 2025'",
+"accept": "y"
+},
+"KXTRUMPMEET-26-VPU|536502": {
+"flags": "time",
+"note": "K 'first year' / 'before 2026' vs P 'in 2025'",
+"accept": "y"
+},
+"KXAFC-25-KC|506001": {
+"accept": "y"
+},
+"KXEMMYDSERIES-77-AND|564300": {
+"accept": "y"
+},
+"KXEMMYDSERIES-77-DIP|564301": {
+"accept": "y"
+},
+"KXEMMYDSERIES-77-PAR|564303": {
+"accept": "y"
+},
+"KXEMMYDSERIES-77-PIT|564304": {
+"accept": "y"
+},
+"KXEMMYDSERIES-77-SEV|564305": {
+"accept": "y"
+},
+"KXEMMYDSERIES-77-WHI|564307": {
+"accept": "y"
+},
+"KXF1CONSTRUCTORS-25-MCL|525328": {
+"accept": "y"
+},
+"KXGRAMROTY-67-BOAF|513587": {
+"accept": "y"
+},
+"KXGRAMROTY-67-F|513590": {
+"accept": "y"
+},
+"KXGRAMROTY-67-NAT|513583": {
+"accept": "y"
+},
+"KXGRAMROTY-67-THE|513584": {
+"accept": "y"
+},
+"KXLALIGA-25-BAR|507396": {
+"accept": "y"
+},
+"KXMAYORSEATTLE-25-BH|567137": {
+"accept": "y"
+},
+"KXMLBALCENT-25-CLE|530884": {
+"accept": "y"
+},
+"KXMLBALCENT-25-DET|530885": {
+"accept": "y"
+},
+"KXMLBALEAST-25-BAL|530877": {
+"accept": "y"
+},
+"KXMLBALEAST-25-NYY|530879": {
+"accept": "y"
+},
+"KXMLBALEAST-25-TB|530880": {
+"accept": "y"
+},
+"KXMLBALEAST-26-NYY|1395742": {
+"accept": "y"
+},
+"KXMLBALWEST-25-LAA|530891": {
+"accept": "y"
+},
+"KXMLBNLCENT-25-CHC|530916": {
+"accept": "y"
+},
+"KXMLBNLCENT-25-CIN|530917": {
+"accept": "y"
+},
+"KXMLBNLCENT-25-MIL|530918": {
+"accept": "y"
+},
+"KXMLBNLCENT-25-STL|530920": {
+"accept": "y"
+},
+"KXNCAAF-26-UT|558879": {
+"accept": "y"
+},
+"KXNCAAFB10-25-USC|559312": {
+"accept": "y"
+},
+"KXSENATELAR-26-BCAS|969677": {
+"accept": "y"
+},
+"KXTOPALBUM-26APR11-BUL|1794842": {
+"accept": "y"
+},
+"KXTOPALBUM-26FEB07-DON|1278020": {
+"accept": "y"
+},
+"KXTOPALBUM-26FEB07-IMT|1278023": {
+"accept": "y"
+},
+"KXVMA-AOTY26-ARI|4710066": {
+"accept": "y"
+},
+"KXVMA-AOTY26-MAD|4710069": {
+"accept": "y"
+},
+"KXVOTEHEGSETH-26-LM|518489": {
+"accept": "y"
+},
+"KXVOTEHEGSETH-26-MM|518485": {
+"accept": "y"
+},
+"KXVOTEHEGSETH-26-SC|518486": {
+"accept": "y"
+},
+"KXVOTEPATEL-26-JF|520165": {
+"accept": "y"
+},
+"KXVOTEPATEL-26-LM|520164": {
+"accept": "y"
+},
+"KXVOTEPATEL-26-MM|520162": {
+"accept": "y"
+},
+"KXWCATTEND-26JUL20-LEB|2952159": {
+"accept": "y"
+},
+"KXFEDMENTION-25DEC-UNCH|658187": {
+"accept": "n",
+"flags": "rule",
+"note": "mention rules differ (who counts as speaker, compound words, which forms count)"
+},
+"KXFEDMENTION-25MAY-QT|529220": {
+"accept": "n",
+"flags": "rule",
+"note": "mention rules differ (who counts as speaker, compound words, which forms count)"
+},
+"KXFEDMENTION-26MAR-MODE|1483973": {
+"accept": "n",
+"flags": "rule",
+"note": "mention rules differ (who counts as speaker, compound words, which forms count)"
+},
+"KXMELANIAMENTION-25NOV14-CHIL|679564": {
+"accept": "n",
+"flags": "rule",
+"note": "mention rules differ (who counts as speaker, compound words, which forms count)"
+},
+"KXMRBEASTMENTION-25DEC31-SUB|578102": {
+"accept": "n",
+"flags": "rule",
+"note": "mention rules differ (who counts as speaker, compound words, which forms count)"
+},
+"KXMRBEASTMENTION-26APR19-MILL|2233606": {
+"accept": "n",
+"flags": "rule",
+"note": "mention rules differ (who counts as speaker, compound words, which forms count)"
+},
+"KXPERSONMENTION-26APR12-CADD|575831": {
+"accept": "n",
+"flags": "rule",
+"note": "mention rules differ (who counts as speaker, compound words, which forms count)"
+},
+"KXPERSONMENTION-26APR12-SCHE|568629": {
+"accept": "n",
+"flags": "rule",
+"note": "mention rules differ (who counts as speaker, compound words, which forms count)"
+},
+"KXPERSONMENTION-26APR12-TIGE|1632306": {
+"accept": "n",
+"flags": "rule",
+"note": "mention rules differ (who counts as speaker, compound words, which forms count)"
+},
+"KXPERSONMENTION-26APR16B-TRUM|1993687": {
+"accept": "n",
+"flags": "rule",
+"note": "mention rules differ (who counts as speaker, compound words, which forms count)"
+},
+"KXPRESMENTION-DJT26MAR13-KARO|1560669": {
+"accept": "n",
+"flags": "rule",
+"note": "mention rules differ (who counts as speaker, compound words, which forms count)"
+},
+"KXRUBIOMENTION-26MAY05-ELEC|2166541": {
+"accept": "n",
+"flags": "rule",
+"note": "mention rules differ (who counts as speaker, compound words, which forms count)"
+},
+"KXSECPRESSMENTION-25JUN30-CABINET|512283": {
+"accept": "n",
+"flags": "rule",
+"note": "mention rules differ (who counts as speaker, compound words, which forms count)"
+},
+"KXSECPRESSMENTION-26JAN30-EPST|964887": {
+"accept": "n",
+"flags": "rule",
+"note": "mention rules differ (who counts as speaker, compound words, which forms count)"
+},
+"KXSECPRESSMENTION-26JAN30-RUSS|716508": {
+"accept": "n",
+"flags": "rule",
+"note": "mention rules differ (who counts as speaker, compound words, which forms count)"
+},
+"KXSTARMERMENTIONB-26APR02-IRAN|1731328": {
+"accept": "n",
+"flags": "rule",
+"note": "mention rules differ (who counts as speaker, compound words, which forms count)"
+},
+"KXSTARMERMENTIONB-26APR22-BLOC|2061277": {
+"accept": "n",
+"flags": "rule",
+"note": "mention rules differ (who counts as speaker, compound words, which forms count)"
+},
+"KXSWIFTMENTION-25OCT06-SABR|619424": {
+"accept": "n",
+"flags": "rule",
+"note": "mention rules differ (who counts as speaker, compound words, which forms count)"
+},
+"KXTRUMPMENTION-25NOV07B-RARE|663899": {
+"accept": "n",
+"flags": "rule",
+"note": "mention rules differ (who counts as speaker, compound words, which forms count)"
+},
+"KXTRUMPMENTION-26APR16-BIG|1981741": {
+"accept": "n",
+"flags": "rule",
+"note": "mention rules differ (who counts as speaker, compound words, which forms count)"
+},
+"KXTRUMPMENTION-26APR16-DOOR|1981746": {
+"accept": "n",
+"flags": "rule",
+"note": "mention rules differ (who counts as speaker, compound words, which forms count)"
+},
+"KXTRUMPMENTION-26FEB14-AMER|1371322": {
+"accept": "n",
+"flags": "rule",
+"note": "mention rules differ (who counts as speaker, compound words, which forms count)"
+},
+"KXTRUMPMENTION-26FEB14-EIGH|1371328": {
+"accept": "n",
+"flags": "rule",
+"note": "mention rules differ (who counts as speaker, compound words, which forms count)"
+},
+"KXTRUMPMENTION-26FEB14-RECR|1371327": {
+"accept": "n",
+"flags": "rule",
+"note": "mention rules differ (who counts as speaker, compound words, which forms count)"
+},
+"KXTRUMPMENTION-26JAN15-TRUM|1182888": {
+"accept": "n",
+"flags": "rule",
+"note": "mention rules differ (who counts as speaker, compound words, which forms count)"
+},
+"KXTRUMPMENTION-26MAR31-KENN|1798842": {
+"accept": "n",
+"flags": "rule",
+"note": "mention rules differ (who counts as speaker, compound words, which forms count)"
+},
+"KXTRUMPMENTION-26MAY07-RARE|2167308": {
+"accept": "n",
+"flags": "rule",
+"note": "mention rules differ (who counts as speaker, compound words, which forms count)"
+},
+"KXTRUMPMENTIONB-25DEC17-CRYP|945246": {
+"accept": "n",
+"flags": "rule",
+"note": "mention rules differ (who counts as speaker, compound words, which forms count)"
+},
+"KXTRUMPMENTIONB-25DEC17-ELEC|945233": {
+"accept": "n",
+"flags": "rule",
+"note": "mention rules differ (who counts as speaker, compound words, which forms count)"
+},
+"KXTRUMPMENTIONB-25DEC18-MIDD|951308": {
+"accept": "n",
+"flags": "rule",
+"note": "mention rules differ (who counts as speaker, compound words, which forms count)"
+},
+"KXTRUMPMENTIONB-25NOV26-GOBB|701053": {
+"accept": "n",
+"flags": "rule",
+"note": "mention rules differ (who counts as speaker, compound words, which forms count)"
+},
+"KXTRUMPMENTIONB-25OCT16-DONO|636838": {
+"accept": "n",
+"flags": "rule",
+"note": "mention rules differ (who counts as speaker, compound words, which forms count)"
+},
+"KXTRUMPMENTIONB-26JAN14-SOMA|1167865": {
+"accept": "n",
+"flags": "rule",
+"note": "mention rules differ (who counts as speaker, compound words, which forms count)"
+},
+"KXTRUMPMENTIONB-26MAY04-FARM|2155066": {
+"accept": "n",
+"flags": "rule",
+"note": "mention rules differ (who counts as speaker, compound words, which forms count)"
+},
+"KXEARNINGSMENTIONEA-25OCT28-APEX|646939": {
+"flags": "rule",
+"note": "mention rules differ (who counts as speaker, compound words, which forms count)",
+"accept": "y"
+},
+"KXEARNINGSMENTIONEA-25OCT28-LIVE|646940": {
+"flags": "rule",
+"note": "mention rules differ (who counts as speaker, compound words, which forms count)",
+"accept": "y"
+},
+"KXEARNINGSMENTIONEA-25OCT28-SPFC|646941": {
+"flags": "rule",
+"note": "mention rules differ (who counts as speaker, compound words, which forms count)",
+"accept": "y"
+},
+"KXFEDMENTION-25DEC-GOOD|658184": {
+"flags": "rule",
+"note": "mention rules differ (who counts as speaker, compound words, which forms count)",
+"accept": "y"
+},
+"KXFEDMENTION-25DEC-PROB|658190": {
+"flags": "rule",
+"note": "mention rules differ (who counts as speaker, compound words, which forms count)",
+"accept": "y"
+},
+"KXFEDMENTION-25DEC-SHUT|662753": {
+"flags": "rule",
+"note": "mention rules differ (who counts as speaker, compound words, which forms count)",
+"accept": "y"
+},
+"KXFEDMENTION-25DEC-TARI|658188": {
+"flags": "rule",
+"note": "mention rules differ (who counts as speaker, compound words, which forms count)",
+"accept": "y"
+},
+"KXFEDMENTION-25DEC-TRUM|658196": {
+"flags": "rule",
+"note": "mention rules differ (who counts as speaker, compound words, which forms count)",
+"accept": "y"
+},
+"KXFEDMENTION-25JAN-D|516042": {
+"flags": "rule",
+"note": "mention rules differ (who counts as speaker, compound words, which forms count)",
+"accept": "y"
+},
+"KXFEDMENTION-25JAN-DJT|516033": {
+"flags": "rule",
+"note": "mention rules differ (who counts as speaker, compound words, which forms count)",
+"accept": "y"
+},
+"KXFEDMENTION-25JAN-I50|516035": {
+"flags": "rule",
+"note": "mention rules differ (who counts as speaker, compound words, which forms count)",
+"accept": "y"
+},
+"KXFEDMENTION-25JAN-T5|516039": {
+"flags": "rule",
+"note": "mention rules differ (who counts as speaker, compound words, which forms count)",
+"accept": "y"
+},
+"KXFEDMENTION-25JUL-CHIN|554633": {
+"flags": "rule",
+"note": "mention rules differ (who counts as speaker, compound words, which forms count)",
+"accept": "y"
+},
+"KXFEDMENTION-25JUL-GA|554631": {
+"flags": "rule",
+"note": "mention rules differ (who counts as speaker, compound words, which forms count)",
+"accept": "y"
+},
+"KXFEDMENTION-25JUL-RENO|564441": {
+"flags": "rule",
+"note": "mention rules differ (who counts as speaker, compound words, which forms count)",
+"accept": "y"
+},
+"KXFEDMENTION-25JUL-TRU|564442": {
+"flags": "rule",
+"note": "mention rules differ (who counts as speaker, compound words, which forms count)",
+"accept": "y"
+},
+"KXFEDMENTION-25JUN-CHINA|542944": {
+"flags": "rule",
+"note": "mention rules differ (who counts as speaker, compound words, which forms count)",
+"accept": "y"
+},
+"KXFEDMENTION-25JUN-ENER|542942": {
+"flags": "rule",
+"note": "mention rules differ (who counts as speaker, compound words, which forms count)",
+"accept": "y"
+},
+"KXFEDMENTION-25JUN-GA|544024": {
+"flags": "rule",
+"note": "mention rules differ (who counts as speaker, compound words, which forms count)",
+"accept": "y"
+},
+"KXFEDMENTION-25JUN-MED|542940": {
+"flags": "rule",
+"note": "mention rules differ (who counts as speaker, compound words, which forms count)",
+"accept": "y"
+},
+"KXFEDMENTION-25JUN-REC|542938": {
+"flags": "rule",
+"note": "mention rules differ (who counts as speaker, compound words, which forms count)",
+"accept": "y"
+},
+"KXFEDMENTION-25MAR-GOODAFTERNOON|521318": {
+"flags": "rule",
+"note": "mention rules differ (who counts as speaker, compound words, which forms count)",
+"accept": "y"
+},
+"KXFEDMENTION-25MAR-RECESSION|528825": {
+"flags": "rule",
+"note": "mention rules differ (who counts as speaker, compound words, which forms count)",
+"accept": "y"
+},
+"KXFEDMENTION-25MAR-TARIFF|521319": {
+"flags": "rule",
+"note": "mention rules differ (who counts as speaker, compound words, which forms count)",
+"accept": "y"
+},
+"KXFEDMENTION-25MAY-GOODAFTERNOON|528983": {
+"flags": "rule",
+"note": "mention rules differ (who counts as speaker, compound words, which forms count)",
+"accept": "y"
+},
+"KXFEDMENTION-25MAY-RECESSION|528988": {
+"flags": "rule",
+"note": "mention rules differ (who counts as speaker, compound words, which forms count)",
+"accept": "y"
+},
+"KXFEDMENTION-25MAY-TARIFF|528984": {
+"flags": "rule",
+"note": "mention rules differ (who counts as speaker, compound words, which forms count)",
+"accept": "y"
+},
+"KXFEDMENTION-25OCT-AI|603237": {
+"flags": "rule",
+"note": "mention rules differ (who counts as speaker, compound words, which forms count)",
+"accept": "y"
+},
+"KXFEDMENTION-25OCT-GAFT|603227": {
+"flags": "rule",
+"note": "mention rules differ (who counts as speaker, compound words, which forms count)",
+"accept": "y"
+},
+"KXFEDMENTION-25OCT-PAND|603234": {
+"flags": "rule",
+"note": "mention rules differ (who counts as speaker, compound words, which forms count)",
+"accept": "y"
+},
+"KXFEDMENTION-25OCT-RECE|618443": {
+"flags": "rule",
+"note": "mention rules differ (who counts as speaker, compound words, which forms count)",
+"accept": "y"
+},
+"KXFEDMENTION-25OCT-TRUM|603236": {
+"flags": "rule",
+"note": "mention rules differ (who counts as speaker, compound words, which forms count)",
+"accept": "y"
+},
+"KXFEDMENTION-25SEP-GAFT|570388": {
+"flags": "rule",
+"note": "mention rules differ (who counts as speaker, compound words, which forms count)",
+"accept": "y"
+},
+"KXFEDMENTION-25SEP-MEDI|570391": {
+"flags": "rule",
+"note": "mention rules differ (who counts as speaker, compound words, which forms count)",
+"accept": "y"
+},
+"KXFEDMENTION-25SEP-PAND|570390": {
+"flags": "rule",
+"note": "mention rules differ (who counts as speaker, compound words, which forms count)",
+"accept": "y"
+},
+"KXFEDMENTION-25SEP-PROB|570389": {
+"flags": "rule",
+"note": "mention rules differ (who counts as speaker, compound words, which forms count)",
+"accept": "y"
+},
+"KXFEDMENTION-25SEP-RECE|571985": {
+"flags": "rule",
+"note": "mention rules differ (who counts as speaker, compound words, which forms count)",
+"accept": "y"
+},
+"KXFEDMENTION-25SEP-TRUM|570392": {
+"flags": "rule",
+"note": "mention rules differ (who counts as speaker, compound words, which forms count)",
+"accept": "y"
+},
+"KXFEDMENTION-26APR-AI|1847927": {
+"flags": "rule",
+"note": "mention rules differ (who counts as speaker, compound words, which forms count)",
+"accept": "y"
+},
+"KXFEDMENTION-26APR-BALA|2110538": {
+"flags": "rule",
+"note": "mention rules differ (who counts as speaker, compound words, which forms count)",
+"accept": "y"
+},
+"KXFEDMENTION-26APR-GOOD|1847931": {
+"flags": "rule",
+"note": "mention rules differ (who counts as speaker, compound words, which forms count)",
+"accept": "y"
+},
+"KXFEDMENTION-26APR-GOODA|1847933": {
+"flags": "rule",
+"note": "mention rules differ (who counts as speaker, compound words, which forms count)",
+"accept": "y"
+},
+"KXFEDMENTION-26APR-IRAN|2110551": {
+"flags": "rule",
+"note": "mention rules differ (who counts as speaker, compound words, which forms count)",
+"accept": "y"
+},
+"KXFEDMENTION-26APR-OIL|2110550": {
+"flags": "rule",
+"note": "mention rules differ (who counts as speaker, compound words, which forms count)",
+"accept": "y"
+},
+"KXFEDMENTION-26APR-PAND|1847926": {
+"flags": "rule",
+"note": "mention rules differ (who counts as speaker, compound words, which forms count)",
+"accept": "y"
+},
+"KXFEDMENTION-26APR-SHUT|1847932": {
+"flags": "rule",
+"note": "mention rules differ (who counts as speaker, compound words, which forms count)",
+"accept": "y"
+},
+"KXFEDMENTION-26APR-TARI|1847930": {
+"flags": "rule",
+"note": "mention rules differ (who counts as speaker, compound words, which forms count)",
+"accept": "y"
+},
+"KXFEDMENTION-26JAN-GOOD|915362": {
+"flags": "rule",
+"note": "mention rules differ (who counts as speaker, compound words, which forms count)",
+"accept": "y"
+},
+"KXFEDMENTION-26JAN-MEDI|915360": {
+"flags": "rule",
+"note": "mention rules differ (who counts as speaker, compound words, which forms count)",
+"accept": "y"
+},
+"KXFEDMENTION-26JAN-PROB|915365": {
+"flags": "rule",
+"note": "mention rules differ (who counts as speaker, compound words, which forms count)",
+"accept": "y"
+},
+"KXFEDMENTION-26JAN-TRUM|915359": {
+"flags": "rule",
+"note": "mention rules differ (who counts as speaker, compound words, which forms count)",
+"accept": "y"
+},
+"KXFEDMENTION-26JUL-AI|3009245": {
+"flags": "rule",
+"note": "mention rules differ (who counts as speaker, compound words, which forms count)",
+"accept": "y"
+},
+"KXFEDMENTION-26JUL-DISS|3009259": {
+"flags": "rule",
+"note": "mention rules differ (who counts as speaker, compound words, which forms count)",
+"accept": "y"
+},
+"KXFEDMENTION-26JUL-GOOD|3009262": {
+"flags": "rule",
+"note": "mention rules differ (who counts as speaker, compound words, which forms count)",
+"accept": "y"
+},
+"KXFEDMENTION-26JUL-GOODD|3009233": {
+"flags": "rule",
+"note": "mention rules differ (who counts as speaker, compound words, which forms count)",
+"accept": "y"
+},
+"KXFEDMENTION-26JUL-PROD|3009244": {
+"flags": "rule",
+"note": "mention rules differ (who counts as speaker, compound words, which forms count)",
+"accept": "y"
+},
+"KXFEDMENTION-26JUL-PROJ|3009250": {
+"flags": "rule",
+"note": "mention rules differ (who counts as speaker, compound words, which forms count)",
+"accept": "y"
+},
+"KXFEDMENTION-26JUL-TRUM|3009241": {
+"flags": "rule",
+"note": "mention rules differ (who counts as speaker, compound words, which forms count)",
+"accept": "y"
+},
+"KXFEDMENTION-26JUN-GOOD|2472704": {
+"flags": "rule",
+"note": "mention rules differ (who counts as speaker, compound words, which forms count)",
+"accept": "y"
+},
+"KXFEDMENTION-26JUN-TRUM|2472701": {
+"flags": "rule",
+"note": "mention rules differ (who counts as speaker, compound words, which forms count)",
+"accept": "y"
+},
+"KXFEDMENTION-26MAR-SHUT|1483965": {
+"flags": "rule",
+"note": "mention rules differ (who counts as speaker, compound words, which forms count)",
+"accept": "y"
+},
+"KXFEDMENTION-26OCT-GOODD|5713528": {
+"flags": "rule",
+"note": "mention rules differ (who counts as speaker, compound words, which forms count)",
+"accept": "y"
+},
+"KXFEDMENTION-26SEP-GAS|4426348": {
+"flags": "rule",
+"note": "mention rules differ (who counts as speaker, compound words, which forms count)",
+"accept": "y"
+},
+"KXFEDMENTION-26SEP-GOODD|4426331": {
+"flags": "rule",
+"note": "mention rules differ (who counts as speaker, compound words, which forms count)",
+"accept": "y"
+},
+"KXFEDMENTION-26SEP-TRUM|4426341": {
+"flags": "rule",
+"note": "mention rules differ (who counts as speaker, compound words, which forms count)",
+"accept": "y"
+},
+"KXMRBEASTMENTION-25AUG10-SUB|571880": {
+"flags": "rule",
+"note": "mention rules differ (who counts as speaker, compound words, which forms count)",
+"accept": "y"
+},
+"KXPRESMENTION-DJT26MAR13-MOVI|1560666": {
+"flags": "rule",
+"note": "mention rules differ (who counts as speaker, compound words, which forms count)",
+"accept": "y"
+},
+"KXSECPRESSMENTION-26FEB10-TARI|1361919": {
+"flags": "rule",
+"note": "mention rules differ (who counts as speaker, compound words, which forms count)",
+"accept": "y"
+},
+"KXSECPRESSMENTION-26JAN30-BABY|1059739": {
+"flags": "rule",
+"note": "mention rules differ (who counts as speaker, compound words, which forms count)",
+"accept": "y"
+},
+"KXSECPRESSMENTION-26JAN30-ICE|716501": {
+"flags": "rule",
+"note": "mention rules differ (who counts as speaker, compound words, which forms count)",
+"accept": "y"
+},
+"KXSECPRESSMENTION-26JAN30-SUPR|964884": {
+"flags": "rule",
+"note": "mention rules differ (who counts as speaker, compound words, which forms count)",
+"accept": "y"
+},
+"KXSNLMENTION-25NOV16-TRUM|680784": {
+"flags": "rule",
+"note": "mention rules differ (who counts as speaker, compound words, which forms count)",
+"accept": "y"
+},
+"KXTRUMPMENTION-25JUL03-AUTO|555765": {
+"flags": "rule",
+"note": "mention rules differ (who counts as speaker, compound words, which forms count)",
+"accept": "y"
+},
+"KXTRUMPMENTION-25JUL03-BBB|555761": {
+"flags": "rule",
+"note": "mention rules differ (who counts as speaker, compound words, which forms count)",
+"accept": "y"
+},
+"KXTRUMPMENTION-25JUL03-MAGA|555766": {
+"flags": "rule",
+"note": "mention rules differ (who counts as speaker, compound words, which forms count)",
+"accept": "y"
+},
+"KXTRUMPMENTION-25NOV07B-ENER|663900": {
+"flags": "rule",
+"note": "mention rules differ (who counts as speaker, compound words, which forms count)",
+"accept": "y"
+},
+"KXTRUMPMENTION-26APR08-GREE|1891751": {
+"flags": "rule",
+"note": "mention rules differ (who counts as speaker, compound words, which forms count)",
+"accept": "y"
+},
+"KXTRUMPMENTION-26APR16-BIDE|1981731": {
+"flags": "rule",
+"note": "mention rules differ (who counts as speaker, compound words, which forms count)",
+"accept": "y"
+},
+"KXTRUMPMENTION-26APR16-CRYP|1981749": {
+"flags": "rule",
+"note": "mention rules differ (who counts as speaker, compound words, which forms count)",
+"accept": "y"
+},
+"KXTRUMPMENTION-26APR16-HOTT|1981737": {
+"flags": "rule",
+"note": "mention rules differ (who counts as speaker, compound words, which forms count)",
+"accept": "y"
+},
+"KXTRUMPMENTION-26APR23-CRYP|2056014": {
+"flags": "rule",
+"note": "mention rules differ (who counts as speaker, compound words, which forms count)",
+"accept": "y"
+},
+"KXTRUMPMENTION-26APR23-INSU|2055993": {
+"flags": "rule",
+"note": "mention rules differ (who counts as speaker, compound words, which forms count)",
+"accept": "y"
+},
+"KXTRUMPMENTION-26FEB12-CRYP|1366102": {
+"flags": "rule",
+"note": "mention rules differ (who counts as speaker, compound words, which forms count)",
+"accept": "y"
+},
+"KXTRUMPMENTION-26FEB19-BIDE|1391126": {
+"flags": "rule",
+"note": "mention rules differ (who counts as speaker, compound words, which forms count)",
+"accept": "y"
+},
+"KXTRUMPMENTION-26FEB19-CRYP|1391133": {
+"flags": "rule",
+"note": "mention rules differ (who counts as speaker, compound words, which forms count)",
+"accept": "y"
+},
+"KXTRUMPMENTION-26FEB19-HOTT|1391128": {
+"flags": "rule",
+"note": "mention rules differ (who counts as speaker, compound words, which forms count)",
+"accept": "y"
+},
+"KXTRUMPMENTION-26FEB19-STOC|1391115": {
+"flags": "rule",
+"note": "mention rules differ (who counts as speaker, compound words, which forms count)",
+"accept": "y"
+},
+"KXTRUMPMENTION-26JAN15-CRYP|1182894": {
+"flags": "rule",
+"note": "mention rules differ (who counts as speaker, compound words, which forms count)",
+"accept": "y"
+},
+"KXTRUMPMENTIONB-25DEC17-BIBI|945236": {
+"flags": "rule",
+"note": "mention rules differ (who counts as speaker, compound words, which forms count)",
+"accept": "y"
+},
+"KXTRUMPMENTIONB-25DEC18-AI|951316": {
+"flags": "rule",
+"note": "mention rules differ (who counts as speaker, compound words, which forms count)",
+"accept": "y"
+},
+"KXTRUMPMENTIONB-25DEC18-BIG|951302": {
+"flags": "rule",
+"note": "mention rules differ (who counts as speaker, compound words, which forms count)",
+"accept": "y"
+},
+"KXTRUMPMENTIONB-26JAN14-CRYP|1167866": {
+"flags": "rule",
+"note": "mention rules differ (who counts as speaker, compound words, which forms count)",
+"accept": "y"
+},
+"KXTRUMPMENTIONB-26JAN30-CRYP|1293438": {
+"flags": "rule",
+"note": "mention rules differ (who counts as speaker, compound words, which forms count)",
+"accept": "y"
+},
+"KXTRUMPMENTIONB-26JAN30-GREE|1293437": {
+"flags": "rule",
+"note": "mention rules differ (who counts as speaker, compound words, which forms count)",
+"accept": "y"
+},
+"KXTRUMPMENTIONB-26JAN30-ICE|1293435": {
+"flags": "rule",
+"note": "mention rules differ (who counts as speaker, compound words, which forms count)",
+"accept": "y"
+},
+"KXTRUMPMENTIONB-26JAN30-SHUT|1293426": {
+"flags": "rule",
+"note": "mention rules differ (who counts as speaker, compound words, which forms count)",
+"accept": "y"
+},
+"KXHIGHAUS-26APR05-B66.5|1815260": {
+"accept": "y"
+},
+"KXHIGHAUS-26APR05-B70.5|1815262": {
+"accept": "y"
+},
+"KXHIGHAUS-26APR06-B72.5|1827444": {
+"accept": "y"
+},
+"KXHIGHAUS-26JUL29-B96.5|3142009": {
+"accept": "y"
+},
+"KXHIGHAUS-26MAY20-B82.5|2289896": {
+"accept": "y"
+},
+"KXHIGHCHI-26APR01-B44.5|1779926": {
+"accept": "y"
+},
+"KXHIGHCHI-26APR19-B48.5|2003758": {
+"accept": "y"
+},
+"KXHIGHCHI-26APR19-B50.5|2003759": {
+"accept": "y"
+},
+"KXHIGHCHI-26APR19-B52.5|2003760": {
+"accept": "y"
+},
+"KXHIGHCHI-26AUG01-B72.5|3234490": {
+"accept": "y"
+},
+"KXHIGHCHI-26AUG03-B80.5|3278450": {
+"accept": "y"
+},
+"KXHIGHCHI-26FEB11-B38.5|1359140": {
+"accept": "y"
+},
+"KXHIGHCHI-26FEB11-B40.5|1359141": {
+"accept": "y"
+},
+"KXHIGHCHI-26FEB11-B42.5|1359142": {
+"accept": "y"
+},
+"KXHIGHCHI-26FEB14-B46.5|1369019": {
+"accept": "y"
+},
+"KXHIGHCHI-26FEB14-B50.5|1369021": {
+"accept": "y"
+},
+"KXHIGHCHI-26JUL08-B86.5|2824875": {
+"accept": "y"
+},
+"KXHIGHCHI-26JUL08-B90.5|2824877": {
+"accept": "y"
+},
+"KXHIGHCHI-26JUL15-B96.5|2916017": {
+"accept": "y"
+},
+"KXHIGHCHI-26JUL16-B92.5|2929481": {
+"accept": "y"
+},
+"KXHIGHCHI-26JUL16-B94.5|2929482": {
+"accept": "y"
+},
+"KXHIGHCHI-26JUL27-B94.5|3108630": {
+"accept": "y"
+},
+"KXHIGHCHI-26MAY21-B64.5|2299427": {
+"accept": "y"
+},
+"KXHIGHCHI-26MAY22-B64.5|2309246": {
+"accept": "y"
+},
+"KXHIGHCHI-26MAY28-B70.5|2358580": {
+"accept": "y"
+},
+"KXHIGHCHI-26MAY29-B82.5|2367342": {
+"accept": "y"
+},
+"KXHIGHCHI-26MAY30-B72.5|2375757": {
+"accept": "y"
+},
+"KXHIGHDEN-26APR05-B66.5|1815270": {
+"accept": "y"
+},
+"KXHIGHDEN-26APR05-B70.5|1815272": {
+"accept": "y"
+},
+"KXHIGHDEN-26APR17-B52.5|1990515": {
+"accept": "y"
+},
+"KXHIGHDEN-26JUL06-B94.5|2801112": {
+"accept": "y"
+},
+"KXHIGHDEN-26JUL25-B100.5|3074192": {
+"accept": "y"
+},
+"KXHIGHDEN-26JUL26-B100.5|3094862": {
+"accept": "y"
+},
+"KXHIGHDEN-26MAY05-B48.5|2145015": {
+"accept": "y"
+},
+"KXHIGHLAX-26MAY17-B68.5|2266022": {
+"accept": "y"
+},
+"KXHIGHMIA-26AUG01-B94.5|3234479": {
+"accept": "y"
+},
+"KXHIGHMIA-26AUG05-B86.5|3323979": {
+"accept": "y"
+},
+"KXHIGHMIA-26AUG13-B94.5|3531988": {
+"accept": "y"
+},
+"KXHIGHMIA-26FEB23-B66.5|1407251": {
+"accept": "y"
+},
+"KXHIGHMIA-26JUL15-B94.5|2916007": {
+"accept": "y"
+},
+"KXHIGHMIA-26JUL16-B94.5|2929472": {
+"accept": "y"
+},
+"KXHIGHMIA-26JUL17-B92.5|2941461": {
+"accept": "y"
+},
+"KXHIGHMIA-26JUL17-B94.5|2941462": {
+"accept": "y"
+},
+"KXHIGHMIA-26JUL17-B96.5|2941463": {
+"accept": "y"
+},
+"KXHIGHMIA-26JUN01-B90.5|2391273": {
+"accept": "y"
+},
+"KXHIGHMIA-26JUN16-B94.5|2548277": {
+"accept": "y"
+},
+"KXHIGHMIA-26JUN21-B94.5|2613678": {
+"accept": "y"
+},
+"KXHIGHMIA-26JUN24-B94.5|2646663": {
+"accept": "y"
+},
+"KXHIGHMIA-26MAY01-B84.5|2112299": {
+"accept": "y"
+},
+"KXHIGHMIA-26MAY01-B90.5|2112302": {
+"accept": "y"
+},
+"KXHIGHMIA-26MAY06-B86.5|2156868": {
+"accept": "y"
+},
+"KXHIGHMIA-26MAY10-B88.5|2186697": {
+"accept": "y"
+},
+"KXHIGHMIA-26MAY14-B90.5|2237410": {
+"accept": "y"
+},
+"KXHIGHMIA-26MAY16-B86.5|2257292": {
+"accept": "y"
+},
+"KXHIGHMIA-26MAY16-B88.5|2257293": {
+"accept": "y"
+},
+"KXHIGHMIA-26MAY16-B90.5|2257294": {
+"accept": "y"
+},
+"KXHIGHMIA-26MAY26-B86.5|2344072": {
+"accept": "y"
+},
+"KXHIGHMIA-26MAY26-B88.5|2344073": {
+"accept": "y"
+},
+"KXHIGHMIA-26MAY29-B86.5|2367325": {
+"accept": "y"
+},
+"KXHIGHMIA-26MAY29-B88.5|2367326": {
+"accept": "y"
+},
+"KXHIGHMIA-26MAY29-B90.5|2367327": {
+"accept": "y"
+},
+"KXHIGHMIA-26MAY31-B88.5|2383718": {
+"accept": "y"
+},
+"KXHIGHMIA-26MAY31-B90.5|2383719": {
+"accept": "y"
+},
+"KXHIGHMIA-26MAY31-B92.5|2383720": {
+"accept": "y"
+},
+"KXHIGHNY-25APR02-B46.5|532714": {
+"accept": "y"
+},
+"KXHIGHNY-25APR18-B68.5|537633": {
+"accept": "y"
+},
+"KXHIGHNY-25FEB11-B34.5|522537": {
+"accept": "y"
+},
+"KXHIGHNY-25FEB11-B36.5|522538": {
+"accept": "y"
+},
+"KXHIGHNY-25FEB11-B38.5|522539": {
+"accept": "y"
+},
+"KXHIGHNY-25FEB12-B34.5|522592": {
+"accept": "y"
+},
+"KXHIGHNY-25FEB13-B43.5|522600": {
+"accept": "y"
+},
+"KXHIGHNY-25FEB13-B45.5|522601": {
+"accept": "y"
+},
+"KXHIGHNY-25FEB14-B35.5|522865": {
+"accept": "y"
+},
+"KXHIGHNY-25FEB22-B38.5|524130": {
+"accept": "y"
+},
+"KXHIGHNY-25FEB22-B40.5|524131": {
+"accept": "y"
+},
+"KXHIGHNY-25FEB24-B46.5|524494": {
+"accept": "y"
+},
+"KXHIGHNY-25FEB24-B48.5|524495": {
+"accept": "y"
+},
+"KXHIGHNY-25FEB28-B50.5|525305": {
+"accept": "y"
+},
+"KXHIGHNY-25JAN23-B26.5|519617": {
+"accept": "y"
+},
+"KXHIGHNY-25MAR04-B49.5|526301": {
+"accept": "y"
+},
+"KXHIGHNY-25MAR04-B53.5|526303": {
+"accept": "y"
+},
+"KXHIGHNY-25MAR20-B52.5|528784": {
+"accept": "y"
+},
+"KXHIGHNY-25MAY01-B66.5|540078": {
+"accept": "y"
+},
+"KXHIGHNY-25MAY02-B81.5|540337": {
+"accept": "y"
+},
+"KXHIGHNY-25MAY12-B70.5|543081": {
+"accept": "y"
+},
+"KXHIGHNY-25MAY13-B70.5|543090": {
+"accept": "y"
+},
+"KXHIGHNY-25MAY17-B80.5|544785": {
+"accept": "y"
+},
+"KXHIGHNY-25MAY17-B82.5|544786": {
+"accept": "y"
+},
+"KXHIGHNY-26JUL03-B102.5|2763819": {
+"accept": "y"
+},
+"KXHIGHNY-26MAY04-B72.5|2137224": {
+"accept": "y"
+},
+"KXHIGHNY-26MAY04-B74.5|2137225": {
+"accept": "y"
+},
+"KXHIGHNY-26MAY07-B64.5|2161888": {
+"accept": "y"
+},
+"KXHIGHNY-26MAY10-B76.5|2186666": {
+"accept": "y"
+},
+"KXHIGHNY-26MAY11-B64.5|2205976": {
+"accept": "y"
+},
+"KXHIGHNY-26MAY13-B68.5|2227611": {
+"accept": "y"
+},
+"KXHIGHNY-26MAY13-B70.5|2227612": {
+"accept": "y"
+},
+"KXHIGHNY-26MAY13-B72.5|2227613": {
+"accept": "y"
+},
+"KXHIGHNY-26MAY16-B76.5|2257260": {
+"accept": "y"
+},
+"KXHIGHNY-26MAY16-B78.5|2257261": {
+"accept": "y"
+},
+"KXHIGHNY-26MAY21-B68.5|2299385": {
+"accept": "y"
+},
+"KXHIGHNY-26MAY23-B56.5|2319777": {
+"accept": "y"
+},
+"KXHIGHNY-26MAY24-B60.5|2328320": {
+"accept": "y"
+},
+"KXHIGHNY-26MAY28-B76.5|2358538": {
+"accept": "y"
+},
+"KXHIGHNY-26MAY29-B78.5|2367293": {
+"accept": "y"
+},
+"KXHIGHNY-26MAY29-B80.5|2367294": {
+"accept": "y"
+},
+"KXHIGHNY-26MAY30-B68.5|2375709": {
+"accept": "y"
+},
+"KXHIGHNY-26MAY30-B70.5|2375710": {
+"accept": "y"
+},
+"KXHIGHNY-26MAY30-B72.5|2375711": {
+"accept": "y"
+},
+"KXHIGHNY-26MAY30-B74.5|2375712": {
+"accept": "y"
+},
+"KXHIGHNY-26MAY31-B76.5|2383688": {
+"accept": "y"
+},
+"KXHIGHNY-26MAY31-B78.5|2383689": {
+"accept": "y"
+},
+"KXHIGHTATL-26MAY13-B78.5|2227628": {
+"accept": "y"
+},
+"KXHIGHTATL-26MAY17-B88.5|2265756": {
+"accept": "y"
+},
+"KXHIGHTATL-26MAY24-B80.5|2328337": {
+"accept": "y"
+},
+"KXHIGHTATL-26MAY24-B82.5|2328338": {
+"accept": "y"
+},
+"KXHIGHTATL-26MAY25-B78.5|2336733": {
+"accept": "y"
+},
+"KXHIGHTATL-26MAY25-B80.5|2336734": {
+"accept": "y"
+},
+"KXHIGHTATL-26MAY25-B82.5|2336735": {
+"accept": "y"
+},
+"KXHIGHTDAL-26MAY23-B82.5|2319787": {
+"accept": "y"
+},
+"KXHIGHTHOU-26MAY12-B86.5|2219995": {
+"accept": "y"
+},
+"KXHIGHTSEA-26MAY24-B72.5|2328309": {
+"accept": "y"
+},
+"KXHIGHTSEA-26MAY31-B66.5|2383677": {
+"accept": "y"
+},
+"KXHIGHTSFO-26MAY20-B70.5|2289942": {
+"accept": "y"
+},
+"KXHIGHTSFO-26MAY28-B64.5|2358837": {
+"accept": "y"
+}
+}

@@ -1,0 +1,467 @@
+{
+"KXFEDDECISION-26DEC-C26|3215006": {
+"accept": "n"
+},
+"KXFEDDECISION-26DEC-H26|3215008": {
+"accept": "n"
+},
+"KXFEDDECISION-27JAN-C26|3215011": {
+"accept": "n"
+},
+"KXFEDDECISION-27JAN-H26|3215013": {
+"accept": "n"
+},
+"KXGAMEAWARDS-26BSM-GTA6|3357292": {
+"accept": "n"
+},
+"KXGAMEAWARDS-26BSM-TLOZOOT|3344920": {
+"accept": "n"
+},
+"KXGAMEAWARDS-BNAR-GRA|3357452": {
+"accept": "n"
+},
+"KXIPO-26-KRAKEN|676798": {
+"accept": "n"
+},
+"KXIPO-26-PLAID|676789": {
+"accept": "n"
+},
+"KXJOINJENSENHUANG-27JAN-AAPL|2745561": {
+"accept": "n"
+},
+"KXRATECUTCOUNT-26DEC31-T12|616914": {
+"accept": "n"
+},
+"KXTIME-26-BEN|2750302": {
+"accept": "n"
+},
+"KXTIME-26-EM|1130065": {
+"accept": "n"
+},
+"KXTIME-26-LIO|3552312": {
+"accept": "n"
+},
+"KXTIME-26-MOJ|1469737": {
+"accept": "n"
+},
+"KXTIME-26-PET|5755465": {
+"accept": "n"
+},
+"KXTIME-26-SA|687559": {
+"accept": "n"
+},
+"KXTIME-26-XIJ|559651": {
+"accept": "n"
+},
+"KXTOPARTIST-26B-DRA|2929110": {
+"accept": "n"
+},
+"KXTOPARTIST-26B-KEN|1013248": {
+"accept": "n"
+},
+"KXTOPARTIST-26B-TAY|2929109": {
+"accept": "n"
+},
+"KXTRUMPADMINLEAVE-26DEC31-JRAT|948642": {
+"accept": "n"
+},
+"KXTRUMPADMINLEAVE-26DEC31-LMCM|690236": {
+"accept": "n"
+},
+"KXTRUMPADMINLEAVE-26DEC31-LZEL|666664": {
+"accept": "n"
+},
+"KXTRUMPADMINLEAVE-26DEC31-RFK|692321": {
+"accept": "n"
+},
+"KXTRUMPADMINLEAVE-26DEC31-SBES|666661": {
+"accept": "n"
+},
+"KXTRUMPADMINLEAVE-26DEC31-TBLAAG|2928828": {
+"accept": "n"
+},
+"KXTRUMPADMINLEAVE-26DEC31-WSCH|1386144": {
+"accept": "n"
+},
+"KXGTA6UNITS-01JAN27-T48000000|7150916": {
+"flags": "rule",
+"note": "K sold-in units vs P units Take-Two reports",
+"accept": "y"
+},
+"KXIPO-26-AINTUITION|676797": {
+"flags": "rule",
+"note": "K - S-1 effective, priced or ticker assigned counts; P - IPO completed",
+"accept": "y"
+},
+"KXIPO-26-ANDURIL|676784": {
+"flags": "rule",
+"note": "K - S-1 effective, priced or ticker assigned counts; P - IPO completed",
+"accept": "y"
+},
+"KXIPO-26-ANYSPHERE|676788": {
+"flags": "rule",
+"note": "K - S-1 effective, priced or ticker assigned counts; P - IPO completed",
+"accept": "y"
+},
+"KXIPO-26-CELONIS|676782": {
+"flags": "rule",
+"note": "K - S-1 effective, priced or ticker assigned counts; P - IPO completed",
+"accept": "y"
+},
+"KXIPO-26-DATABRICKS|676796": {
+"flags": "rule",
+"note": "K - S-1 effective, priced or ticker assigned counts; P - IPO completed",
+"accept": "y"
+},
+"KXIPO-26-DEEL|676791": {
+"flags": "rule",
+"note": "K - S-1 effective, priced or ticker assigned counts; P - IPO completed",
+"accept": "y"
+},
+"KXIPO-26-DISCORD|676777": {
+"flags": "rule",
+"note": "K - S-1 effective, priced or ticker assigned counts; P - IPO completed",
+"accept": "y"
+},
+"KXIPO-26-OPENAI|676785": {
+"flags": "rule",
+"note": "K - S-1 effective, priced or ticker assigned counts; P - IPO completed",
+"accept": "y"
+},
+"KXIPO-26-RAMP|676781": {
+"flags": "rule",
+"note": "K - S-1 effective, priced or ticker assigned counts; P - IPO completed",
+"accept": "y"
+},
+"KXIPO-26-RIPPLE|676779": {
+"flags": "rule",
+"note": "K - S-1 effective, priced or ticker assigned counts; P - IPO completed",
+"accept": "y"
+},
+"KXIPO-26-RIPPLING|676787": {
+"flags": "rule",
+"note": "K - S-1 effective, priced or ticker assigned counts; P - IPO completed",
+"accept": "y"
+},
+"KXIPO-26-STRIPE|676778": {
+"flags": "rule",
+"note": "K - S-1 effective, priced or ticker assigned counts; P - IPO completed",
+"accept": "y"
+},
+"KXIPO-26-VANTA|676783": {
+"flags": "rule",
+"note": "K - S-1 effective, priced or ticker assigned counts; P - IPO completed",
+"accept": "y"
+},
+"KXMEASLES-26-10000|716942": {
+"flags": "rule",
+"note": "'more than X' vs 'at least X'",
+"accept": "y"
+},
+"KXMEASLES-26-7000|5329257": {
+"flags": "rule",
+"note": "'more than X' vs 'at least X'",
+"accept": "y"
+},
+"KXRT-AVE-70|5178321": {
+"flags": "rule",
+"note": "'more than X' vs 'at least X'",
+"accept": "y"
+},
+"KXRT-AVE-80|5178322": {
+"flags": "rule",
+"note": "'more than X' vs 'at least X'",
+"accept": "y"
+},
+"KXRT-AVE-90|5178324": {
+"flags": "rule",
+"note": "'more than X' vs 'at least X'",
+"accept": "y"
+},
+"KXSPACEXCOUNT-26B-200|1131460": {
+"flags": "rule",
+"note": "'more than X' vs 'at least X'",
+"accept": "y"
+},
+"KXARREST-27JAN-AFAU|2116864": {
+"accept": "y"
+},
+"KXARREST-27JAN-ASCH|2116869": {
+"accept": "y"
+},
+"KXARREST-27JAN-BOM|2116879": {
+"accept": "y"
+},
+"KXARREST-27JAN-GNEW|2116876": {
+"accept": "y"
+},
+"KXARREST-27JAN-HCLIN|2116871": {
+"accept": "y"
+},
+"KXARREST-27JAN-JBRE|2116865": {
+"accept": "y"
+},
+"KXARREST-27JAN-JCLA|2116867": {
+"accept": "y"
+},
+"KXARREST-27JAN-JZAP|2116868": {
+"accept": "y"
+},
+"KXARREST-27JAN-LJAM|2116870": {
+"accept": "y"
+},
+"KXARREST-27JAN-THOM|2116881": {
+"accept": "y"
+},
+"KXCBDECISIONJAPAN-26DEC17-H25|4713375": {
+"accept": "y"
+},
+"KXGAMEAWARDS-2026-007|3344913": {
+"accept": "y"
+},
+"KXGAMEAWARDS-2026-CON|3344906": {
+"accept": "y"
+},
+"KXGAMEAWARDS-2026-GTA|3344896": {
+"accept": "y"
+},
+"KXGAMEAWARDS-2026-PHA|3344909": {
+"accept": "y"
+},
+"KXGAMEAWARDS-2026-RES|3344897": {
+"accept": "y"
+},
+"KXLIGAMX-27APER-CDG|2916268": {
+"accept": "y"
+},
+"KXLIGAMX-27APER-CRA|2916269": {
+"accept": "y"
+},
+"KXLIGAMX-27APER-MON|2916272": {
+"accept": "y"
+},
+"KXLIGAMX-27APER-TOL|2916273": {
+"accept": "y"
+},
+"KXNCAAF-27-ALA|1919746": {
+"accept": "y"
+},
+"KXNCAAF-27-FLA|1919751": {
+"accept": "y"
+},
+"KXNCAAF-27-LSU|1919743": {
+"accept": "y"
+},
+"KXNCAAF-27-MICH|1919749": {
+"accept": "y"
+},
+"KXNCAAF-27-ND|1919737": {
+"accept": "y"
+},
+"KXNCAAF-27-OKLA|1919748": {
+"accept": "y"
+},
+"KXNCAAF-27-UGA|1919741": {
+"accept": "y"
+},
+"KXNCAAF-27-USC|1919750": {
+"accept": "y"
+},
+"KXRANKLISTGOOGLESEARCHTOP5-26DEC-BAD|4425386": {
+"accept": "y"
+},
+"KXRANKLISTGOOGLESEARCHTOP5-26DEC-DON|4425388": {
+"accept": "y"
+},
+"KXRANKLISTGOOGLESEARCHTOP5-26DEC-ERL|4425383": {
+"accept": "y"
+},
+"KXRANKLISTGOOGLESEARCHTOP5-26DEC-NICO|4425404": {
+"accept": "y"
+},
+"KXRATECUTCOUNT-26DEC31-T10|616912": {
+"accept": "y"
+},
+"KXRATECUTCOUNT-26DEC31-T11|616913": {
+"accept": "y"
+},
+"KXTIME-26-ABD|6723714": {
+"accept": "y"
+},
+"KXTIME-26-ALE|5262639": {
+"accept": "y"
+},
+"KXTIME-26-DAR|2363832": {
+"accept": "y"
+},
+"KXTIME-26-DT|2363842": {
+"accept": "y"
+},
+"KXTIME-26-JAM|2363845": {
+"accept": "y"
+},
+"KXTIME-26-JEN|7106626": {
+"accept": "y"
+},
+"KXTIME-26-JON|7151108": {
+"accept": "y"
+},
+"KXTIME-26-JOS|7464137": {
+"accept": "y"
+},
+"KXTIME-26-JP|2363831": {
+"accept": "y"
+},
+"KXTIME-26-MAR|2363838": {
+"accept": "y"
+},
+"KXTIME-26-MARK|4798151": {
+"accept": "y"
+},
+"KXTIME-26-MARY|7399426": {
+"accept": "y"
+},
+"KXTIME-26-MOH|2363840": {
+"accept": "y"
+},
+"KXTIME-26-PHEG|7151109": {
+"accept": "y"
+},
+"KXTIME-26-POP|2363843": {
+"accept": "y"
+},
+"KXTIME-26-ZOH|2363844": {
+"accept": "y"
+},
+"KXFEDDECISION-27APR-H26|6353938": {
+"accept": "n"
+},
+"KXFEDDECISION-27MAR-C26|6322990": {
+"accept": "n"
+},
+"KXFEDDECISION-27MAR-H26|6322992": {
+"accept": "n"
+},
+"KXFIRSTSUPERBOWLSONG-JAYZ27FEB15-PUB|6920376": {
+"flags": "rule",
+"note": "K names the interlude version",
+"accept": "y"
+},
+"KXFEDDECISION-27APR-C25|6353936": {
+"accept": "y"
+},
+"KXNHL-27-ANA|2520276": {
+"accept": "y"
+},
+"KXNHL-27-BOS|2520282": {
+"accept": "y"
+},
+"KXNHL-27-BUF|2520283": {
+"accept": "y"
+},
+"KXNHL-27-CAR|2520285": {
+"accept": "y"
+},
+"KXNHL-27-CBJ|2520288": {
+"accept": "y"
+},
+"KXNHL-27-CGY|2520284": {
+"accept": "y"
+},
+"KXNHL-27-CHI|2520286": {
+"accept": "y"
+},
+"KXNHL-27-COL|2520287": {
+"accept": "y"
+},
+"KXNHL-27-DAL|2520289": {
+"accept": "y"
+},
+"KXNHL-27-DET|2520290": {
+"accept": "y"
+},
+"KXNHL-27-EDM|2520291": {
+"accept": "y"
+},
+"KXNHL-27-FLA|2520292": {
+"accept": "y"
+},
+"KXNHL-27-LA|2520293": {
+"accept": "y"
+},
+"KXNHL-27-MIN|2520294": {
+"accept": "y"
+},
+"KXNHL-27-NJ|2520297": {
+"accept": "y"
+},
+"KXNHL-27-NSH|2520296": {
+"accept": "y"
+},
+"KXNHL-27-NYI|2520298": {
+"accept": "y"
+},
+"KXNHL-27-NYR|2520299": {
+"accept": "y"
+},
+"KXNHL-27-OTT|2520300": {
+"accept": "y"
+},
+"KXNHL-27-PHI|2520301": {
+"accept": "y"
+},
+"KXNHL-27-PIT|2520302": {
+"accept": "y"
+},
+"KXNHL-27-SEA|2520304": {
+"accept": "y"
+},
+"KXNHL-27-SJ|2520303": {
+"accept": "y"
+},
+"KXNHL-27-STL|2520305": {
+"accept": "y"
+},
+"KXNHL-27-TB|2520306": {
+"accept": "y"
+},
+"KXNHL-27-TOR|2520307": {
+"accept": "y"
+},
+"KXNHL-27-UTA|2520308": {
+"accept": "y"
+},
+"KXNHL-27-VAN|2520309": {
+"accept": "y"
+},
+"KXNHL-27-VGK|2520310": {
+"accept": "y"
+},
+"KXNHL-27-WPG|2520312": {
+"accept": "y"
+},
+"KXNHL-27-WSH|2520311": {
+"accept": "y"
+},
+"KXNHLEAST-27-BOS|2746333": {
+"accept": "y"
+},
+"KXNHLEAST-27-CAR|2746341": {
+"accept": "y"
+},
+"KXNHLEAST-27-FLA|2746336": {
+"accept": "y"
+},
+"KXNHLEAST-27-MTL|2746337": {
+"accept": "y"
+},
+"KXNHLEAST-27-PHI|2746346": {
+"accept": "y"
+},
+"KXNHLEAST-27-PIT|2746347": {
+"accept": "y"
+},
+"KXNHLEAST-27-WSH|2746348": {
+"accept": "y"
+}
+}
