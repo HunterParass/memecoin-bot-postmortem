@@ -1,0 +1,128 @@
+{
+ "period": [
+  "2024-01-01",
+  "2024-11-30"
+ ],
+ "plain_JitoSOL": 10.717284719512374,
+ "grid": [
+  {
+   "W": 7,
+   "X": 0.0,
+   "final": 10.793061709298692,
+   "gain_vs_plain": 0.07577698978631808,
+   "actions": 8,
+   "levered_share_of_decisions": 0.8958333333333334,
+   "spells": 4,
+   "liquidations": [],
+   "max_ltv": 0.6699340432324011
+  },
+  {
+   "W": 7,
+   "X": 0.01,
+   "final": 10.633060684353174,
+   "gain_vs_plain": -0.08422403515920074,
+   "actions": 14,
+   "levered_share_of_decisions": 0.625,
+   "spells": 7,
+   "liquidations": [],
+   "max_ltv": 0.6705854192595684
+  },
+  {
+   "W": 7,
+   "X": 0.02,
+   "final": 10.491868050076084,
+   "gain_vs_plain": -0.22541666943629046,
+   "actions": 16,
+   "levered_share_of_decisions": 0.2916666666666667,
+   "spells": 8,
+   "liquidations": [],
+   "max_ltv": 0.6705855226230958
+  },
+  {
+   "W": 7,
+   "X": 0.04,
+   "final": 10.690145189218264,
+   "gain_vs_plain": -0.02713953029411087,
+   "actions": 2,
+   "levered_share_of_decisions": 0.020833333333333332,
+   "spells": 1,
+   "liquidations": [],
+   "max_ltv": 0.6705853830446423
+  },
+  {
+   "W": 28,
+   "X": 0.0,
+   "final": 10.859539921587402,
+   "gain_vs_plain": 0.1422552020750274,
+   "actions": 4,
+   "levered_share_of_decisions": 0.8958333333333334,
+   "spells": 2,
+   "liquidations": [],
+   "max_ltv": 0.6705854352217024
+  },
+  {
+   "W": 28,
+   "X": 0.01,
+   "final": 10.756967452723053,
+   "gain_vs_plain": 0.03968273321067883,
+   "actions": 8,
+   "levered_share_of_decisions": 0.6875,
+   "spells": 4,
+   "liquidations": [],
+   "max_ltv": 0.6705854247366585
+  },
+  {
+   "W": 28,
+   "X": 0.02,
+   "final": 10.614490532371443,
+   "gain_vs_plain": -0.10279418714093147,
+   "actions": 8,
+   "levered_share_of_decisions": 0.22916666666666666,
+   "spells": 4,
+   "liquidations": [],
+   "max_ltv": 0.6675980803487297
+  },
+  {
+   "W": 28,
+   "X": 0.04,
+   "final": 10.717284719512376,
+   "gain_vs_plain": 1.7763568394002505e-15,
+   "actions": 0,
+   "levered_share_of_decisions": 0.0,
+   "spells": 0,
+   "liquidations": [],
+   "max_ltv": 0.0
+  }
+ ],
+ "always_on": {
+  "JitoSOL_2x": {
+   "final": 10.812974958175687,
+   "gain_vs_plain": 0.0956902386633125,
+   "max_ltv": 0.5023040463817321,
+   "liquidations": []
+  },
+  "JitoSOL_3x": {
+   "final": 10.91073692531095,
+   "gain_vs_plain": 0.19345220579857525,
+   "max_ltv": 0.6697833941349396,
+   "liquidations": []
+  },
+  "JitoSOL_5x": {
+   "final": 11.10626085958148,
+   "gain_vs_plain": 0.3889761400691061,
+   "max_ltv": 0.8037829571104945,
+   "liquidations": []
+  },
+  "jupSOL_3x_from_2024-06-03": {
+   "final": 10.689788055847915,
+   "plain_JitoSOL_same_days": 10.386137742122823,
+   "gain_vs_plain": 0.30365031372509144,
+   "max_ltv": 0.6669580907240794,
+   "liquidations": []
+  }
+ },
+ "chosen": {
+  "W": 28,
+  "X": 0.0
+ }
+}

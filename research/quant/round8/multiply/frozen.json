@@ -1,0 +1,29 @@
+{
+ "variant3_W_days": 28,
+ "variant3_X_per_year": 0.0,
+ "leverage_v3": 3.0,
+ "costs": {
+  "buy": 0.0005,
+  "sell": 0.0012,
+  "lst_switch": 0.001,
+  "flash": 1e-05,
+  "net": 0.001
+ },
+ "liquidation_ltv": 0.92,
+ "liquidation_bonus": 0.05,
+ "score_period": [
+  "2024-12-01",
+  "2026-11-30"
+ ],
+ "market": "Kamino main market, SOL reserve d4A2pr...",
+ "debt_index": "lenders-based (amendment 2)",
+ "bootstrap": {
+  "draws": 10000,
+  "mean_block_weeks": 4,
+  "seed": 12345
+ },
+ "random_timing_paths": 2000,
+ "random_seed": 12345,
+ "bar_p": 0.01,
+ "bar_random_share": 0.05
+}
