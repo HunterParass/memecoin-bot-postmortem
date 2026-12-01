@@ -1,0 +1,96 @@
+{
+ "columns_25": [
+  "SMALL LoPRIOR",
+  "ME1 PRIOR2",
+  "ME1 PRIOR3",
+  "ME1 PRIOR4",
+  "SMALL HiPRIOR",
+  "ME2 PRIOR1",
+  "ME2 PRIOR2",
+  "ME2 PRIOR3",
+  "ME2 PRIOR4",
+  "ME2 PRIOR5",
+  "ME3 PRIOR1",
+  "ME3 PRIOR2",
+  "ME3 PRIOR3",
+  "ME3 PRIOR4",
+  "ME3 PRIOR5",
+  "ME4 PRIOR1",
+  "ME4 PRIOR2",
+  "ME4 PRIOR3",
+  "ME4 PRIOR4",
+  "ME4 PRIOR5",
+  "BIG LoPRIOR",
+  "ME5 PRIOR2",
+  "ME5 PRIOR3",
+  "ME5 PRIOR4",
+  "BIG HiPRIOR"
+ ],
+ "big_loser_column": "BIG LoPRIOR",
+ "eras": {
+  "before_1990": {
+   "reversal_factor": {
+    "pct_a_year": 11.11,
+    "t": 7.52,
+    "months": 762,
+    "from": 192607,
+    "to": 198912
+   },
+   "big_losers_minus_market": {
+    "pct_a_year": 2.16,
+    "t": 1.41,
+    "months": 762,
+    "from": 192607,
+    "to": 198912
+   }
+  },
+  "after_1990": {
+   "reversal_factor": {
+    "pct_a_year": 1.57,
+    "t": 0.78,
+    "months": 441,
+    "from": 199001,
+    "to": 202609
+   },
+   "big_losers_minus_market": {
+    "pct_a_year": -1.05,
+    "t": -0.52,
+    "months": 441,
+    "from": 199001,
+    "to": 202609
+   }
+  },
+  "since_2005": {
+   "reversal_factor": {
+    "pct_a_year": -0.74,
+    "t": -0.31,
+    "months": 261,
+    "from": 200501,
+    "to": 202609
+   },
+   "big_losers_minus_market": {
+    "pct_a_year": -2.7,
+    "t": -1.04,
+    "months": 261,
+    "from": 200501,
+    "to": 202609
+   }
+  },
+  "since_2017": {
+   "reversal_factor": {
+    "pct_a_year": -1.14,
+    "t": -0.3,
+    "months": 117,
+    "from": 201701,
+    "to": 202609
+   },
+   "big_losers_minus_market": {
+    "pct_a_year": -2.75,
+    "t": -0.69,
+    "months": 117,
+    "from": 201701,
+    "to": 202609
+   }
+  }
+ }
+}

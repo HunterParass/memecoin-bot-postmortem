@@ -1,0 +1,140 @@
+{
+ "accounting": {
+  "engine_value": 1.9558930322098922,
+  "expected": 1.9558930322099022,
+  "ok": true
+ },
+ "planted": {
+  "growth_gap_month": 0.005835642338168,
+  "growth_gap_year": 0.070027708058016,
+  "p_growth": 0.0002,
+  "p_growth_centred": 0.0003,
+  "sharpe": 1.003408124176537,
+  "sharpe_spy": 0.6456213176034321,
+  "sharpe_gap": 0.3577868065731048,
+  "p_sharpe": 0.0006,
+  "p_sharpe_centred": 0.0012,
+  "months_ahead": 0.6180555555555556,
+  "n_months": 144,
+  "random_share_growth": 0.0,
+  "random_share_sharpe": 0.0,
+  "replaced_strategy_mean": 3.486111111111111,
+  "replaced_random_mean": 3.486111111111111,
+  "replaced_max_abs_diff": 0.0,
+  "passes": true
+ },
+ "no_signal": {
+  "growth_gap_month": 0.0027480676921265174,
+  "growth_gap_year": 0.03297681230551821,
+  "p_growth": 0.0558,
+  "p_growth_centred": 0.0836,
+  "sharpe": 0.08383496848263652,
+  "sharpe_spy": -0.11402042388187375,
+  "sharpe_gap": 0.19785539236451027,
+  "p_sharpe": 0.0253,
+  "p_sharpe_centred": 0.0559,
+  "months_ahead": 0.5763888888888888,
+  "n_months": 144,
+  "random_share_growth": 0.02666666666666667,
+  "random_share_sharpe": 0.02666666666666667,
+  "replaced_strategy_mean": 3.8194444444444446,
+  "replaced_random_mean": 3.8194444444444446,
+  "replaced_max_abs_diff": 0.0,
+  "passes": false
+ },
+ "uniformity": {
+  "V1": {
+   "mean_share": 0.518,
+   "below_0.05": 1,
+   "shares": [
+    0.03,
+    0.2,
+    0.53,
+    0.81,
+    0.9,
+    0.48,
+    0.4,
+    0.99,
+    0.45,
+    0.15,
+    0.5,
+    0.78
+   ]
+  },
+  "V2": {
+   "mean_share": 0.31,
+   "below_0.05": 1,
+   "shares": [
+    0.23,
+    0.46,
+    0.63,
+    0.44,
+    0.13,
+    0.31,
+    0.22,
+    0.1,
+    0.03,
+    0.61,
+    0.28,
+    0.28
+   ]
+  },
+  "V3": {
+   "mean_share": 0.608,
+   "below_0.05": 1,
+   "shares": [
+    0.46,
+    0.77,
+    0.39,
+    0.0,
+    0.84,
+    0.74,
+    0.36,
+    0.78,
+    0.61,
+    0.84,
+    0.9,
+    0.6
+   ]
+  },
+  "V4": {
+   "mean_share": 0.458,
+   "below_0.05": 2,
+   "shares": [
+    0.94,
+    0.02,
+    0.97,
+    0.3,
+    0.91,
+    0.59,
+    0.56,
+    0.17,
+    0.7,
+    0.02,
+    0.27,
+    0.05
+   ]
+  },
+  "V5": {
+   "mean_share": 0.349,
+   "below_0.05": 1,
+   "shares": [
+    0.0,
+    0.32,
+    0.56,
+    0.15,
+    0.2,
+    0.35,
+    0.35,
+    0.2,
+    0.28,
+    0.64,
+    0.6,
+    0.54
+   ]
+  },
+  "all_mean": 0.449,
+  "ok": true
+ },
+ "ok": true
+}

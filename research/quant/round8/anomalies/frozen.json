@@ -1,0 +1,37 @@
+{
+ "chosen": {
+  "V1": {
+   "schedule": "quarterly",
+   "n": 20
+  },
+  "V2": {
+   "schedule": "monthly",
+   "n": 10
+  },
+  "V3": {
+   "schedule": "quarterly",
+   "n": 10
+  },
+  "V4": {
+   "schedule": "biweekly",
+   "n": 20
+  },
+  "V5": {
+   "schedule": "monthly",
+   "n": 20
+  }
+ },
+ "rule": "highest mean monthly log return minus SPY, net of costs, Jan 2005 - Dec 2016",
+ "scored_months": [
+  "2017-01",
+  "2026-11"
+ ],
+ "k": 5,
+ "alpha_each": 0.01,
+ "seed": 20261201,
+ "random_paths": 1000,
+ "bootstrap": {
+  "reps": 10000,
+  "block_months": 3
+ }
+}
