@@ -511,102 +511,102 @@ for the trades GeckoTerminal gives up on (03 told to wire them, fingerprint unch
 ## 5. Ideas backlog (anything, however small; strike or move to Ideas.txt when done)
 
 Round 7+ queue (the owner's Nov 30 "don't stop": launch the top one whenever an agent hands back; 6 at a time)
-1. (LAUNCHED Nov 30 as round8/xvenue/) Prediction markets across venues: the same event on Polymarket and Kalshi
+1. (DONE; launched Nov 30 as round8/xvenue/) Prediction markets across venues: the same event on Polymarket and Kalshi
    priced apart by more than fees and locked-up money (true arbitrage; who may use each venue described generally).
-2. (LAUNCHED Nov 30 as round8/positioning/) Crypto positioning signals: funding extremes, open interest,
+2. (DONE; launched Nov 30 as round8/positioning/) Crypto positioning signals: funding extremes, open interest,
    liquidations, US spot-ETF flows -> next day/week BTC, ETH, SOL (public keyless data only).
-3. (LAUNCHED Nov 30 as round8/vrp/) The volatility risk premium for a small account: CBOE's PUT/BXM indices vs SPY since publication; crypto covered
+3. (DONE; launched Nov 30 as round8/vrp/) The volatility risk premium for a small account: CBOE's PUT/BXM indices vs SPY since publication; crypto covered
    calls if public option history exists; the minimum account each needs.
-4. (LAUNCHED Nov 30 as round8/lst/) LST discounts on Solana: JitoSOL/mSOL trading below redemption value on DEXes, net of instant-unstake fees
+4. (DONE; launched Nov 30 as round8/lst/) LST discounts on Solana: JitoSOL/mSOL trading below redemption value on DEXes, net of instant-unstake fees
    (history if public, else a forward recorder proposal).
-5. (LAUNCHED Nov 30 as round8/mergerarb/) Merger arbitrage and SPAC trust arbitrage as a retail investor could do them, vs T-bills.
-6. (LAUNCHED Nov 30 as round8/pead/) Earnings drift (PEAD) from Nasdaq's public earnings-surprise data, after publication.
-7. (LAUNCHED Nov 30 as round8/sportsbet/) Sports value betting against Pinnacle's closing line (football-data.co.uk): documented, but books limit winners and
+5. (DONE; launched Nov 30 as round8/mergerarb/) Merger arbitrage and SPAC trust arbitrage as a retail investor could do them, vs T-bills.
+6. (DONE; launched Nov 30 as round8/pead/) Earnings drift (PEAD) from Nasdaq's public earnings-surprise data, after publication.
+7. (DONE; launched Nov 30 as round8/sportsbet/) Sports value betting against Pinnacle's closing line (football-data.co.uk): documented, but books limit winners and
    it is gambling: only with a plain warning; lowest priority.
 8. (REGISTERED Dec 1 as TREND in research/forward/, owner's standing yes) Cheap forward tests to pre-register: the classic 200-day line on SPY; volatility targeting on QQQ.
-9. (LAUNCHED Nov 30 as round8/factors/) Factor ETFs (value, small value, momentum, quality, low vol, equal weight) vs SPY.
-10. (LAUNCHED Nov 30 as round8/kimchi/) The "kimchi premium": BTC/ETH on Upbit (KRW) vs Binance (USDT, at the KRW rate): size, persistence, who can close it.
-11. (LAUNCHED Nov 30 as round8/indexadds/) Index additions: buying stocks added to the S&P 500 at the announcement, before and after the effect was published.
-12. (LAUNCHED Nov 30 as round8/leverage/) "Leverage for the long run": 2x/3x index funds only above the 200-day line (Gayed & Bilello 2016) vs SPY, after
+9. (DONE; launched Nov 30 as round8/factors/) Factor ETFs (value, small value, momentum, quality, low vol, equal weight) vs SPY.
+10. (DONE; launched Nov 30 as round8/kimchi/) The "kimchi premium": BTC/ETH on Upbit (KRW) vs Binance (USDT, at the KRW rate): size, persistence, who can close it.
+11. (DONE; launched Nov 30 as round8/indexadds/) Index additions: buying stocks added to the S&P 500 at the announcement, before and after the effect was published.
+12. (DONE; launched Nov 30 as round8/leverage/) "Leverage for the long run": 2x/3x index funds only above the 200-day line (Gayed & Bilello 2016) vs SPY, after
     the funds' real decay; a beginner-scale risk warning first.
 13. (moved to 18, LAUNCHED) Pairs trading (Gatev, Goetzmann & Rouwenhorst 2006) on US stocks and on crypto pairs, after publication and costs.
-14. (LAUNCHED Nov 30 as round8/carry/) Crypto cash-and-carry across Binance perps: long spot, short the perp, collect
+14. (DONE; launched Nov 30 as round8/carry/) Crypto cash-and-carry across Binance perps: long spot, short the perp, collect
     funding (Christin et al. 2022; Borri et al. 2026 say the Sharpe fell after 2024), real costs, exchange risk.
-15. (LAUNCHED Nov 30 as round8/clone13f/) Cloning famous investors' 13F filings (Berkshire and other long-only managers) after the 45-day delay, vs SPY.
-16. (LAUNCHED Nov 30 as round8/folklore/) Folklore checks a beginner hears: "CME gaps always fill" on BTC; RSI under 30 / MACD cross / golden cross /
+15. (DONE; launched Nov 30 as round8/clone13f/) Cloning famous investors' 13F filings (Berkshire and other long-only managers) after the 45-day delay, vs SPY.
+16. (DONE; launched Nov 30 as round8/folklore/) Folklore checks a beginner hears: "CME gaps always fill" on BTC; RSI under 30 / MACD cross / golden cross /
     Bollinger bands on BTC, SOL and SPY, after costs, vs holding.
-17. (LAUNCHED Nov 30 as round8/onchain/) On-chain valuation timing for BTC (MVRV, realized price, NUPL from a keyless source such as Coin Metrics'
+17. (DONE; launched Nov 30 as round8/onchain/) On-chain valuation timing for BTC (MVRV, realized price, NUPL from a keyless source such as Coin Metrics'
     community API) vs holding and DCA.
-18. (LAUNCHED Nov 30 as round8/pairs/, moved up from 13) Pairs trading on US stocks and crypto pairs.
-19. (LAUNCHED Nov 30 as round8/depegs/) Stablecoin depegs (USDC Mar 2023, DAI, USDe, others): buying below $0.98 and waiting or redeeming, net of the
+18. (DONE; launched Nov 30 as round8/pairs/, moved up from 13) Pairs trading on US stocks and crypto pairs.
+19. (DONE; launched Nov 30 as round8/depegs/) Stablecoin depegs (USDC Mar 2023, DAI, USDe, others): buying below $0.98 and waiting or redeeming, net of the
     ones that never came back (UST).
-20. (LAUNCHED Nov 30 as round8/shortvol/) Short-volatility funds (SVXY, the old XIV's Feb 2018 wipeout) with and without a VIX-term-structure filter.
-21. (LAUNCHED Nov 30 as round8/lazy/) "Lazy portfolios" for a beginner (all-weather, 60/40, permanent portfolio) and a small BTC sleeve (5-10%)
+20. (DONE; launched Nov 30 as round8/shortvol/) Short-volatility funds (SVXY, the old XIV's Feb 2018 wipeout) with and without a VIX-term-structure filter.
+21. (DONE; launched Nov 30 as round8/lazy/) "Lazy portfolios" for a beginner (all-weather, 60/40, permanent portfolio) and a small BTC sleeve (5-10%)
     rebalanced vs held: the rebalancing effect with a volatile asset.
-22. (LAUNCHED Nov 30 as round8/cef/) Closed-end fund discounts: buying CEFs at wide discounts to NAV (and activist targets) vs their NAV and SPY.
+22. (DONE; launched Nov 30 as round8/cef/) Closed-end fund discounts: buying CEFs at wide discounts to NAV (and activist targets) vs their NAV and SPY.
 23. (DONE Dec 1, failed; round8/nearcertain/) Prediction-market "near-certain" outcomes (buying 95-99c contracts): the yield vs T-bills after the rare upsets.
-24. (LAUNCHED Nov 30 as round8/divcapture/) Dividend capture on high-yield stocks and ETFs, after costs and the ex-date drop (expected to fail; beginners ask).
-25. (LAUNCHED Nov 30 as round8/sentiment/) Crypto sentiment folklore: the Fear & Greed index as a contrarian signal
+24. (DONE; launched Nov 30 as round8/divcapture/) Dividend capture on high-yield stocks and ETFs, after costs and the ex-date drop (expected to fail; beginners ask).
+25. (DONE; launched Nov 30 as round8/sentiment/) Crypto sentiment folklore: the Fear & Greed index as a contrarian signal
     (alternative.me, keyless, from 2018), Hash Ribbons (miner capitulation), stock-to-flow deviation, vs holding.
 26. Solana CEX-DEX gaps (Jupiter vs Binance for SOL and the big LSTs): a live recorder only, likely a speed race.
-27. (LAUNCHED Nov 30 as round8/lendrotate/) Stablecoin lending rotation: move USDC (and SOL) to the highest-paying
+27. (DONE; launched Nov 30 as round8/lendrotate/) Stablecoin lending rotation: move USDC (and SOL) to the highest-paying
     big lender weekly (Kamino, MarginFi, Aave, Compound...) vs staying put, after gas, bridge and switch costs.
-28. (LAUNCHED Nov 30 as round8/stakeroute/) Picking the best SOL staking route by trailing yield (JitoSOL, mSOL, INF, jupSOL, bSOL, native with top
+28. (DONE; launched Nov 30 as round8/stakeroute/) Picking the best SOL staking route by trailing yield (JitoSOL, mSOL, INF, jupSOL, bSOL, native with top
     validators), net of fees: after round8/lst hands back (same sources).
-29. (LAUNCHED Nov 30 as round8/ipos/) Buying IPOs at the first-day close (and the "IPO ETF") vs SPY: long-run IPO underperformance (Ritter), when
+29. (DONE; launched Nov 30 as round8/ipos/) Buying IPOs at the first-day close (and the "IPO ETF") vs SPY: long-run IPO underperformance (Ritter), when
     Yahoo isn't crowded.
 30. (DONE Dec 1, failed; round8/pmrewards/) Polymarket liquidity rewards: what a small passive market maker earns from rewards and spread vs adverse moves.
-31. (LAUNCHED Nov 30 as round8/earnprem/) The earnings-announcement premium (Frazzini & Lamont 2007; Savor & Wilson
+31. (DONE; launched Nov 30 as round8/earnprem/) The earnings-announcement premium (Frazzini & Lamont 2007; Savor & Wilson
     2016): buying S&P 500 stocks before their scheduled earnings (dates from round8/pead's committed file) vs SPY.
-32. (LAUNCHED Nov 30 as round8/fundtime/) Price drift around Binance's 8-hour funding settlements (00/08/16 UTC) on BTC/ETH/SOL: a microstructure check.
+32. (DONE; launched Nov 30 as round8/fundtime/) Price drift around Binance's 8-hour funding settlements (00/08/16 UTC) on BTC/ETH/SOL: a microstructure check.
 34. (OWNER'S CALL, gambling) Sports value betting against Betfair Exchange prices instead of Pinnacle (past data
     only), the one follow-up to round8/sportsbet's paper pass.
-33. (LAUNCHED Nov 30 as round8/bnbdrops/) BNB "airdrop yield": what holding BNB earned from Launchpool/HODLer airdrops (sold at listing) on top of BNB's
+33. (DONE; launched Nov 30 as round8/bnbdrops/) BNB "airdrop yield": what holding BNB earned from Launchpool/HODLer airdrops (sold at listing) on top of BNB's
     price, vs holding BTC.
 35. (DONE Dec 1, failed; round8/pmbtc/) Polymarket's daily/weekly BTC price markets vs the probabilities implied by Deribit options: a cross-market gap
     (after round8/xvenue hands back; same venues).
 36. (DONE Dec 1, failed; round8/weather/) Kalshi/Polymarket weather markets vs NOAA's public forecasts: are they mispriced against the forecast?
-38. (LAUNCHED Nov 30 as round8/macro/) Macro "recession signal" timing for stocks: yield-curve inversion, the Sahm
+38. (DONE; launched Nov 30 as round8/macro/) Macro "recession signal" timing for stocks: yield-curve inversion, the Sahm
     rule / unemployment above its 12-month average (growth-trend timing), using Treasury, BLS and Ken French data.
 39. Ethereum USDC lending rotation now that gas is ~1 gwei (round8/lendrotate's post-hoc hint): forward record only.
-40. (LAUNCHED Nov 30 as round8/shortnew/) Shorting new Binance listings on their perpetual (round6/altmom: bought an
+40. (DONE; launched Nov 30 as round8/shortnew/) Shorting new Binance listings on their perpetual (round6/altmom: bought an
     hour in, they fell a median 24% in a week): the slow bleed after the pop, with funding and squeezes counted.
-41. (LAUNCHED Nov 30 as round8/delist/) Binance warning events: delisting announcements and Monitoring/Seed tag
+41. (DONE; launched Nov 30 as round8/delist/) Binance warning events: delisting announcements and Monitoring/Seed tag
     additions; does the price keep falling after the announcement (sell or short), and do tag removals rebound?
 42. (DONE Dec 1, failed; round8/pmwhales/) Copying the most profitable Polymarket wallets after their trades become
     public (Polymarket's public data API / on-chain), vs the same markets at random.
 43. (REGISTERED Dec 1 as STAKEROUTE in research/forward/; final read 2027-06-08) The 26-week forward record of the big four LSTs' on-chain values (round8/stakeroute's proposal).
-44. (LAUNCHED Nov 30 as round8/sessions/) Crypto intraday sessions: hour-of-day and Asia/Europe/US session returns
+44. (DONE; launched Nov 30 as round8/sessions/) Crypto intraday sessions: hour-of-day and Asia/Europe/US session returns
     on BTC/ETH/SOL, and intraday momentum (the first half-hour predicting the last; Shen, Urquhart & Wang 2022);
     round5/calendar covered only daily day-of-week and weekend effects.
-45. (LAUNCHED Dec 1 as round8/cbpremium/) The Coinbase premium (BTC on Coinbase USD vs Binance USDT) as a US-demand
+45. (DONE; launched Dec 1 as round8/cbpremium/) The Coinbase premium (BTC on Coinbase USD vs Binance USDT) as a US-demand
     signal for BTC, and as a cross-venue gap; Coinbase's public candles API is keyless.
 46. (REGISTERED Dec 1 as USHOURS in research/forward/; power ~6%, expect a fail) "BTC long only outside US stock hours" on the perp with maker fees (round8/sessions
     saw it on its scored years, so only new data can test it).
-47. (LAUNCHED Dec 1 as round8/multiply/) Leveraged SOL staking loops (Kamino Multiply style: JitoSOL collateral,
+47. (DONE; launched Dec 1 as round8/multiply/) Leveraged SOL staking loops (Kamino Multiply style: JitoSOL collateral,
     SOL borrowed, looped 2-5x) vs plain JitoSOL, after borrow-rate spikes, fees and liquidation risk.
-48. (LAUNCHED Dec 1 as round8/bdc/) An independent check of the CEF discount finding: business development companies
+48. (DONE; launched Dec 1 as round8/bdc/) An independent check of the CEF discount finding: business development companies
     (BDCs) bought at the widest price/NAV discounts (quarterly NAV from SEC XBRL company facts), vs their basket and SPY.
 49. (REGISTERED Dec 1 as CEF in research/forward/: a monthly recorder of every CEF's price and NAV, dead funds kept: round8/deadcef showed the data vanishes within weeks) A paper test of the CEF rule 3 (round8/cef's proposal): monthly, record the 10 widest-discount CEFs
     and their prices/NAVs; no money.
-50. (LAUNCHED Dec 1 as round8/cefevents/) CEF discount-closing events as a check on round8/cef: tender offers,
+50. (DONE; launched Dec 1 as round8/cefevents/) CEF discount-closing events as a check on round8/cef: tender offers,
     rights offerings, open-ending/liquidation and activist settlements (SEC filings), and the price path around them.
 51. (DONE Dec 1, failed; weakens shortnew; round8/shortpop/) An independent check of round8/shortnew: shorting coins on Binance's perp
     7 days after an Upbit or Coinbase listing pop (round7/listings' event list), not Binance's own listings.
 52. (REGISTERED Dec 1 as SHORTNEW in research/forward/; futility stop; expect ~0) A no-money paper test of round8/shortnew's rule 1 (forward window from Dec 1, 2026; scored later from public data).
-53. (LAUNCHED Dec 1 as round8/anomalies/) Classic stock anomalies inside the S&P 500 after publication, with
+53. (DONE; launched Dec 1 as round8/anomalies/) Classic stock anomalies inside the S&P 500 after publication, with
     Nasdaq prices: 52-week-high momentum (George & Hwang 2004), weekly short-term reversal (Lehmann 1990), 12-1
     momentum, low volatility, after costs vs SPY.
-54. (LAUNCHED Dec 1 as round8/fundarb/) Cross-venue funding arbitrage: long the perp where funding is low, short it
+54. (DONE; launched Dec 1 as round8/fundarb/) Cross-venue funding arbitrage: long the perp where funding is low, short it
     where it is high (Hyperliquid vs Binance), delta-neutral, after fees, transfers and margin on two venues.
-55. (LAUNCHED Dec 1 as round8/months/) Month-of-year folklore: "Uptober", the September dip and "sell in May" on
+55. (DONE; launched Dec 1 as round8/months/) Month-of-year folklore: "Uptober", the September dip and "sell in May" on
     BTC/ETH/SOL, and "sell in May" / the Santa rally / January effect on SPY (round5/calendar covered days, weekends,
     turn of the month and FOMC, not months).
 56. (DONE Dec 1, failed; round8/tokenyield/) A crypto "value/yield" factor: tokens whose protocols pay holders (buybacks,
     fee sharing; DefiLlama's keyless holders-revenue data) vs tokens that don't, after costs, vs BTC.
 57. (DONE Dec 1, failed; round8/cefjan/) The CEF year-end effect: discounts widen in December on tax-loss selling and
     narrow in January; buying the widest-discount CEFs in late December, selling at the end of January.
-58. (LAUNCHED Dec 1 as round8/review_leads/, a Fable reviewer) An outside review of the two live leads before any
+58. (DONE; launched Dec 1 as round8/review_leads/, a Fable reviewer) An outside review of the two live leads before any
     paper test: round8/cef rule 3 (+ cefevents) and round8/shortnew rule 1: look-ahead, costs, data, statistics.
 59. (DONE Dec 1: both leads alive but smaller; round8/leads_sens/) Post-hoc sensitivities the review asked for, labelled as such: the short
     rule with ACT and PNUT included (Nov 2024 listings: before the Oct 17, 2026 blind and not BOOST outcomes, so
