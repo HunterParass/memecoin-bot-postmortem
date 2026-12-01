@@ -1,0 +1,5352 @@
+{
+ "period": "fit",
+ "markets_missing": 0,
+ "rows": 1264,
+ "errors": {
+  "headline": {
+   "n": 136,
+   "mean": 0.0103,
+   "sd": 0.1519,
+   "h": 0.0603,
+   "placebo_sd": 0.2959,
+   "recent_n": 48,
+   "recent_sd": 0.2216
+  },
+  "core": {
+   "n": 136,
+   "mean": 0.004,
+   "sd": 0.1593,
+   "h": 0.0632,
+   "placebo_sd": 0.1526,
+   "recent_n": 48,
+   "recent_sd": 0.2087
+  }
+ },
+ "coverage": {
+  "headline_db": {
+   "markets": 338,
+   "releases": 42,
+   "with_trade_in_hour": 100,
+   "eligible_sides": 118,
+   "eligible_releases": 34
+  },
+  "headline_mo": {
+   "markets": 324,
+   "releases": 35,
+   "with_trade_in_hour": 0,
+   "eligible_sides": 0,
+   "eligible_releases": 0
+  },
+  "core_db": {
+   "markets": 301,
+   "releases": 30,
+   "with_trade_in_hour": 48,
+   "eligible_sides": 50,
+   "eligible_releases": 22
+  },
+  "core_mo": {
+   "markets": 301,
+   "releases": 30,
+   "with_trade_in_hour": 0,
+   "eligible_sides": 0,
+   "eligible_releases": 0
+  }
+ },
+ "x_grid": [
+  {
+   "X": 0,
+   "bets": 55,
+   "R": -0.20829921473321736
+  },
+  {
+   "X": 1,
+   "bets": 55,
+   "R": -0.20829921473321736
+  },
+  {
+   "X": 2,
+   "bets": 52,
+   "R": -0.24542430425412437
+  },
+  {
+   "X": 3,
+   "bets": 49,
+   "R": -0.2266634949657117
+  },
+  {
+   "X": 4,
+   "bets": 46,
+   "R": -0.22229055249343094
+  },
+  {
+   "X": 5,
+   "bets": 41,
+   "R": -0.24202293522635737
+  },
+  {
+   "X": 6,
+   "bets": 39,
+   "R": -0.23403023757134825
+  },
+  {
+   "X": 7,
+   "bets": 38,
+   "R": -0.24384556392872878
+  },
+  {
+   "X": 8,
+   "bets": 36,
+   "R": -0.20183698414699147
+  },
+  {
+   "X": 9,
+   "bets": 36,
+   "R": -0.20183698414699147
+  },
+  {
+   "X": 10,
+   "bets": 33,
+   "R": -0.20959237974478453
+  },
+  {
+   "X": 11,
+   "bets": 33,
+   "R": -0.20959237974478453
+  },
+  {
+   "X": 12,
+   "bets": 32,
+   "R": -0.18489214161180909
+  },
+  {
+   "X": 13,
+   "bets": 29,
+   "R": -0.26185225543000784
+  },
+  {
+   "X": 14,
+   "bets": 27,
+   "R": -0.27244964831124474
+  },
+  {
+   "X": 15,
+   "bets": 26,
+   "R": -0.24446694247706183
+  },
+  {
+   "X": 16,
+   "bets": 26,
+   "R": -0.24446694247706183
+  },
+  {
+   "X": 17,
+   "bets": 24,
+   "R": -0.23410864019368857
+  },
+  {
+   "X": 18,
+   "bets": 22,
+   "R": -0.2813964469667604
+  },
+  {
+   "X": 19,
+   "bets": 21,
+   "R": -0.2471772301556538
+  },
+  {
+   "X": 20,
+   "bets": 20,
+   "R": -0.20953609166343648
+  }
+ ],
+ "x4": 0.12,
+ "variants": {
+  "V1": {
+   "variant": "V1",
+   "kind": "headline",
+   "dec": "db",
+   "X": 0.05,
+   "prob": "nowcast",
+   "releases": 42,
+   "bets": 41,
+   "releases_with_bets": 22,
+   "R": -0.24202293522635737,
+   "wins": 16,
+   "P": 0.8483,
+   "lo90": -0.5632251788967546,
+   "hi90": 0.1780047143064392,
+   "null_mean": -0.19250643990900076,
+   "null_pos": 0.6372,
+   "cap_usd_median": 61.900000000000006,
+   "cap_usd_total": 9341.05,
+   "acct2000": {
+    "end": 999.19,
+    "stakes_median": 61.9,
+    "stakes_total": 3294.22
+   },
+   "acct700": {
+    "end": 254.12,
+    "stakes_median": 32.09,
+    "stakes_total": 1361.88
+   },
+   "passes": false,
+   "by_release": {
+    "2021-07-13": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2021-08-11": {
+     "bets": 1,
+     "pnl": 0.4184,
+     "detail": [
+      "above 0.7: no @0.69 P=0.97 won"
+     ]
+    },
+    "2021-09-14": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2021-10-13": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2021-11-10": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2021-12-10": {
+     "bets": 1,
+     "pnl": 0.294,
+     "detail": [
+      "above 0.8: no @0.76 P=0.95 won"
+     ]
+    },
+    "2022-01-12": {
+     "bets": 1,
+     "pnl": 0.7322,
+     "detail": [
+      "above 0.6: no @0.56 P=0.94 won"
+     ]
+    },
+    "2022-02-10": {
+     "bets": 2,
+     "pnl": -2.0,
+     "detail": [
+      "above 0.5: no @0.45 P=0.82 lost",
+      "above 0.4: no @0.20 P=0.57 lost"
+     ]
+    },
+    "2022-03-10": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2022-04-12": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2022-05-11": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2022-06-10": {
+     "bets": 1,
+     "pnl": -1.0,
+     "detail": [
+      "above 0.5: no @0.09 P=0.17 lost"
+     ]
+    },
+    "2022-07-13": {
+     "bets": 4,
+     "pnl": -4.0,
+     "detail": [
+      "above 1.2: no @0.84 P=0.95 lost",
+      "above 1.1: no @0.69 P=0.89 lost",
+      "above 1: no @0.45 P=0.73 lost",
+      "above 0.9: no @0.27 P=0.42 lost"
+     ]
+    },
+    "2022-08-10": {
+     "bets": 2,
+     "pnl": 0.686,
+     "detail": [
+      "above 0.3: no @0.63 P=0.74 won",
+      "above 0.5: no @0.87 P=0.95 won"
+     ]
+    },
+    "2022-09-13": {
+     "bets": 2,
+     "pnl": 2.5024,
+     "detail": [
+      "above -0.4: yes @0.90 P=1.00 won",
+      "above -0.1: yes @0.28 P=0.80 won"
+     ]
+    },
+    "2022-10-13": {
+     "bets": 2,
+     "pnl": 0.9667,
+     "detail": [
+      "above 0.1: yes @0.82 P=0.89 won",
+      "above 0.2: yes @0.55 P=0.71 won"
+     ]
+    },
+    "2022-11-10": {
+     "bets": 3,
+     "pnl": -3.0,
+     "detail": [
+      "above 0.7: yes @0.25 P=0.54 lost",
+      "above 0.6: yes @0.64 P=0.81 lost",
+      "above 0.5: yes @0.87 P=0.93 lost"
+     ]
+    },
+    "2022-12-13": {
+     "bets": 3,
+     "pnl": -3.0,
+     "detail": [
+      "above 0.1: yes @0.78 P=0.98 lost",
+      "above 0.3: yes @0.35 P=0.82 lost",
+      "above 0.2: yes @0.58 P=0.94 lost"
+     ]
+    },
+    "2023-01-12": {
+     "bets": 2,
+     "pnl": -2.0,
+     "detail": [
+      "above 0.1: yes @0.06 P=0.41 lost",
+      "above 0: yes @0.11 P=0.72 lost"
+     ]
+    },
+    "2023-02-14": {
+     "bets": 3,
+     "pnl": -1.4289,
+     "detail": [
+      "above 0.6: yes @0.08 P=0.50 lost",
+      "above 0.5: yes @0.18 P=0.78 lost",
+      "above 0.4: yes @0.62 P=0.92 won"
+     ]
+    },
+    "2023-03-14": {
+     "bets": 2,
+     "pnl": -0.7219,
+     "detail": [
+      "above 0.5: yes @0.10 P=0.46 lost",
+      "above 0.3: yes @0.77 P=0.91 won"
+     ]
+    },
+    "2023-04-12": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2023-05-10": {
+     "bets": 1,
+     "pnl": 0.2781,
+     "detail": [
+      "above 0.3: yes @0.77 P=0.96 won"
+     ]
+    },
+    "2023-06-13": {
+     "bets": 1,
+     "pnl": -1.0,
+     "detail": [
+      "above 0.1: yes @0.39 P=0.64 lost"
+     ]
+    },
+    "2023-07-12": {
+     "bets": 1,
+     "pnl": 0.3992,
+     "detail": [
+      "above 0.1: yes @0.70 P=0.97 won"
+     ]
+    },
+    "2023-08-10": {
+     "bets": 3,
+     "pnl": -1.7375,
+     "detail": [
+      "above 0.3: yes @0.09 P=0.68 lost",
+      "above 0.2: yes @0.25 P=0.88 lost",
+      "above 0.1: yes @0.78 P=0.96 won"
+     ]
+    },
+    "2023-09-13": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2023-10-12": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2023-11-14": {
+     "bets": 2,
+     "pnl": 1.399,
+     "detail": [
+      "above 0.1: yes @0.14 P=0.27 lost",
+      "above 0: no @0.28 P=0.42 won"
+     ]
+    },
+    "2023-12-12": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-01-11": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-02-13": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-03-12": {
+     "bets": 1,
+     "pnl": -1.0,
+     "detail": [
+      "above 0.5: yes @0.10 P=0.19 lost"
+     ]
+    },
+    "2024-04-10": {
+     "bets": 1,
+     "pnl": 5.2893,
+     "detail": [
+      "above 0.3: yes @0.15 P=0.48 won"
+     ]
+    },
+    "2024-05-15": {
+     "bets": 2,
+     "pnl": -2.0,
+     "detail": [
+      "above 0.4: yes @0.21 P=0.38 lost",
+      "above 0.3: yes @0.56 P=0.70 lost"
+     ]
+    },
+    "2024-06-12": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-07-11": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-08-14": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-09-11": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-10-10": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-11-13": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-12-11": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    }
+   }
+  },
+  "V1_placebo": {
+   "variant": "V1",
+   "kind": "headline",
+   "dec": "db",
+   "X": 0.05,
+   "prob": "placebo",
+   "releases": 42,
+   "bets": 53,
+   "releases_with_bets": 27,
+   "R": -0.4660144211701672,
+   "wins": 9,
+   "P": 0.963,
+   "lo90": -0.7670082791049668,
+   "hi90": -0.0451088503251479,
+   "cap_usd_median": 31.98,
+   "cap_usd_total": 7579.240000000001,
+   "acct2000": {
+    "end": 331.85,
+    "stakes_median": 31.98,
+    "stakes_total": 2541.21
+   },
+   "acct700": {
+    "end": 77.76,
+    "stakes_median": 10.74,
+    "stakes_total": 959.45
+   },
+   "passes": false,
+   "by_release": {
+    "2021-07-13": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2021-08-11": {
+     "bets": 1,
+     "pnl": -1.0,
+     "detail": [
+      "above 0.7: yes @0.35 P=0.70 lost"
+     ]
+    },
+    "2021-09-14": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2021-10-13": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2021-11-10": {
+     "bets": 1,
+     "pnl": -1.0,
+     "detail": [
+      "above 0.4: no @0.31 P=0.56 lost"
+     ]
+    },
+    "2021-12-10": {
+     "bets": 2,
+     "pnl": -0.7375,
+     "detail": [
+      "above 0.8: yes @0.28 P=0.62 lost",
+      "above 0.6: yes @0.78 P=0.85 won"
+     ]
+    },
+    "2022-01-12": {
+     "bets": 2,
+     "pnl": -2.0,
+     "detail": [
+      "above 0.7: yes @0.26 P=0.53 lost",
+      "above 0.6: yes @0.48 P=0.67 lost"
+     ]
+    },
+    "2022-02-10": {
+     "bets": 2,
+     "pnl": -2.0,
+     "detail": [
+      "above 0.5: no @0.45 P=0.61 lost",
+      "above 0.4: no @0.20 P=0.48 lost"
+     ]
+    },
+    "2022-03-10": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2022-04-12": {
+     "bets": 2,
+     "pnl": -2.0,
+     "detail": [
+      "above 1.1: no @0.57 P=0.88 lost",
+      "above 1: no @0.35 P=0.80 lost"
+     ]
+    },
+    "2022-05-11": {
+     "bets": 7,
+     "pnl": -4.2011,
+     "detail": [
+      "above 0.1: yes @0.86 P=0.99 won",
+      "above 0.2: yes @0.59 P=0.99 won",
+      "above 0.3: yes @0.37 P=0.99 lost",
+      "above 0.4: yes @0.21 P=0.99 lost",
+      "above 0.5: yes @0.12 P=0.98 lost",
+      "above 0.9: yes @0.05 P=0.85 lost",
+      "above 0.8: yes @0.07 P=0.92 lost"
+     ]
+    },
+    "2022-06-10": {
+     "bets": 2,
+     "pnl": -2.0,
+     "detail": [
+      "above 0.4: no @0.07 P=0.66 lost",
+      "above 0.5: no @0.09 P=0.77 lost"
+     ]
+    },
+    "2022-07-13": {
+     "bets": 4,
+     "pnl": -4.0,
+     "detail": [
+      "above 1: no @0.45 P=0.61 lost",
+      "above 0.9: no @0.27 P=0.47 lost",
+      "above 0.8: no @0.12 P=0.34 lost",
+      "above 0.7: no @0.10 P=0.22 lost"
+     ]
+    },
+    "2022-08-10": {
+     "bets": 6,
+     "pnl": -6.0,
+     "detail": [
+      "above 0.1: yes @0.83 P=0.99 lost",
+      "above 0.2: yes @0.64 P=0.99 lost",
+      "above 0.3: yes @0.40 P=0.99 lost",
+      "above 0.6: yes @0.09 P=0.98 lost",
+      "above 0.5: yes @0.15 P=0.99 lost",
+      "above 0.4: yes @0.24 P=0.99 lost"
+     ]
+    },
+    "2022-09-13": {
+     "bets": 1,
+     "pnl": 2.399,
+     "detail": [
+      "above -0.1: yes @0.28 P=0.53 won"
+     ]
+    },
+    "2022-10-13": {
+     "bets": 1,
+     "pnl": -1.0,
+     "detail": [
+      "above 0.3: no @0.67 P=0.78 lost"
+     ]
+    },
+    "2022-11-10": {
+     "bets": 1,
+     "pnl": 4.5586,
+     "detail": [
+      "above 0.5: no @0.17 P=0.71 won"
+     ]
+    },
+    "2022-12-13": {
+     "bets": 3,
+     "pnl": -3.0,
+     "detail": [
+      "above 0.1: yes @0.78 P=0.85 lost",
+      "above 0.3: yes @0.35 P=0.61 lost",
+      "above 0.2: yes @0.58 P=0.74 lost"
+     ]
+    },
+    "2023-01-12": {
+     "bets": 2,
+     "pnl": -2.0,
+     "detail": [
+      "above 0.1: yes @0.06 P=0.42 lost",
+      "above 0: yes @0.11 P=0.56 lost"
+     ]
+    },
+    "2023-02-14": {
+     "bets": 1,
+     "pnl": -1.0,
+     "detail": [
+      "above 0.3: no @0.13 P=0.92 lost"
+     ]
+    },
+    "2023-03-14": {
+     "bets": 1,
+     "pnl": -1.0,
+     "detail": [
+      "above 0.5: yes @0.10 P=0.45 lost"
+     ]
+    },
+    "2023-04-12": {
+     "bets": 1,
+     "pnl": 4.8997,
+     "detail": [
+      "above 0.1: no @0.16 P=0.22 won"
+     ]
+    },
+    "2023-05-10": {
+     "bets": 1,
+     "pnl": -1.0,
+     "detail": [
+      "above 0.3: no @0.27 P=0.84 lost"
+     ]
+    },
+    "2023-06-13": {
+     "bets": 2,
+     "pnl": -0.7673,
+     "detail": [
+      "above 0.1: yes @0.39 P=0.78 lost",
+      "above 0: yes @0.80 P=0.87 won"
+     ]
+    },
+    "2023-07-12": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2023-08-10": {
+     "bets": 3,
+     "pnl": -3.0,
+     "detail": [
+      "above 0.3: yes @0.09 P=0.28 lost",
+      "above 0.2: yes @0.25 P=0.40 lost",
+      "above 0: no @0.07 P=0.33 lost"
+     ]
+    },
+    "2023-09-13": {
+     "bets": 1,
+     "pnl": 0.8605,
+     "detail": [
+      "above 0.6: no @0.52 P=0.94 won"
+     ]
+    },
+    "2023-10-12": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2023-11-14": {
+     "bets": 1,
+     "pnl": -1.0,
+     "detail": [
+      "above 0.1: yes @0.14 P=0.81 lost"
+     ]
+    },
+    "2023-12-12": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-01-11": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-02-13": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-03-12": {
+     "bets": 1,
+     "pnl": -1.0,
+     "detail": [
+      "above 0.5: yes @0.10 P=0.20 lost"
+     ]
+    },
+    "2024-04-10": {
+     "bets": 1,
+     "pnl": 5.2893,
+     "detail": [
+      "above 0.3: yes @0.15 P=0.62 won"
+     ]
+    },
+    "2024-05-15": {
+     "bets": 1,
+     "pnl": -1.0,
+     "detail": [
+      "above 0.4: yes @0.21 P=0.40 lost"
+     ]
+    },
+    "2024-06-12": {
+     "bets": 2,
+     "pnl": -2.0,
+     "detail": [
+      "above 0.2: yes @0.08 P=0.58 lost",
+      "above 0: yes @0.72 P=0.82 lost"
+     ]
+    },
+    "2024-07-11": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-08-14": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-09-11": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-10-10": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-11-13": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-12-11": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    }
+   }
+  },
+  "V1_gauss": {
+   "variant": "V1",
+   "kind": "headline",
+   "dec": "db",
+   "X": 0.05,
+   "prob": "gauss",
+   "releases": 42,
+   "bets": 43,
+   "releases_with_bets": 23,
+   "R": -0.22967663940278477,
+   "wins": 17,
+   "P": 0.8447,
+   "lo90": -0.55669988850898,
+   "hi90": 0.17580539381278573,
+   "cap_usd_median": 61.900000000000006,
+   "cap_usd_total": 9527.539999999999,
+   "acct2000": {
+    "end": 1008.04,
+    "stakes_median": 61.9,
+    "stakes_total": 3476.54
+   },
+   "acct700": {
+    "end": 259.02,
+    "stakes_median": 36.27,
+    "stakes_total": 1463.36
+   },
+   "passes": false,
+   "by_release": {
+    "2021-07-13": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2021-08-11": {
+     "bets": 1,
+     "pnl": 0.4184,
+     "detail": [
+      "above 0.7: no @0.69 P=0.99 won"
+     ]
+    },
+    "2021-09-14": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2021-10-13": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2021-11-10": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2021-12-10": {
+     "bets": 1,
+     "pnl": 0.294,
+     "detail": [
+      "above 0.8: no @0.76 P=0.96 won"
+     ]
+    },
+    "2022-01-12": {
+     "bets": 2,
+     "pnl": 0.8022,
+     "detail": [
+      "above 0.8: no @0.93 P=1.00 won",
+      "above 0.6: no @0.56 P=0.95 won"
+     ]
+    },
+    "2022-02-10": {
+     "bets": 2,
+     "pnl": -2.0,
+     "detail": [
+      "above 0.5: no @0.45 P=0.77 lost",
+      "above 0.4: no @0.20 P=0.53 lost"
+     ]
+    },
+    "2022-03-10": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2022-04-12": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2022-05-11": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2022-06-10": {
+     "bets": 1,
+     "pnl": -1.0,
+     "detail": [
+      "above 0.5: no @0.09 P=0.19 lost"
+     ]
+    },
+    "2022-07-13": {
+     "bets": 5,
+     "pnl": -5.0,
+     "detail": [
+      "above 1.2: no @0.84 P=0.96 lost",
+      "above 1.1: no @0.69 P=0.87 lost",
+      "above 1: no @0.45 P=0.67 lost",
+      "above 0.9: no @0.27 P=0.42 lost",
+      "above 0.8: no @0.12 P=0.19 lost"
+     ]
+    },
+    "2022-08-10": {
+     "bets": 2,
+     "pnl": 0.2089,
+     "detail": [
+      "above 0.6: no @0.93 P=0.99 won",
+      "above 0.5: no @0.87 P=0.96 won"
+     ]
+    },
+    "2022-09-13": {
+     "bets": 2,
+     "pnl": 2.5024,
+     "detail": [
+      "above -0.4: yes @0.90 P=1.00 won",
+      "above -0.1: yes @0.28 P=0.78 won"
+     ]
+    },
+    "2022-10-13": {
+     "bets": 2,
+     "pnl": 2.4206,
+     "detail": [
+      "above 0.2: yes @0.55 P=0.69 won",
+      "above 0.3: yes @0.36 P=0.44 won"
+     ]
+    },
+    "2022-11-10": {
+     "bets": 2,
+     "pnl": -2.0,
+     "detail": [
+      "above 0.7: yes @0.25 P=0.55 lost",
+      "above 0.6: yes @0.64 P=0.79 lost"
+     ]
+    },
+    "2022-12-13": {
+     "bets": 3,
+     "pnl": -3.0,
+     "detail": [
+      "above 0.1: yes @0.78 P=0.98 lost",
+      "above 0.3: yes @0.35 P=0.80 lost",
+      "above 0.2: yes @0.58 P=0.93 lost"
+     ]
+    },
+    "2023-01-12": {
+     "bets": 2,
+     "pnl": -2.0,
+     "detail": [
+      "above 0.1: yes @0.06 P=0.45 lost",
+      "above 0: yes @0.11 P=0.70 lost"
+     ]
+    },
+    "2023-02-14": {
+     "bets": 3,
+     "pnl": -1.4289,
+     "detail": [
+      "above 0.6: yes @0.08 P=0.52 lost",
+      "above 0.5: yes @0.18 P=0.76 lost",
+      "above 0.4: yes @0.62 P=0.91 won"
+     ]
+    },
+    "2023-03-14": {
+     "bets": 2,
+     "pnl": -0.7219,
+     "detail": [
+      "above 0.5: yes @0.10 P=0.49 lost",
+      "above 0.3: yes @0.77 P=0.90 won"
+     ]
+    },
+    "2023-04-12": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2023-05-10": {
+     "bets": 1,
+     "pnl": 0.2781,
+     "detail": [
+      "above 0.3: yes @0.77 P=0.96 won"
+     ]
+    },
+    "2023-06-13": {
+     "bets": 1,
+     "pnl": -1.0,
+     "detail": [
+      "above 0.1: yes @0.39 P=0.63 lost"
+     ]
+    },
+    "2023-07-12": {
+     "bets": 1,
+     "pnl": 0.3992,
+     "detail": [
+      "above 0.1: yes @0.70 P=0.97 won"
+     ]
+    },
+    "2023-08-10": {
+     "bets": 3,
+     "pnl": -1.7375,
+     "detail": [
+      "above 0.3: yes @0.09 P=0.67 lost",
+      "above 0.2: yes @0.25 P=0.86 lost",
+      "above 0.1: yes @0.78 P=0.96 won"
+     ]
+    },
+    "2023-09-13": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2023-10-12": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2023-11-14": {
+     "bets": 2,
+     "pnl": 1.399,
+     "detail": [
+      "above 0.1: yes @0.14 P=0.33 lost",
+      "above 0: no @0.28 P=0.42 won"
+     ]
+    },
+    "2023-12-12": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-01-11": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-02-13": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-03-12": {
+     "bets": 1,
+     "pnl": -1.0,
+     "detail": [
+      "above 0.5: yes @0.10 P=0.24 lost"
+     ]
+    },
+    "2024-04-10": {
+     "bets": 1,
+     "pnl": 5.2893,
+     "detail": [
+      "above 0.3: yes @0.15 P=0.50 won"
+     ]
+    },
+    "2024-05-15": {
+     "bets": 2,
+     "pnl": -2.0,
+     "detail": [
+      "above 0.4: yes @0.21 P=0.43 lost",
+      "above 0.3: yes @0.56 P=0.68 lost"
+     ]
+    },
+    "2024-06-12": {
+     "bets": 1,
+     "pnl": -1.0,
+     "detail": [
+      "above 0.2: yes @0.08 P=0.15 lost"
+     ]
+    },
+    "2024-07-11": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-08-14": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-09-11": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-10-10": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-11-13": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-12-11": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    }
+   }
+  },
+  "V1_recent": {
+   "variant": "V1",
+   "kind": "headline",
+   "dec": "db",
+   "X": 0.05,
+   "prob": "recent",
+   "releases": 42,
+   "bets": 40,
+   "releases_with_bets": 25,
+   "R": -0.025570356605857093,
+   "wins": 15,
+   "P": 0.5385,
+   "lo90": -0.4489451223080416,
+   "hi90": 0.5014105145350589,
+   "cap_usd_median": 46.82,
+   "cap_usd_total": 6920.07,
+   "acct2000": {
+    "end": 1186.41,
+    "stakes_median": 46.82,
+    "stakes_total": 2816.17
+   },
+   "acct700": {
+    "end": 360.89,
+    "stakes_median": 41.03,
+    "stakes_total": 1285.29
+   },
+   "passes": false,
+   "by_release": {
+    "2021-07-13": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2021-08-11": {
+     "bets": 1,
+     "pnl": 0.4184,
+     "detail": [
+      "above 0.7: no @0.69 P=0.90 won"
+     ]
+    },
+    "2021-09-14": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2021-10-13": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2021-11-10": {
+     "bets": 1,
+     "pnl": -1.0,
+     "detail": [
+      "above 0.4: no @0.31 P=0.41 lost"
+     ]
+    },
+    "2021-12-10": {
+     "bets": 1,
+     "pnl": 0.294,
+     "detail": [
+      "above 0.8: no @0.76 P=0.87 won"
+     ]
+    },
+    "2022-01-12": {
+     "bets": 1,
+     "pnl": 0.7322,
+     "detail": [
+      "above 0.6: no @0.56 P=0.85 won"
+     ]
+    },
+    "2022-02-10": {
+     "bets": 2,
+     "pnl": -2.0,
+     "detail": [
+      "above 0.5: no @0.45 P=0.71 lost",
+      "above 0.4: no @0.20 P=0.53 lost"
+     ]
+    },
+    "2022-03-10": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2022-04-12": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2022-05-11": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2022-06-10": {
+     "bets": 2,
+     "pnl": -2.0,
+     "detail": [
+      "above 0.4: no @0.07 P=0.15 lost",
+      "above 0.5: no @0.09 P=0.28 lost"
+     ]
+    },
+    "2022-07-13": {
+     "bets": 4,
+     "pnl": -4.0,
+     "detail": [
+      "above 1.1: no @0.69 P=0.78 lost",
+      "above 1: no @0.45 P=0.64 lost",
+      "above 0.9: no @0.27 P=0.45 lost",
+      "above 0.8: no @0.12 P=0.28 lost"
+     ]
+    },
+    "2022-08-10": {
+     "bets": 1,
+     "pnl": 3.5106,
+     "detail": [
+      "above 0.1: no @0.21 P=0.28 won"
+     ]
+    },
+    "2022-09-13": {
+     "bets": 2,
+     "pnl": 2.5024,
+     "detail": [
+      "above -0.4: yes @0.90 P=0.98 won",
+      "above -0.1: yes @0.28 P=0.70 won"
+     ]
+    },
+    "2022-10-13": {
+     "bets": 2,
+     "pnl": 2.4206,
+     "detail": [
+      "above 0.2: yes @0.55 P=0.63 won",
+      "above 0.3: yes @0.36 P=0.44 won"
+     ]
+    },
+    "2022-11-10": {
+     "bets": 1,
+     "pnl": -1.0,
+     "detail": [
+      "above 0.7: yes @0.25 P=0.53 lost"
+     ]
+    },
+    "2022-12-13": {
+     "bets": 3,
+     "pnl": -3.0,
+     "detail": [
+      "above 0.1: yes @0.78 P=0.94 lost",
+      "above 0.3: yes @0.35 P=0.71 lost",
+      "above 0.2: yes @0.58 P=0.85 lost"
+     ]
+    },
+    "2023-01-12": {
+     "bets": 2,
+     "pnl": -2.0,
+     "detail": [
+      "above 0.1: yes @0.06 P=0.46 lost",
+      "above 0: yes @0.11 P=0.64 lost"
+     ]
+    },
+    "2023-02-14": {
+     "bets": 3,
+     "pnl": -1.4289,
+     "detail": [
+      "above 0.6: yes @0.08 P=0.50 lost",
+      "above 0.5: yes @0.18 P=0.68 lost",
+      "above 0.4: yes @0.62 P=0.82 won"
+     ]
+    },
+    "2023-03-14": {
+     "bets": 1,
+     "pnl": -1.0,
+     "detail": [
+      "above 0.5: yes @0.10 P=0.48 lost"
+     ]
+    },
+    "2023-04-12": {
+     "bets": 1,
+     "pnl": 4.8997,
+     "detail": [
+      "above 0.1: no @0.16 P=0.24 won"
+     ]
+    },
+    "2023-05-10": {
+     "bets": 1,
+     "pnl": 0.2781,
+     "detail": [
+      "above 0.3: yes @0.77 P=0.89 won"
+     ]
+    },
+    "2023-06-13": {
+     "bets": 1,
+     "pnl": -1.0,
+     "detail": [
+      "above 0.1: yes @0.39 P=0.59 lost"
+     ]
+    },
+    "2023-07-12": {
+     "bets": 1,
+     "pnl": 0.3992,
+     "detail": [
+      "above 0.1: yes @0.70 P=0.90 won"
+     ]
+    },
+    "2023-08-10": {
+     "bets": 3,
+     "pnl": -1.7375,
+     "detail": [
+      "above 0.3: yes @0.09 P=0.61 lost",
+      "above 0.2: yes @0.25 P=0.77 lost",
+      "above 0.1: yes @0.78 P=0.89 won"
+     ]
+    },
+    "2023-09-13": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2023-10-12": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2023-11-14": {
+     "bets": 2,
+     "pnl": 1.399,
+     "detail": [
+      "above 0.1: yes @0.14 P=0.36 lost",
+      "above 0: no @0.28 P=0.45 won"
+     ]
+    },
+    "2023-12-12": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-01-11": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-02-13": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-03-12": {
+     "bets": 1,
+     "pnl": -1.0,
+     "detail": [
+      "above 0.5: yes @0.10 P=0.30 lost"
+     ]
+    },
+    "2024-04-10": {
+     "bets": 1,
+     "pnl": 5.2893,
+     "detail": [
+      "above 0.3: yes @0.15 P=0.49 won"
+     ]
+    },
+    "2024-05-15": {
+     "bets": 1,
+     "pnl": -1.0,
+     "detail": [
+      "above 0.4: yes @0.21 P=0.44 lost"
+     ]
+    },
+    "2024-06-12": {
+     "bets": 1,
+     "pnl": -1.0,
+     "detail": [
+      "above 0.2: yes @0.08 P=0.24 lost"
+     ]
+    },
+    "2024-07-11": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-08-14": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-09-11": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-10-10": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-11-13": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-12-11": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    }
+   }
+  },
+  "V2": {
+   "variant": "V2",
+   "kind": "core",
+   "dec": "db",
+   "X": 0.05,
+   "prob": "nowcast",
+   "releases": 30,
+   "bets": 23,
+   "releases_with_bets": 17,
+   "R": -0.1808553585770165,
+   "wins": 10,
+   "P": 0.7765,
+   "lo90": -0.6207510524427026,
+   "hi90": 0.26370563681387543,
+   "null_mean": -0.17065223115657357,
+   "null_pos": 0.5098,
+   "cap_usd_median": 13.200000000000001,
+   "cap_usd_total": 3932.76,
+   "acct2000": {
+    "end": 1664.31,
+    "stakes_median": 13.2,
+    "stakes_total": 1271.18
+   },
+   "acct700": {
+    "end": 533.23,
+    "stakes_median": 13.2,
+    "stakes_total": 621.97
+   },
+   "passes": false,
+   "by_release": {
+    "2022-07-13": {
+     "bets": 1,
+     "pnl": -1.0,
+     "detail": [
+      "above 0.5: no @0.56 P=0.70 lost"
+     ]
+    },
+    "2022-08-10": {
+     "bets": 2,
+     "pnl": 4.4816,
+     "detail": [
+      "above 0.6: no @0.65 P=0.90 won",
+      "above 0.4: no @0.19 P=0.40 won"
+     ]
+    },
+    "2022-09-13": {
+     "bets": 1,
+     "pnl": 1.0101,
+     "detail": [
+      "above 0.3: yes @0.48 P=0.84 won"
+     ]
+    },
+    "2022-10-13": {
+     "bets": 3,
+     "pnl": 0.9654,
+     "detail": [
+      "above 0.7: no @0.86 P=0.95 won",
+      "above 0.4: yes @0.61 P=0.69 won",
+      "above 0.3: yes @0.81 P=0.89 won"
+     ]
+    },
+    "2022-11-10": {
+     "bets": 2,
+     "pnl": -2.0,
+     "detail": [
+      "above 0.6: yes @0.11 P=0.18 lost",
+      "above 0.5: yes @0.33 P=0.46 lost"
+     ]
+    },
+    "2022-12-13": {
+     "bets": 1,
+     "pnl": -1.0,
+     "detail": [
+      "above 0.3: yes @0.48 P=0.89 lost"
+     ]
+    },
+    "2023-01-12": {
+     "bets": 1,
+     "pnl": -1.0,
+     "detail": [
+      "above 0.4: yes @0.10 P=0.61 lost"
+     ]
+    },
+    "2023-02-14": {
+     "bets": 1,
+     "pnl": 0.4797,
+     "detail": [
+      "above 0.3: yes @0.66 P=0.82 won"
+     ]
+    },
+    "2023-03-14": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2023-04-12": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2023-05-10": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2023-06-13": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2023-07-12": {
+     "bets": 1,
+     "pnl": -1.0,
+     "detail": [
+      "above 0.2: yes @0.35 P=0.91 lost"
+     ]
+    },
+    "2023-08-10": {
+     "bets": 2,
+     "pnl": -0.2678,
+     "detail": [
+      "above 0.2: yes @0.12 P=0.87 lost",
+      "above 0.1: yes @0.56 P=0.95 won"
+     ]
+    },
+    "2023-09-13": {
+     "bets": 1,
+     "pnl": -1.0,
+     "detail": [
+      "above 0.3: yes @0.09 P=0.61 lost"
+     ]
+    },
+    "2023-10-12": {
+     "bets": 1,
+     "pnl": 0.5239,
+     "detail": [
+      "above 0.2: yes @0.64 P=0.81 won"
+     ]
+    },
+    "2023-11-14": {
+     "bets": 1,
+     "pnl": -1.0,
+     "detail": [
+      "above 0.3: yes @0.22 P=0.46 lost"
+     ]
+    },
+    "2023-12-12": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-01-11": {
+     "bets": 2,
+     "pnl": -0.3526,
+     "detail": [
+      "above 0.3: yes @0.10 P=0.42 lost",
+      "above 0.2: yes @0.59 P=0.73 won"
+     ]
+    },
+    "2024-02-13": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-03-12": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-04-10": {
+     "bets": 1,
+     "pnl": -1.0,
+     "detail": [
+      "above 0.1: no @0.05 P=0.12 lost"
+     ]
+    },
+    "2024-05-15": {
+     "bets": 1,
+     "pnl": -1.0,
+     "detail": [
+      "above 0.3: yes @0.28 P=0.37 lost"
+     ]
+    },
+    "2024-06-12": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-07-11": {
+     "bets": 1,
+     "pnl": -1.0,
+     "detail": [
+      "above 0.1: yes @0.71 P=0.84 lost"
+     ]
+    },
+    "2024-08-14": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-09-11": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-10-10": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-11-13": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-12-11": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    }
+   }
+  },
+  "V2_placebo": {
+   "variant": "V2",
+   "kind": "core",
+   "dec": "db",
+   "X": 0.05,
+   "prob": "placebo",
+   "releases": 30,
+   "bets": 17,
+   "releases_with_bets": 12,
+   "R": -0.1783342919617847,
+   "wins": 6,
+   "P": 0.7131,
+   "lo90": -0.8241260379953661,
+   "hi90": 0.3509787831048741,
+   "cap_usd_median": 5.6000000000000005,
+   "cap_usd_total": 1347.5900000000001,
+   "acct2000": {
+    "end": 2001.6,
+    "stakes_median": 5.6,
+    "stakes_total": 697.77
+   },
+   "acct700": {
+    "end": 629.72,
+    "stakes_median": 5.6,
+    "stakes_total": 376.93
+   },
+   "passes": false,
+   "by_release": {
+    "2022-07-13": {
+     "bets": 4,
+     "pnl": 4.0774,
+     "detail": [
+      "above 0.7: yes @0.09 P=0.19 lost",
+      "above 0.6: yes @0.19 P=0.46 won",
+      "above 0.5: yes @0.49 P=0.74 won",
+      "above 0.3: yes @0.88 P=0.95 won"
+     ]
+    },
+    "2022-08-10": {
+     "bets": 1,
+     "pnl": -1.0,
+     "detail": [
+      "above 0.4: yes @0.84 P=0.94 lost"
+     ]
+    },
+    "2022-09-13": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2022-10-13": {
+     "bets": 2,
+     "pnl": 0.814,
+     "detail": [
+      "above 0.4: yes @0.61 P=0.81 won",
+      "above 0.3: yes @0.81 P=0.92 won"
+     ]
+    },
+    "2022-11-10": {
+     "bets": 2,
+     "pnl": -2.0,
+     "detail": [
+      "above 0.6: yes @0.11 P=0.29 lost",
+      "above 0.5: yes @0.33 P=0.59 lost"
+     ]
+    },
+    "2022-12-13": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2023-01-12": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2023-02-14": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2023-03-14": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2023-04-12": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2023-05-10": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2023-06-13": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2023-07-12": {
+     "bets": 1,
+     "pnl": -1.0,
+     "detail": [
+      "above 0.2: yes @0.35 P=0.89 lost"
+     ]
+    },
+    "2023-08-10": {
+     "bets": 1,
+     "pnl": -1.0,
+     "detail": [
+      "above 0.2: yes @0.12 P=0.25 lost"
+     ]
+    },
+    "2023-09-13": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2023-10-12": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2023-11-14": {
+     "bets": 1,
+     "pnl": -1.0,
+     "detail": [
+      "above 0.3: yes @0.22 P=0.43 lost"
+     ]
+    },
+    "2023-12-12": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-01-11": {
+     "bets": 1,
+     "pnl": -1.0,
+     "detail": [
+      "above 0.3: yes @0.10 P=0.32 lost"
+     ]
+    },
+    "2024-02-13": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-03-12": {
+     "bets": 1,
+     "pnl": -1.0,
+     "detail": [
+      "above 0.4: yes @0.09 P=0.34 lost"
+     ]
+    },
+    "2024-04-10": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-05-15": {
+     "bets": 1,
+     "pnl": -1.0,
+     "detail": [
+      "above 0.3: yes @0.28 P=0.54 lost"
+     ]
+    },
+    "2024-06-12": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-07-11": {
+     "bets": 1,
+     "pnl": 2.0769,
+     "detail": [
+      "above 0.1: no @0.31 P=0.44 won"
+     ]
+    },
+    "2024-08-14": {
+     "bets": 1,
+     "pnl": -1.0,
+     "detail": [
+      "above 0.1: no @0.35 P=0.73 lost"
+     ]
+    },
+    "2024-09-11": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-10-10": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-11-13": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-12-11": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    }
+   }
+  },
+  "V2_gauss": {
+   "variant": "V2",
+   "kind": "core",
+   "dec": "db",
+   "X": 0.05,
+   "prob": "gauss",
+   "releases": 30,
+   "bets": 23,
+   "releases_with_bets": 18,
+   "R": -0.2566817469055502,
+   "wins": 9,
+   "P": 0.8383,
+   "lo90": -0.6689391661046138,
+   "hi90": 0.1851986717933949,
+   "cap_usd_median": 13.200000000000001,
+   "cap_usd_total": 6976.790000000001,
+   "acct2000": {
+    "end": 1655.98,
+    "stakes_median": 13.2,
+    "stakes_total": 1355.97
+   },
+   "acct700": {
+    "end": 523.02,
+    "stakes_median": 13.2,
+    "stakes_total": 613.22
+   },
+   "passes": false,
+   "by_release": {
+    "2022-07-13": {
+     "bets": 1,
+     "pnl": -1.0,
+     "detail": [
+      "above 0.5: no @0.56 P=0.64 lost"
+     ]
+    },
+    "2022-08-10": {
+     "bets": 2,
+     "pnl": 4.4816,
+     "detail": [
+      "above 0.6: no @0.65 P=0.85 won",
+      "above 0.4: no @0.19 P=0.42 won"
+     ]
+    },
+    "2022-09-13": {
+     "bets": 1,
+     "pnl": 1.0101,
+     "detail": [
+      "above 0.3: yes @0.48 P=0.80 won"
+     ]
+    },
+    "2022-10-13": {
+     "bets": 1,
+     "pnl": 0.1514,
+     "detail": [
+      "above 0.7: no @0.86 P=0.93 won"
+     ]
+    },
+    "2022-11-10": {
+     "bets": 2,
+     "pnl": -2.0,
+     "detail": [
+      "above 0.6: yes @0.11 P=0.25 lost",
+      "above 0.5: yes @0.33 P=0.48 lost"
+     ]
+    },
+    "2022-12-13": {
+     "bets": 1,
+     "pnl": -1.0,
+     "detail": [
+      "above 0.3: yes @0.48 P=0.85 lost"
+     ]
+    },
+    "2023-01-12": {
+     "bets": 1,
+     "pnl": -1.0,
+     "detail": [
+      "above 0.4: yes @0.10 P=0.59 lost"
+     ]
+    },
+    "2023-02-14": {
+     "bets": 1,
+     "pnl": 0.4797,
+     "detail": [
+      "above 0.3: yes @0.66 P=0.77 won"
+     ]
+    },
+    "2023-03-14": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2023-04-12": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2023-05-10": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2023-06-13": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2023-07-12": {
+     "bets": 1,
+     "pnl": -1.0,
+     "detail": [
+      "above 0.2: yes @0.35 P=0.88 lost"
+     ]
+    },
+    "2023-08-10": {
+     "bets": 3,
+     "pnl": -0.1978,
+     "detail": [
+      "above 0.2: yes @0.12 P=0.83 lost",
+      "above 0.1: yes @0.56 P=0.94 won",
+      "above 0: yes @0.93 P=0.99 won"
+     ]
+    },
+    "2023-09-13": {
+     "bets": 1,
+     "pnl": -1.0,
+     "detail": [
+      "above 0.3: yes @0.09 P=0.59 lost"
+     ]
+    },
+    "2023-10-12": {
+     "bets": 1,
+     "pnl": 0.5239,
+     "detail": [
+      "above 0.2: yes @0.64 P=0.76 won"
+     ]
+    },
+    "2023-11-14": {
+     "bets": 1,
+     "pnl": -1.0,
+     "detail": [
+      "above 0.3: yes @0.22 P=0.48 lost"
+     ]
+    },
+    "2023-12-12": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-01-11": {
+     "bets": 2,
+     "pnl": -0.3526,
+     "detail": [
+      "above 0.3: yes @0.10 P=0.45 lost",
+      "above 0.2: yes @0.59 P=0.69 won"
+     ]
+    },
+    "2024-02-13": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-03-12": {
+     "bets": 1,
+     "pnl": -1.0,
+     "detail": [
+      "above 0.4: yes @0.09 P=0.21 lost"
+     ]
+    },
+    "2024-04-10": {
+     "bets": 1,
+     "pnl": -1.0,
+     "detail": [
+      "above 0.1: no @0.05 P=0.15 lost"
+     ]
+    },
+    "2024-05-15": {
+     "bets": 1,
+     "pnl": -1.0,
+     "detail": [
+      "above 0.3: yes @0.28 P=0.41 lost"
+     ]
+    },
+    "2024-06-12": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-07-11": {
+     "bets": 1,
+     "pnl": -1.0,
+     "detail": [
+      "above 0.1: yes @0.71 P=0.80 lost"
+     ]
+    },
+    "2024-08-14": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-09-11": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-10-10": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-11-13": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-12-11": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    }
+   }
+  },
+  "V2_recent": {
+   "variant": "V2",
+   "kind": "core",
+   "dec": "db",
+   "X": 0.05,
+   "prob": "recent",
+   "releases": 30,
+   "bets": 18,
+   "releases_with_bets": 14,
+   "R": -0.4320092743165437,
+   "wins": 4,
+   "P": 0.8966,
+   "lo90": -0.9088314932489722,
+   "hi90": 0.17324220254208847,
+   "cap_usd_median": 5.08,
+   "cap_usd_total": 3827.6800000000003,
+   "acct2000": {
+    "end": 1499.59,
+    "stakes_median": 5.08,
+    "stakes_total": 839.82
+   },
+   "acct700": {
+    "end": 459.02,
+    "stakes_median": 5.08,
+    "stakes_total": 374.6
+   },
+   "passes": false,
+   "by_release": {
+    "2022-07-13": {
+     "bets": 1,
+     "pnl": -1.0,
+     "detail": [
+      "above 0.5: no @0.56 P=0.66 lost"
+     ]
+    },
+    "2022-08-10": {
+     "bets": 2,
+     "pnl": 4.4816,
+     "detail": [
+      "above 0.6: no @0.65 P=0.82 won",
+      "above 0.4: no @0.19 P=0.46 won"
+     ]
+    },
+    "2022-09-13": {
+     "bets": 1,
+     "pnl": 1.0101,
+     "detail": [
+      "above 0.3: yes @0.48 P=0.74 won"
+     ]
+    },
+    "2022-10-13": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2022-11-10": {
+     "bets": 2,
+     "pnl": -2.0,
+     "detail": [
+      "above 0.6: yes @0.11 P=0.25 lost",
+      "above 0.5: yes @0.33 P=0.44 lost"
+     ]
+    },
+    "2022-12-13": {
+     "bets": 1,
+     "pnl": -1.0,
+     "detail": [
+      "above 0.3: yes @0.48 P=0.79 lost"
+     ]
+    },
+    "2023-01-12": {
+     "bets": 1,
+     "pnl": -1.0,
+     "detail": [
+      "above 0.4: yes @0.10 P=0.54 lost"
+     ]
+    },
+    "2023-02-14": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2023-03-14": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2023-04-12": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2023-05-10": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2023-06-13": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2023-07-12": {
+     "bets": 1,
+     "pnl": -1.0,
+     "detail": [
+      "above 0.2: yes @0.35 P=0.82 lost"
+     ]
+    },
+    "2023-08-10": {
+     "bets": 2,
+     "pnl": -0.2678,
+     "detail": [
+      "above 0.2: yes @0.12 P=0.77 lost",
+      "above 0.1: yes @0.56 P=0.90 won"
+     ]
+    },
+    "2023-09-13": {
+     "bets": 1,
+     "pnl": -1.0,
+     "detail": [
+      "above 0.3: yes @0.09 P=0.54 lost"
+     ]
+    },
+    "2023-10-12": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2023-11-14": {
+     "bets": 1,
+     "pnl": -1.0,
+     "detail": [
+      "above 0.3: yes @0.22 P=0.44 lost"
+     ]
+    },
+    "2023-12-12": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-01-11": {
+     "bets": 1,
+     "pnl": -1.0,
+     "detail": [
+      "above 0.3: yes @0.10 P=0.42 lost"
+     ]
+    },
+    "2024-02-13": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-03-12": {
+     "bets": 1,
+     "pnl": -1.0,
+     "detail": [
+      "above 0.4: yes @0.09 P=0.22 lost"
+     ]
+    },
+    "2024-04-10": {
+     "bets": 1,
+     "pnl": -1.0,
+     "detail": [
+      "above 0.1: no @0.05 P=0.21 lost"
+     ]
+    },
+    "2024-05-15": {
+     "bets": 2,
+     "pnl": -2.0,
+     "detail": [
+      "above 0.3: yes @0.28 P=0.39 lost",
+      "above 0.2: no @0.28 P=0.40 lost"
+     ]
+    },
+    "2024-06-12": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-07-11": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-08-14": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-09-11": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-10-10": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-11-13": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-12-11": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    }
+   }
+  },
+  "V3": {
+   "variant": "V3",
+   "kind": "headline",
+   "dec": "mo",
+   "X": 0.05,
+   "prob": "nowcast",
+   "releases": 35,
+   "bets": 0,
+   "releases_with_bets": 0,
+   "R": null,
+   "wins": 0,
+   "passes": false,
+   "by_release": {
+    "2022-02-10": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2022-03-10": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2022-04-12": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2022-05-11": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2022-06-10": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2022-07-13": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2022-08-10": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2022-09-13": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2022-10-13": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2022-11-10": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2022-12-13": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2023-01-12": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2023-02-14": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2023-03-14": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2023-04-12": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2023-05-10": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2023-06-13": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2023-07-12": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2023-08-10": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2023-09-13": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2023-10-12": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2023-11-14": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2023-12-12": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-01-11": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-02-13": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-03-12": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-04-10": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-05-15": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-06-12": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-07-11": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-08-14": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-09-11": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-10-10": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-11-13": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-12-11": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    }
+   }
+  },
+  "V3_placebo": {
+   "variant": "V3",
+   "kind": "headline",
+   "dec": "mo",
+   "X": 0.05,
+   "prob": "placebo",
+   "releases": 35,
+   "bets": 0,
+   "releases_with_bets": 0,
+   "R": null,
+   "wins": 0,
+   "passes": false,
+   "by_release": {
+    "2022-02-10": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2022-03-10": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2022-04-12": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2022-05-11": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2022-06-10": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2022-07-13": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2022-08-10": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2022-09-13": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2022-10-13": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2022-11-10": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2022-12-13": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2023-01-12": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2023-02-14": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2023-03-14": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2023-04-12": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2023-05-10": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2023-06-13": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2023-07-12": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2023-08-10": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2023-09-13": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2023-10-12": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2023-11-14": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2023-12-12": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-01-11": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-02-13": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-03-12": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-04-10": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-05-15": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-06-12": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-07-11": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-08-14": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-09-11": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-10-10": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-11-13": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-12-11": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    }
+   }
+  },
+  "V3_gauss": {
+   "variant": "V3",
+   "kind": "headline",
+   "dec": "mo",
+   "X": 0.05,
+   "prob": "gauss",
+   "releases": 35,
+   "bets": 0,
+   "releases_with_bets": 0,
+   "R": null,
+   "wins": 0,
+   "passes": false,
+   "by_release": {
+    "2022-02-10": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2022-03-10": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2022-04-12": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2022-05-11": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2022-06-10": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2022-07-13": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2022-08-10": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2022-09-13": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2022-10-13": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2022-11-10": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2022-12-13": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2023-01-12": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2023-02-14": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2023-03-14": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2023-04-12": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2023-05-10": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2023-06-13": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2023-07-12": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2023-08-10": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2023-09-13": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2023-10-12": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2023-11-14": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2023-12-12": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-01-11": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-02-13": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-03-12": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-04-10": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-05-15": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-06-12": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-07-11": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-08-14": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-09-11": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-10-10": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-11-13": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-12-11": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    }
+   }
+  },
+  "V3_recent": {
+   "variant": "V3",
+   "kind": "headline",
+   "dec": "mo",
+   "X": 0.05,
+   "prob": "recent",
+   "releases": 35,
+   "bets": 0,
+   "releases_with_bets": 0,
+   "R": null,
+   "wins": 0,
+   "passes": false,
+   "by_release": {
+    "2022-02-10": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2022-03-10": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2022-04-12": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2022-05-11": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2022-06-10": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2022-07-13": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2022-08-10": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2022-09-13": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2022-10-13": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2022-11-10": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2022-12-13": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2023-01-12": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2023-02-14": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2023-03-14": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2023-04-12": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2023-05-10": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2023-06-13": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2023-07-12": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2023-08-10": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2023-09-13": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2023-10-12": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2023-11-14": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2023-12-12": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-01-11": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-02-13": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-03-12": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-04-10": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-05-15": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-06-12": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-07-11": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-08-14": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-09-11": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-10-10": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-11-13": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-12-11": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    }
+   }
+  },
+  "V4": {
+   "variant": "V4",
+   "kind": "headline",
+   "dec": "db",
+   "X": 0.12,
+   "prob": "nowcast",
+   "releases": 42,
+   "bets": 32,
+   "releases_with_bets": 19,
+   "R": -0.18489214161180909,
+   "wins": 12,
+   "P": 0.7502,
+   "lo90": -0.5619337435850605,
+   "hi90": 0.33901897498951206,
+   "null_mean": -0.24402277841320175,
+   "null_pos": 0.3546,
+   "cap_usd_median": 65.575,
+   "cap_usd_total": 8106.799999999999,
+   "acct2000": {
+    "end": 1052.67,
+    "stakes_median": 65.58,
+    "stakes_total": 2771.16
+   },
+   "acct700": {
+    "end": 304.56,
+    "stakes_median": 37.0,
+    "stakes_total": 1160.97
+   },
+   "passes": false,
+   "by_release": {
+    "2021-07-13": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2021-08-11": {
+     "bets": 1,
+     "pnl": 0.4184,
+     "detail": [
+      "above 0.7: no @0.69 P=0.97 won"
+     ]
+    },
+    "2021-09-14": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2021-10-13": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2021-11-10": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2021-12-10": {
+     "bets": 1,
+     "pnl": 0.294,
+     "detail": [
+      "above 0.8: no @0.76 P=0.95 won"
+     ]
+    },
+    "2022-01-12": {
+     "bets": 1,
+     "pnl": 0.7322,
+     "detail": [
+      "above 0.6: no @0.56 P=0.94 won"
+     ]
+    },
+    "2022-02-10": {
+     "bets": 2,
+     "pnl": -2.0,
+     "detail": [
+      "above 0.5: no @0.45 P=0.82 lost",
+      "above 0.4: no @0.20 P=0.57 lost"
+     ]
+    },
+    "2022-03-10": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2022-04-12": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2022-05-11": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2022-06-10": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2022-07-13": {
+     "bets": 3,
+     "pnl": -3.0,
+     "detail": [
+      "above 1.1: no @0.69 P=0.89 lost",
+      "above 1: no @0.45 P=0.73 lost",
+      "above 0.9: no @0.27 P=0.42 lost"
+     ]
+    },
+    "2022-08-10": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2022-09-13": {
+     "bets": 1,
+     "pnl": 2.399,
+     "detail": [
+      "above -0.1: yes @0.28 P=0.80 won"
+     ]
+    },
+    "2022-10-13": {
+     "bets": 1,
+     "pnl": 0.7624,
+     "detail": [
+      "above 0.2: yes @0.55 P=0.71 won"
+     ]
+    },
+    "2022-11-10": {
+     "bets": 2,
+     "pnl": -2.0,
+     "detail": [
+      "above 0.7: yes @0.25 P=0.54 lost",
+      "above 0.6: yes @0.64 P=0.81 lost"
+     ]
+    },
+    "2022-12-13": {
+     "bets": 3,
+     "pnl": -3.0,
+     "detail": [
+      "above 0.1: yes @0.78 P=0.98 lost",
+      "above 0.3: yes @0.35 P=0.82 lost",
+      "above 0.2: yes @0.58 P=0.94 lost"
+     ]
+    },
+    "2023-01-12": {
+     "bets": 2,
+     "pnl": -2.0,
+     "detail": [
+      "above 0.1: yes @0.06 P=0.41 lost",
+      "above 0: yes @0.11 P=0.72 lost"
+     ]
+    },
+    "2023-02-14": {
+     "bets": 3,
+     "pnl": -1.4289,
+     "detail": [
+      "above 0.6: yes @0.08 P=0.50 lost",
+      "above 0.5: yes @0.18 P=0.78 lost",
+      "above 0.4: yes @0.62 P=0.92 won"
+     ]
+    },
+    "2023-03-14": {
+     "bets": 2,
+     "pnl": -0.7219,
+     "detail": [
+      "above 0.5: yes @0.10 P=0.46 lost",
+      "above 0.3: yes @0.77 P=0.91 won"
+     ]
+    },
+    "2023-04-12": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2023-05-10": {
+     "bets": 1,
+     "pnl": 0.2781,
+     "detail": [
+      "above 0.3: yes @0.77 P=0.96 won"
+     ]
+    },
+    "2023-06-13": {
+     "bets": 1,
+     "pnl": -1.0,
+     "detail": [
+      "above 0.1: yes @0.39 P=0.64 lost"
+     ]
+    },
+    "2023-07-12": {
+     "bets": 1,
+     "pnl": 0.3992,
+     "detail": [
+      "above 0.1: yes @0.70 P=0.97 won"
+     ]
+    },
+    "2023-08-10": {
+     "bets": 3,
+     "pnl": -1.7375,
+     "detail": [
+      "above 0.3: yes @0.09 P=0.68 lost",
+      "above 0.2: yes @0.25 P=0.88 lost",
+      "above 0.1: yes @0.78 P=0.96 won"
+     ]
+    },
+    "2023-09-13": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2023-10-12": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2023-11-14": {
+     "bets": 1,
+     "pnl": 2.399,
+     "detail": [
+      "above 0: no @0.28 P=0.42 won"
+     ]
+    },
+    "2023-12-12": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-01-11": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-02-13": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-03-12": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-04-10": {
+     "bets": 1,
+     "pnl": 5.2893,
+     "detail": [
+      "above 0.3: yes @0.15 P=0.48 won"
+     ]
+    },
+    "2024-05-15": {
+     "bets": 2,
+     "pnl": -2.0,
+     "detail": [
+      "above 0.4: yes @0.21 P=0.38 lost",
+      "above 0.3: yes @0.56 P=0.70 lost"
+     ]
+    },
+    "2024-06-12": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-07-11": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-08-14": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-09-11": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-10-10": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-11-13": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-12-11": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    }
+   }
+  },
+  "V4_placebo": {
+   "variant": "V4",
+   "kind": "headline",
+   "dec": "db",
+   "X": 0.12,
+   "prob": "placebo",
+   "releases": 42,
+   "bets": 45,
+   "releases_with_bets": 24,
+   "R": -0.5576372847637787,
+   "wins": 6,
+   "P": 0.9784,
+   "lo90": -0.8565734810013462,
+   "hi90": -0.13330532590691832,
+   "cap_usd_median": 44.64,
+   "cap_usd_total": 6802.84,
+   "acct2000": {
+    "end": 333.06,
+    "stakes_median": 39.23,
+    "stakes_total": 2142.19
+   },
+   "acct700": {
+    "end": 79.75,
+    "stakes_median": 10.45,
+    "stakes_total": 818.78
+   },
+   "passes": false,
+   "by_release": {
+    "2021-07-13": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2021-08-11": {
+     "bets": 1,
+     "pnl": -1.0,
+     "detail": [
+      "above 0.7: yes @0.35 P=0.70 lost"
+     ]
+    },
+    "2021-09-14": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2021-10-13": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2021-11-10": {
+     "bets": 1,
+     "pnl": -1.0,
+     "detail": [
+      "above 0.4: no @0.31 P=0.56 lost"
+     ]
+    },
+    "2021-12-10": {
+     "bets": 1,
+     "pnl": -1.0,
+     "detail": [
+      "above 0.8: yes @0.28 P=0.62 lost"
+     ]
+    },
+    "2022-01-12": {
+     "bets": 2,
+     "pnl": -2.0,
+     "detail": [
+      "above 0.7: yes @0.26 P=0.53 lost",
+      "above 0.6: yes @0.48 P=0.67 lost"
+     ]
+    },
+    "2022-02-10": {
+     "bets": 2,
+     "pnl": -2.0,
+     "detail": [
+      "above 0.5: no @0.45 P=0.61 lost",
+      "above 0.4: no @0.20 P=0.48 lost"
+     ]
+    },
+    "2022-03-10": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2022-04-12": {
+     "bets": 2,
+     "pnl": -2.0,
+     "detail": [
+      "above 1.1: no @0.57 P=0.88 lost",
+      "above 1: no @0.35 P=0.80 lost"
+     ]
+    },
+    "2022-05-11": {
+     "bets": 7,
+     "pnl": -4.2011,
+     "detail": [
+      "above 0.1: yes @0.86 P=0.99 won",
+      "above 0.2: yes @0.59 P=0.99 won",
+      "above 0.3: yes @0.37 P=0.99 lost",
+      "above 0.4: yes @0.21 P=0.99 lost",
+      "above 0.5: yes @0.12 P=0.98 lost",
+      "above 0.9: yes @0.05 P=0.85 lost",
+      "above 0.8: yes @0.07 P=0.92 lost"
+     ]
+    },
+    "2022-06-10": {
+     "bets": 2,
+     "pnl": -2.0,
+     "detail": [
+      "above 0.4: no @0.07 P=0.66 lost",
+      "above 0.5: no @0.09 P=0.77 lost"
+     ]
+    },
+    "2022-07-13": {
+     "bets": 3,
+     "pnl": -3.0,
+     "detail": [
+      "above 1: no @0.45 P=0.61 lost",
+      "above 0.9: no @0.27 P=0.47 lost",
+      "above 0.8: no @0.12 P=0.34 lost"
+     ]
+    },
+    "2022-08-10": {
+     "bets": 6,
+     "pnl": -6.0,
+     "detail": [
+      "above 0.1: yes @0.83 P=0.99 lost",
+      "above 0.2: yes @0.64 P=0.99 lost",
+      "above 0.3: yes @0.40 P=0.99 lost",
+      "above 0.6: yes @0.09 P=0.98 lost",
+      "above 0.5: yes @0.15 P=0.99 lost",
+      "above 0.4: yes @0.24 P=0.99 lost"
+     ]
+    },
+    "2022-09-13": {
+     "bets": 1,
+     "pnl": 2.399,
+     "detail": [
+      "above -0.1: yes @0.28 P=0.53 won"
+     ]
+    },
+    "2022-10-13": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2022-11-10": {
+     "bets": 1,
+     "pnl": 4.5586,
+     "detail": [
+      "above 0.5: no @0.17 P=0.71 won"
+     ]
+    },
+    "2022-12-13": {
+     "bets": 2,
+     "pnl": -2.0,
+     "detail": [
+      "above 0.3: yes @0.35 P=0.61 lost",
+      "above 0.2: yes @0.58 P=0.74 lost"
+     ]
+    },
+    "2023-01-12": {
+     "bets": 2,
+     "pnl": -2.0,
+     "detail": [
+      "above 0.1: yes @0.06 P=0.42 lost",
+      "above 0: yes @0.11 P=0.56 lost"
+     ]
+    },
+    "2023-02-14": {
+     "bets": 1,
+     "pnl": -1.0,
+     "detail": [
+      "above 0.3: no @0.13 P=0.92 lost"
+     ]
+    },
+    "2023-03-14": {
+     "bets": 1,
+     "pnl": -1.0,
+     "detail": [
+      "above 0.5: yes @0.10 P=0.45 lost"
+     ]
+    },
+    "2023-04-12": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2023-05-10": {
+     "bets": 1,
+     "pnl": -1.0,
+     "detail": [
+      "above 0.3: no @0.27 P=0.84 lost"
+     ]
+    },
+    "2023-06-13": {
+     "bets": 1,
+     "pnl": -1.0,
+     "detail": [
+      "above 0.1: yes @0.39 P=0.78 lost"
+     ]
+    },
+    "2023-07-12": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2023-08-10": {
+     "bets": 3,
+     "pnl": -3.0,
+     "detail": [
+      "above 0.3: yes @0.09 P=0.28 lost",
+      "above 0.2: yes @0.25 P=0.40 lost",
+      "above 0: no @0.07 P=0.33 lost"
+     ]
+    },
+    "2023-09-13": {
+     "bets": 1,
+     "pnl": 0.8605,
+     "detail": [
+      "above 0.6: no @0.52 P=0.94 won"
+     ]
+    },
+    "2023-10-12": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2023-11-14": {
+     "bets": 1,
+     "pnl": -1.0,
+     "detail": [
+      "above 0.1: yes @0.14 P=0.81 lost"
+     ]
+    },
+    "2023-12-12": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-01-11": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-02-13": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-03-12": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-04-10": {
+     "bets": 1,
+     "pnl": 5.2893,
+     "detail": [
+      "above 0.3: yes @0.15 P=0.62 won"
+     ]
+    },
+    "2024-05-15": {
+     "bets": 1,
+     "pnl": -1.0,
+     "detail": [
+      "above 0.4: yes @0.21 P=0.40 lost"
+     ]
+    },
+    "2024-06-12": {
+     "bets": 1,
+     "pnl": -1.0,
+     "detail": [
+      "above 0.2: yes @0.08 P=0.58 lost"
+     ]
+    },
+    "2024-07-11": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-08-14": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-09-11": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-10-10": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-11-13": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-12-11": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    }
+   }
+  },
+  "V4_gauss": {
+   "variant": "V4",
+   "kind": "headline",
+   "dec": "db",
+   "X": 0.12,
+   "prob": "gauss",
+   "releases": 42,
+   "bets": 33,
+   "releases_with_bets": 20,
+   "R": -0.20959237974478453,
+   "wins": 12,
+   "P": 0.7949,
+   "lo90": -0.5619527933964198,
+   "hi90": 0.2736639012806838,
+   "cap_usd_median": 61.900000000000006,
+   "cap_usd_total": 6830.719999999999,
+   "acct2000": {
+    "end": 1128.16,
+    "stakes_median": 61.9,
+    "stakes_total": 2695.66
+   },
+   "acct700": {
+    "end": 312.45,
+    "stakes_median": 36.06,
+    "stakes_total": 1153.08
+   },
+   "passes": false,
+   "by_release": {
+    "2021-07-13": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2021-08-11": {
+     "bets": 1,
+     "pnl": 0.4184,
+     "detail": [
+      "above 0.7: no @0.69 P=0.99 won"
+     ]
+    },
+    "2021-09-14": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2021-10-13": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2021-11-10": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2021-12-10": {
+     "bets": 1,
+     "pnl": 0.294,
+     "detail": [
+      "above 0.8: no @0.76 P=0.96 won"
+     ]
+    },
+    "2022-01-12": {
+     "bets": 1,
+     "pnl": 0.7322,
+     "detail": [
+      "above 0.6: no @0.56 P=0.95 won"
+     ]
+    },
+    "2022-02-10": {
+     "bets": 2,
+     "pnl": -2.0,
+     "detail": [
+      "above 0.5: no @0.45 P=0.77 lost",
+      "above 0.4: no @0.20 P=0.53 lost"
+     ]
+    },
+    "2022-03-10": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2022-04-12": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2022-05-11": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2022-06-10": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2022-07-13": {
+     "bets": 3,
+     "pnl": -3.0,
+     "detail": [
+      "above 1.1: no @0.69 P=0.87 lost",
+      "above 1: no @0.45 P=0.67 lost",
+      "above 0.9: no @0.27 P=0.42 lost"
+     ]
+    },
+    "2022-08-10": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2022-09-13": {
+     "bets": 1,
+     "pnl": 2.399,
+     "detail": [
+      "above -0.1: yes @0.28 P=0.78 won"
+     ]
+    },
+    "2022-10-13": {
+     "bets": 1,
+     "pnl": 0.7624,
+     "detail": [
+      "above 0.2: yes @0.55 P=0.69 won"
+     ]
+    },
+    "2022-11-10": {
+     "bets": 2,
+     "pnl": -2.0,
+     "detail": [
+      "above 0.7: yes @0.25 P=0.55 lost",
+      "above 0.6: yes @0.64 P=0.79 lost"
+     ]
+    },
+    "2022-12-13": {
+     "bets": 3,
+     "pnl": -3.0,
+     "detail": [
+      "above 0.1: yes @0.78 P=0.98 lost",
+      "above 0.3: yes @0.35 P=0.80 lost",
+      "above 0.2: yes @0.58 P=0.93 lost"
+     ]
+    },
+    "2023-01-12": {
+     "bets": 2,
+     "pnl": -2.0,
+     "detail": [
+      "above 0.1: yes @0.06 P=0.45 lost",
+      "above 0: yes @0.11 P=0.70 lost"
+     ]
+    },
+    "2023-02-14": {
+     "bets": 3,
+     "pnl": -1.4289,
+     "detail": [
+      "above 0.6: yes @0.08 P=0.52 lost",
+      "above 0.5: yes @0.18 P=0.76 lost",
+      "above 0.4: yes @0.62 P=0.91 won"
+     ]
+    },
+    "2023-03-14": {
+     "bets": 2,
+     "pnl": -0.7219,
+     "detail": [
+      "above 0.5: yes @0.10 P=0.49 lost",
+      "above 0.3: yes @0.77 P=0.90 won"
+     ]
+    },
+    "2023-04-12": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2023-05-10": {
+     "bets": 1,
+     "pnl": 0.2781,
+     "detail": [
+      "above 0.3: yes @0.77 P=0.96 won"
+     ]
+    },
+    "2023-06-13": {
+     "bets": 1,
+     "pnl": -1.0,
+     "detail": [
+      "above 0.1: yes @0.39 P=0.63 lost"
+     ]
+    },
+    "2023-07-12": {
+     "bets": 1,
+     "pnl": 0.3992,
+     "detail": [
+      "above 0.1: yes @0.70 P=0.97 won"
+     ]
+    },
+    "2023-08-10": {
+     "bets": 3,
+     "pnl": -1.7375,
+     "detail": [
+      "above 0.3: yes @0.09 P=0.67 lost",
+      "above 0.2: yes @0.25 P=0.86 lost",
+      "above 0.1: yes @0.78 P=0.96 won"
+     ]
+    },
+    "2023-09-13": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2023-10-12": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2023-11-14": {
+     "bets": 2,
+     "pnl": 1.399,
+     "detail": [
+      "above 0.1: yes @0.14 P=0.33 lost",
+      "above 0: no @0.28 P=0.42 won"
+     ]
+    },
+    "2023-12-12": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-01-11": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-02-13": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-03-12": {
+     "bets": 1,
+     "pnl": -1.0,
+     "detail": [
+      "above 0.5: yes @0.10 P=0.24 lost"
+     ]
+    },
+    "2024-04-10": {
+     "bets": 1,
+     "pnl": 5.2893,
+     "detail": [
+      "above 0.3: yes @0.15 P=0.50 won"
+     ]
+    },
+    "2024-05-15": {
+     "bets": 1,
+     "pnl": -1.0,
+     "detail": [
+      "above 0.4: yes @0.21 P=0.43 lost"
+     ]
+    },
+    "2024-06-12": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-07-11": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-08-14": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-09-11": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-10-10": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-11-13": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-12-11": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    }
+   }
+  },
+  "V4_recent": {
+   "variant": "V4",
+   "kind": "headline",
+   "dec": "db",
+   "X": 0.12,
+   "prob": "recent",
+   "releases": 42,
+   "bets": 29,
+   "releases_with_bets": 19,
+   "R": -0.33764391609597744,
+   "wins": 7,
+   "P": 0.8728,
+   "lo90": -0.727682595174779,
+   "hi90": 0.1824841257357701,
+   "cap_usd_median": 40.5,
+   "cap_usd_total": 4110.21,
+   "acct2000": {
+    "end": 1079.9,
+    "stakes_median": 40.5,
+    "stakes_total": 1797.48
+   },
+   "acct700": {
+    "end": 296.37,
+    "stakes_median": 33.59,
+    "stakes_total": 851.26
+   },
+   "passes": false,
+   "by_release": {
+    "2021-07-13": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2021-08-11": {
+     "bets": 1,
+     "pnl": 0.4184,
+     "detail": [
+      "above 0.7: no @0.69 P=0.90 won"
+     ]
+    },
+    "2021-09-14": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2021-10-13": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2021-11-10": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2021-12-10": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2022-01-12": {
+     "bets": 1,
+     "pnl": 0.7322,
+     "detail": [
+      "above 0.6: no @0.56 P=0.85 won"
+     ]
+    },
+    "2022-02-10": {
+     "bets": 2,
+     "pnl": -2.0,
+     "detail": [
+      "above 0.5: no @0.45 P=0.71 lost",
+      "above 0.4: no @0.20 P=0.53 lost"
+     ]
+    },
+    "2022-03-10": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2022-04-12": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2022-05-11": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2022-06-10": {
+     "bets": 1,
+     "pnl": -1.0,
+     "detail": [
+      "above 0.5: no @0.09 P=0.28 lost"
+     ]
+    },
+    "2022-07-13": {
+     "bets": 3,
+     "pnl": -3.0,
+     "detail": [
+      "above 1: no @0.45 P=0.64 lost",
+      "above 0.9: no @0.27 P=0.45 lost",
+      "above 0.8: no @0.12 P=0.28 lost"
+     ]
+    },
+    "2022-08-10": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2022-09-13": {
+     "bets": 1,
+     "pnl": 2.399,
+     "detail": [
+      "above -0.1: yes @0.28 P=0.70 won"
+     ]
+    },
+    "2022-10-13": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2022-11-10": {
+     "bets": 1,
+     "pnl": -1.0,
+     "detail": [
+      "above 0.7: yes @0.25 P=0.53 lost"
+     ]
+    },
+    "2022-12-13": {
+     "bets": 3,
+     "pnl": -3.0,
+     "detail": [
+      "above 0.1: yes @0.78 P=0.94 lost",
+      "above 0.3: yes @0.35 P=0.71 lost",
+      "above 0.2: yes @0.58 P=0.85 lost"
+     ]
+    },
+    "2023-01-12": {
+     "bets": 2,
+     "pnl": -2.0,
+     "detail": [
+      "above 0.1: yes @0.06 P=0.46 lost",
+      "above 0: yes @0.11 P=0.64 lost"
+     ]
+    },
+    "2023-02-14": {
+     "bets": 3,
+     "pnl": -1.4289,
+     "detail": [
+      "above 0.6: yes @0.08 P=0.50 lost",
+      "above 0.5: yes @0.18 P=0.68 lost",
+      "above 0.4: yes @0.62 P=0.82 won"
+     ]
+    },
+    "2023-03-14": {
+     "bets": 1,
+     "pnl": -1.0,
+     "detail": [
+      "above 0.5: yes @0.10 P=0.48 lost"
+     ]
+    },
+    "2023-04-12": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2023-05-10": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2023-06-13": {
+     "bets": 1,
+     "pnl": -1.0,
+     "detail": [
+      "above 0.1: yes @0.39 P=0.59 lost"
+     ]
+    },
+    "2023-07-12": {
+     "bets": 1,
+     "pnl": 0.3992,
+     "detail": [
+      "above 0.1: yes @0.70 P=0.90 won"
+     ]
+    },
+    "2023-08-10": {
+     "bets": 2,
+     "pnl": -2.0,
+     "detail": [
+      "above 0.3: yes @0.09 P=0.61 lost",
+      "above 0.2: yes @0.25 P=0.77 lost"
+     ]
+    },
+    "2023-09-13": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2023-10-12": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2023-11-14": {
+     "bets": 2,
+     "pnl": 1.399,
+     "detail": [
+      "above 0.1: yes @0.14 P=0.36 lost",
+      "above 0: no @0.28 P=0.45 won"
+     ]
+    },
+    "2023-12-12": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-01-11": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-02-13": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-03-12": {
+     "bets": 1,
+     "pnl": -1.0,
+     "detail": [
+      "above 0.5: yes @0.10 P=0.30 lost"
+     ]
+    },
+    "2024-04-10": {
+     "bets": 1,
+     "pnl": 5.2893,
+     "detail": [
+      "above 0.3: yes @0.15 P=0.49 won"
+     ]
+    },
+    "2024-05-15": {
+     "bets": 1,
+     "pnl": -1.0,
+     "detail": [
+      "above 0.4: yes @0.21 P=0.44 lost"
+     ]
+    },
+    "2024-06-12": {
+     "bets": 1,
+     "pnl": -1.0,
+     "detail": [
+      "above 0.2: yes @0.08 P=0.24 lost"
+     ]
+    },
+    "2024-07-11": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-08-14": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-09-11": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-10-10": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-11-13": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-12-11": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    }
+   }
+  },
+  "V1_quoteonly": {
+   "variant": "V1",
+   "kind": "headline",
+   "dec": "db",
+   "X": 0.05,
+   "prob": "nowcast",
+   "releases": 42,
+   "bets": 42,
+   "releases_with_bets": 22,
+   "R": -0.22663125479948687,
+   "wins": 17,
+   "P": 0.8408,
+   "lo90": -0.5394602578237169,
+   "hi90": 0.18286331493407212,
+   "cap_usd_median": 44.175,
+   "cap_usd_total": 8520.79,
+   "acct2000": {
+    "end": 1173.51,
+    "stakes_median": 44.17,
+    "stakes_total": 2952.68
+   },
+   "acct700": {
+    "end": 295.9,
+    "stakes_median": 32.39,
+    "stakes_total": 1266.7
+   },
+   "passes": false,
+   "by_release": {
+    "2021-07-13": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2021-08-11": {
+     "bets": 1,
+     "pnl": 0.4588,
+     "detail": [
+      "above 0.7: no @0.67 P=0.97 won"
+     ]
+    },
+    "2021-09-14": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2021-10-13": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2021-11-10": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2021-12-10": {
+     "bets": 1,
+     "pnl": 0.294,
+     "detail": [
+      "above 0.8: no @0.76 P=0.95 won"
+     ]
+    },
+    "2022-01-12": {
+     "bets": 1,
+     "pnl": 0.7322,
+     "detail": [
+      "above 0.6: no @0.56 P=0.94 won"
+     ]
+    },
+    "2022-02-10": {
+     "bets": 2,
+     "pnl": -2.0,
+     "detail": [
+      "above 0.5: no @0.45 P=0.82 lost",
+      "above 0.4: no @0.20 P=0.57 lost"
+     ]
+    },
+    "2022-03-10": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2022-04-12": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2022-05-11": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2022-06-10": {
+     "bets": 1,
+     "pnl": -1.0,
+     "detail": [
+      "above 0.5: no @0.09 P=0.17 lost"
+     ]
+    },
+    "2022-07-13": {
+     "bets": 4,
+     "pnl": -4.0,
+     "detail": [
+      "above 1.2: no @0.84 P=0.95 lost",
+      "above 1.1: no @0.69 P=0.89 lost",
+      "above 1: no @0.45 P=0.73 lost",
+      "above 0.9: no @0.27 P=0.42 lost"
+     ]
+    },
+    "2022-08-10": {
+     "bets": 2,
+     "pnl": 0.686,
+     "detail": [
+      "above 0.3: no @0.63 P=0.74 won",
+      "above 0.5: no @0.87 P=0.95 won"
+     ]
+    },
+    "2022-09-13": {
+     "bets": 2,
+     "pnl": 2.6033,
+     "detail": [
+      "above -0.4: yes @0.82 P=1.00 won",
+      "above -0.1: yes @0.28 P=0.80 won"
+     ]
+    },
+    "2022-10-13": {
+     "bets": 2,
+     "pnl": 0.9667,
+     "detail": [
+      "above 0.1: yes @0.82 P=0.89 won",
+      "above 0.2: yes @0.55 P=0.71 won"
+     ]
+    },
+    "2022-11-10": {
+     "bets": 3,
+     "pnl": -3.0,
+     "detail": [
+      "above 0.7: yes @0.25 P=0.54 lost",
+      "above 0.6: yes @0.64 P=0.81 lost",
+      "above 0.5: yes @0.87 P=0.93 lost"
+     ]
+    },
+    "2022-12-13": {
+     "bets": 3,
+     "pnl": -3.0,
+     "detail": [
+      "above 0.1: yes @0.78 P=0.98 lost",
+      "above 0.3: yes @0.35 P=0.82 lost",
+      "above 0.2: yes @0.57 P=0.94 lost"
+     ]
+    },
+    "2023-01-12": {
+     "bets": 2,
+     "pnl": -2.0,
+     "detail": [
+      "above 0.1: yes @0.06 P=0.41 lost",
+      "above 0: yes @0.11 P=0.72 lost"
+     ]
+    },
+    "2023-02-14": {
+     "bets": 3,
+     "pnl": -1.4289,
+     "detail": [
+      "above 0.6: yes @0.08 P=0.50 lost",
+      "above 0.5: yes @0.18 P=0.78 lost",
+      "above 0.4: yes @0.62 P=0.92 won"
+     ]
+    },
+    "2023-03-14": {
+     "bets": 2,
+     "pnl": -0.7219,
+     "detail": [
+      "above 0.5: yes @0.10 P=0.46 lost",
+      "above 0.3: yes @0.77 P=0.91 won"
+     ]
+    },
+    "2023-04-12": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2023-05-10": {
+     "bets": 1,
+     "pnl": 0.294,
+     "detail": [
+      "above 0.3: yes @0.76 P=0.96 won"
+     ]
+    },
+    "2023-06-13": {
+     "bets": 2,
+     "pnl": -0.7527,
+     "detail": [
+      "above 0.1: yes @0.39 P=0.64 lost",
+      "above 0: yes @0.79 P=0.86 won"
+     ]
+    },
+    "2023-07-12": {
+     "bets": 1,
+     "pnl": 0.3992,
+     "detail": [
+      "above 0.1: yes @0.70 P=0.97 won"
+     ]
+    },
+    "2023-08-10": {
+     "bets": 3,
+     "pnl": -1.7375,
+     "detail": [
+      "above 0.3: yes @0.09 P=0.68 lost",
+      "above 0.2: yes @0.25 P=0.88 lost",
+      "above 0.1: yes @0.78 P=0.96 won"
+     ]
+    },
+    "2023-09-13": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2023-10-12": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2023-11-14": {
+     "bets": 2,
+     "pnl": 1.399,
+     "detail": [
+      "above 0.1: yes @0.14 P=0.27 lost",
+      "above 0: no @0.28 P=0.42 won"
+     ]
+    },
+    "2023-12-12": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-01-11": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-02-13": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-03-12": {
+     "bets": 1,
+     "pnl": -1.0,
+     "detail": [
+      "above 0.5: yes @0.10 P=0.19 lost"
+     ]
+    },
+    "2024-04-10": {
+     "bets": 1,
+     "pnl": 5.2893,
+     "detail": [
+      "above 0.3: yes @0.15 P=0.48 won"
+     ]
+    },
+    "2024-05-15": {
+     "bets": 2,
+     "pnl": -2.0,
+     "detail": [
+      "above 0.4: yes @0.20 P=0.38 lost",
+      "above 0.3: yes @0.56 P=0.70 lost"
+     ]
+    },
+    "2024-06-12": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-07-11": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-08-14": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-09-11": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-10-10": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-11-13": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-12-11": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    }
+   }
+  },
+  "V2_quoteonly": {
+   "variant": "V2",
+   "kind": "core",
+   "dec": "db",
+   "X": 0.05,
+   "prob": "nowcast",
+   "releases": 30,
+   "bets": 23,
+   "releases_with_bets": 17,
+   "R": -0.1808553585770165,
+   "wins": 10,
+   "P": 0.7657,
+   "lo90": -0.624112703730246,
+   "hi90": 0.2616484785771786,
+   "cap_usd_median": 13.200000000000001,
+   "cap_usd_total": 3921.88,
+   "acct2000": {
+    "end": 1675.19,
+    "stakes_median": 13.2,
+    "stakes_total": 1260.3
+   },
+   "acct700": {
+    "end": 543.02,
+    "stakes_median": 13.2,
+    "stakes_total": 612.18
+   },
+   "passes": false,
+   "by_release": {
+    "2022-07-13": {
+     "bets": 1,
+     "pnl": -1.0,
+     "detail": [
+      "above 0.5: no @0.56 P=0.70 lost"
+     ]
+    },
+    "2022-08-10": {
+     "bets": 2,
+     "pnl": 4.4816,
+     "detail": [
+      "above 0.6: no @0.65 P=0.90 won",
+      "above 0.4: no @0.19 P=0.40 won"
+     ]
+    },
+    "2022-09-13": {
+     "bets": 1,
+     "pnl": 1.0101,
+     "detail": [
+      "above 0.3: yes @0.48 P=0.84 won"
+     ]
+    },
+    "2022-10-13": {
+     "bets": 3,
+     "pnl": 0.9654,
+     "detail": [
+      "above 0.7: no @0.86 P=0.95 won",
+      "above 0.4: yes @0.61 P=0.69 won",
+      "above 0.3: yes @0.81 P=0.89 won"
+     ]
+    },
+    "2022-11-10": {
+     "bets": 2,
+     "pnl": -2.0,
+     "detail": [
+      "above 0.6: yes @0.11 P=0.18 lost",
+      "above 0.5: yes @0.33 P=0.46 lost"
+     ]
+    },
+    "2022-12-13": {
+     "bets": 1,
+     "pnl": -1.0,
+     "detail": [
+      "above 0.3: yes @0.48 P=0.89 lost"
+     ]
+    },
+    "2023-01-12": {
+     "bets": 1,
+     "pnl": -1.0,
+     "detail": [
+      "above 0.4: yes @0.10 P=0.61 lost"
+     ]
+    },
+    "2023-02-14": {
+     "bets": 1,
+     "pnl": 0.4797,
+     "detail": [
+      "above 0.3: yes @0.66 P=0.82 won"
+     ]
+    },
+    "2023-03-14": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2023-04-12": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2023-05-10": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2023-06-13": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2023-07-12": {
+     "bets": 1,
+     "pnl": -1.0,
+     "detail": [
+      "above 0.2: yes @0.35 P=0.91 lost"
+     ]
+    },
+    "2023-08-10": {
+     "bets": 2,
+     "pnl": -0.2678,
+     "detail": [
+      "above 0.2: yes @0.12 P=0.87 lost",
+      "above 0.1: yes @0.56 P=0.95 won"
+     ]
+    },
+    "2023-09-13": {
+     "bets": 1,
+     "pnl": -1.0,
+     "detail": [
+      "above 0.3: yes @0.09 P=0.61 lost"
+     ]
+    },
+    "2023-10-12": {
+     "bets": 1,
+     "pnl": 0.5239,
+     "detail": [
+      "above 0.2: yes @0.64 P=0.81 won"
+     ]
+    },
+    "2023-11-14": {
+     "bets": 1,
+     "pnl": -1.0,
+     "detail": [
+      "above 0.3: yes @0.21 P=0.46 lost"
+     ]
+    },
+    "2023-12-12": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-01-11": {
+     "bets": 2,
+     "pnl": -0.3526,
+     "detail": [
+      "above 0.3: yes @0.09 P=0.42 lost",
+      "above 0.2: yes @0.59 P=0.73 won"
+     ]
+    },
+    "2024-02-13": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-03-12": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-04-10": {
+     "bets": 1,
+     "pnl": -1.0,
+     "detail": [
+      "above 0.1: no @0.05 P=0.12 lost"
+     ]
+    },
+    "2024-05-15": {
+     "bets": 1,
+     "pnl": -1.0,
+     "detail": [
+      "above 0.3: yes @0.28 P=0.37 lost"
+     ]
+    },
+    "2024-06-12": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-07-11": {
+     "bets": 1,
+     "pnl": -1.0,
+     "detail": [
+      "above 0.1: yes @0.71 P=0.84 lost"
+     ]
+    },
+    "2024-08-14": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-09-11": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-10-10": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-11-13": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-12-11": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    }
+   }
+  },
+  "V3_quoteonly": {
+   "variant": "V3",
+   "kind": "headline",
+   "dec": "mo",
+   "X": 0.05,
+   "prob": "nowcast",
+   "releases": 35,
+   "bets": 0,
+   "releases_with_bets": 0,
+   "R": null,
+   "wins": 0,
+   "passes": false,
+   "by_release": {
+    "2022-02-10": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2022-03-10": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2022-04-12": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2022-05-11": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2022-06-10": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2022-07-13": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2022-08-10": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2022-09-13": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2022-10-13": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2022-11-10": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2022-12-13": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2023-01-12": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2023-02-14": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2023-03-14": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2023-04-12": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2023-05-10": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2023-06-13": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2023-07-12": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2023-08-10": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2023-09-13": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2023-10-12": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2023-11-14": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2023-12-12": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-01-11": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-02-13": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-03-12": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-04-10": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-05-15": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-06-12": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-07-11": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-08-14": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-09-11": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-10-10": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-11-13": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-12-11": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    }
+   }
+  },
+  "V4_quoteonly": {
+   "variant": "V4",
+   "kind": "headline",
+   "dec": "db",
+   "X": 0.12,
+   "prob": "nowcast",
+   "releases": 42,
+   "bets": 33,
+   "releases_with_bets": 19,
+   "R": -0.17139645067035875,
+   "wins": 13,
+   "P": 0.7379,
+   "lo90": -0.5493189353229954,
+   "hi90": 0.33419709353823024,
+   "cap_usd_median": 49.0,
+   "cap_usd_total": 7372.9400000000005,
+   "acct2000": {
+    "end": 1241.06,
+    "stakes_median": 49.0,
+    "stakes_total": 2514.54
+   },
+   "acct700": {
+    "end": 360.36,
+    "stakes_median": 38.4,
+    "stakes_total": 1105.85
+   },
+   "passes": false,
+   "by_release": {
+    "2021-07-13": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2021-08-11": {
+     "bets": 1,
+     "pnl": 0.4588,
+     "detail": [
+      "above 0.7: no @0.67 P=0.97 won"
+     ]
+    },
+    "2021-09-14": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2021-10-13": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2021-11-10": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2021-12-10": {
+     "bets": 1,
+     "pnl": 0.294,
+     "detail": [
+      "above 0.8: no @0.76 P=0.95 won"
+     ]
+    },
+    "2022-01-12": {
+     "bets": 1,
+     "pnl": 0.7322,
+     "detail": [
+      "above 0.6: no @0.56 P=0.94 won"
+     ]
+    },
+    "2022-02-10": {
+     "bets": 2,
+     "pnl": -2.0,
+     "detail": [
+      "above 0.5: no @0.45 P=0.82 lost",
+      "above 0.4: no @0.20 P=0.57 lost"
+     ]
+    },
+    "2022-03-10": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2022-04-12": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2022-05-11": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2022-06-10": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2022-07-13": {
+     "bets": 3,
+     "pnl": -3.0,
+     "detail": [
+      "above 1.1: no @0.69 P=0.89 lost",
+      "above 1: no @0.45 P=0.73 lost",
+      "above 0.9: no @0.27 P=0.42 lost"
+     ]
+    },
+    "2022-08-10": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2022-09-13": {
+     "bets": 2,
+     "pnl": 2.6033,
+     "detail": [
+      "above -0.4: yes @0.82 P=1.00 won",
+      "above -0.1: yes @0.28 P=0.80 won"
+     ]
+    },
+    "2022-10-13": {
+     "bets": 1,
+     "pnl": 0.7624,
+     "detail": [
+      "above 0.2: yes @0.55 P=0.71 won"
+     ]
+    },
+    "2022-11-10": {
+     "bets": 2,
+     "pnl": -2.0,
+     "detail": [
+      "above 0.7: yes @0.25 P=0.54 lost",
+      "above 0.6: yes @0.64 P=0.81 lost"
+     ]
+    },
+    "2022-12-13": {
+     "bets": 3,
+     "pnl": -3.0,
+     "detail": [
+      "above 0.1: yes @0.78 P=0.98 lost",
+      "above 0.3: yes @0.35 P=0.82 lost",
+      "above 0.2: yes @0.57 P=0.94 lost"
+     ]
+    },
+    "2023-01-12": {
+     "bets": 2,
+     "pnl": -2.0,
+     "detail": [
+      "above 0.1: yes @0.06 P=0.41 lost",
+      "above 0: yes @0.11 P=0.72 lost"
+     ]
+    },
+    "2023-02-14": {
+     "bets": 3,
+     "pnl": -1.4289,
+     "detail": [
+      "above 0.6: yes @0.08 P=0.50 lost",
+      "above 0.5: yes @0.18 P=0.78 lost",
+      "above 0.4: yes @0.62 P=0.92 won"
+     ]
+    },
+    "2023-03-14": {
+     "bets": 2,
+     "pnl": -0.7219,
+     "detail": [
+      "above 0.5: yes @0.10 P=0.46 lost",
+      "above 0.3: yes @0.77 P=0.91 won"
+     ]
+    },
+    "2023-04-12": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2023-05-10": {
+     "bets": 1,
+     "pnl": 0.294,
+     "detail": [
+      "above 0.3: yes @0.76 P=0.96 won"
+     ]
+    },
+    "2023-06-13": {
+     "bets": 1,
+     "pnl": -1.0,
+     "detail": [
+      "above 0.1: yes @0.39 P=0.64 lost"
+     ]
+    },
+    "2023-07-12": {
+     "bets": 1,
+     "pnl": 0.3992,
+     "detail": [
+      "above 0.1: yes @0.70 P=0.97 won"
+     ]
+    },
+    "2023-08-10": {
+     "bets": 3,
+     "pnl": -1.7375,
+     "detail": [
+      "above 0.3: yes @0.09 P=0.68 lost",
+      "above 0.2: yes @0.25 P=0.88 lost",
+      "above 0.1: yes @0.78 P=0.96 won"
+     ]
+    },
+    "2023-09-13": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2023-10-12": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2023-11-14": {
+     "bets": 1,
+     "pnl": 2.399,
+     "detail": [
+      "above 0: no @0.28 P=0.42 won"
+     ]
+    },
+    "2023-12-12": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-01-11": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-02-13": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-03-12": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-04-10": {
+     "bets": 1,
+     "pnl": 5.2893,
+     "detail": [
+      "above 0.3: yes @0.15 P=0.48 won"
+     ]
+    },
+    "2024-05-15": {
+     "bets": 2,
+     "pnl": -2.0,
+     "detail": [
+      "above 0.4: yes @0.20 P=0.38 lost",
+      "above 0.3: yes @0.56 P=0.70 lost"
+     ]
+    },
+    "2024-06-12": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-07-11": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-08-14": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-09-11": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-10-10": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-11-13": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    },
+    "2024-12-11": {
+     "bets": 0,
+     "pnl": 0,
+     "detail": []
+    }
+   }
+  }
+ },
+ "buy_all": {
+  "headline_db": {
+   "bets": 118,
+   "R": -0.11142000444159467
+  },
+  "headline_mo": {
+   "bets": 0,
+   "R": null
+  },
+  "core_db": {
+   "bets": 50,
+   "R": -0.17623600913176582
+  },
+  "core_mo": {
+   "bets": 0,
+   "R": null
+  }
+ },
+ "calibration": {
+  "headline_db": {
+   "n": 100,
+   "brier_market": 0.1319,
+   "brier_nowcast": 0.2067,
+   "brier_placebo": 0.3701,
+   "brier_blend": 0.1559,
+   "bins": [
+    {
+     "bin": "0.00-0.05",
+     "n": 6,
+     "price": 0.028,
+     "model": 0.134,
+     "freq": 0.0
+    },
+    {
+     "bin": "0.05-0.20",
+     "n": 21,
+     "price": 0.11,
+     "model": 0.284,
+     "freq": 0.095
+    },
+    {
+     "bin": "0.20-0.40",
+     "n": 15,
+     "price": 0.307,
+     "model": 0.392,
+     "freq": 0.2
+    },
+    {
+     "bin": "0.40-0.60",
+     "n": 13,
+     "price": 0.52,
+     "model": 0.49,
+     "freq": 0.538
+    },
+    {
+     "bin": "0.60-0.80",
+     "n": 18,
+     "price": 0.714,
+     "model": 0.719,
+     "freq": 0.722
+    },
+    {
+     "bin": "0.80-0.95",
+     "n": 20,
+     "price": 0.879,
+     "model": 0.852,
+     "freq": 0.85
+    },
+    {
+     "bin": "0.95-1.00",
+     "n": 7,
+     "price": 0.976,
+     "model": 0.949,
+     "freq": 1.0
+    }
+   ]
+  },
+  "headline_mo": null,
+  "core_db": {
+   "n": 48,
+   "brier_market": 0.1356,
+   "brier_nowcast": 0.1963,
+   "brier_placebo": 0.179,
+   "brier_blend": 0.1485,
+   "bins": [
+    {
+     "bin": "0.00-0.05",
+     "n": 2,
+     "price": 0.03,
+     "model": 0.339,
+     "freq": 0.0
+    },
+    {
+     "bin": "0.05-0.20",
+     "n": 11,
+     "price": 0.109,
+     "model": 0.349,
+     "freq": 0.091
+    },
+    {
+     "bin": "0.20-0.40",
+     "n": 6,
+     "price": 0.303,
+     "model": 0.422,
+     "freq": 0.0
+    },
+    {
+     "bin": "0.40-0.60",
+     "n": 7,
+     "price": 0.53,
+     "model": 0.685,
+     "freq": 0.857
+    },
+    {
+     "bin": "0.60-0.80",
+     "n": 12,
+     "price": 0.672,
+     "model": 0.82,
+     "freq": 0.833
+    },
+    {
+     "bin": "0.80-0.95",
+     "n": 5,
+     "price": 0.888,
+     "model": 0.849,
+     "freq": 0.6
+    },
+    {
+     "bin": "0.95-1.00",
+     "n": 5,
+     "price": 0.972,
+     "model": 0.948,
+     "freq": 1.0
+    }
+   ]
+  },
+  "core_mo": null
+ }
+}

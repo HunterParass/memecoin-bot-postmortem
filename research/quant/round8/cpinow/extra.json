@@ -1,0 +1,100 @@
+{
+ "rules": {
+  "V1": {
+   "bets": 32,
+   "R": 0.03580807712669709,
+   "R_without_best": -0.2675017707456386,
+   "best_pnl": 9.438413361169102,
+   "win_rate": 0.375,
+   "mean_price": 0.3159375,
+   "mean_model_P": 0.48070625,
+   "share_bets_on_no_side": 0.6875
+  },
+  "V2": {
+   "bets": 12,
+   "R": 0.29611119772638533,
+   "R_without_best": -0.12239733109387618,
+   "best_pnl": 4.899705014749262,
+   "win_rate": 0.4166666666666667,
+   "mean_price": 0.3216666666666667,
+   "mean_model_P": 0.5270833333333335,
+   "share_bets_on_no_side": 0.8333333333333334
+  },
+  "V3": {
+   "bets": 24,
+   "R": -0.6088204503122353,
+   "R_without_best": -0.6792061329891274,
+   "best_pnl": 1.0100502512562812,
+   "win_rate": 0.25,
+   "mean_price": 0.32875000000000004,
+   "mean_model_P": 0.545075,
+   "share_bets_on_no_side": 0.7916666666666666
+  },
+  "V4": {
+   "bets": 16,
+   "R": -0.6889296648220983,
+   "R_without_best": -0.7899572436945609,
+   "best_pnl": 0.8264840182648403,
+   "win_rate": 0.1875,
+   "mean_price": 0.27875,
+   "mean_model_P": 0.50268125,
+   "share_bets_on_no_side": 0.8125
+  }
+ },
+ "acct2000": {
+  "V1": {
+   "all": 2141.26,
+   "without_best": 1981.66
+  },
+  "V2": {
+   "all": 2202.07,
+   "without_best": 1939.6
+  },
+  "V3": {
+   "all": 1441.06,
+   "without_best": 1265.66
+  },
+  "V4": {
+   "all": 1683.47,
+   "without_best": 1534.7
+  }
+ },
+ "nowcast_test": {
+  "cpi": {
+   "months": 21,
+   "mean_error": 0.02200303038875007,
+   "sd": 0.1159374011583043,
+   "mean_abs": 0.07690858962280449,
+   "rounded_exact": 9
+  },
+  "core": {
+   "months": 21,
+   "mean_error": 0.011908339142421911,
+   "sd": 0.10683428923987677,
+   "mean_abs": 0.07799506006411266,
+   "rounded_exact": 8
+  }
+ },
+ "event_volume_test": {
+  "headline": {
+   "median": 821495.69,
+   "min": 35564.0,
+   "max": 2263062.0
+  },
+  "core": {
+   "median": 88349.0,
+   "min": 7262.0,
+   "max": 1160432.42
+  }
+ },
+ "move_toward_outcome_db_to_mo": {
+  "headline": {
+   "markets": 51,
+   "mean_points": 1.137254901960784
+  },
+  "core": {
+   "markets": 25,
+   "mean_points": 0.7599999999999992
+  }
+ }
+}

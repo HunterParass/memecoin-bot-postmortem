@@ -1,0 +1,29 @@
+{
+ "frozen_utc": "2026-12-01 ~05:35",
+ "x4": 0.12,
+ "rule": "best fit-period net return per $1 among X in 0..20 points with >= 20 fit bets (headline, day before)",
+ "fit": {
+  "V1": {
+   "bets": 41,
+   "R": -0.24202293522635737,
+   "P": 0.8483
+  },
+  "V2": {
+   "bets": 23,
+   "R": -0.1808553585770165,
+   "P": 0.7765
+  },
+  "V3": {
+   "bets": 0,
+   "R": null,
+   "P": null
+  },
+  "V4": {
+   "bets": 32,
+   "R": -0.18489214161180909,
+   "P": 0.7502
+  }
+ },
+ "amendments_after_fit": "none: the plan is scored on the test period exactly as written",
+ "note": "V3 has no fit bets: no Kalshi trade before 08:00 New York time on any 2022-2024 release morning (overnight trading hours)"
+}
