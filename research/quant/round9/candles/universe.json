@@ -1,0 +1,1983 @@
+{
+ "rule": "PLAN.md 1.1",
+ "years": {
+  "2018": [
+   {
+    "rank": 1,
+    "cmc": "BTC",
+    "slug": "bitcoin",
+    "bases": [
+     "BTC"
+    ]
+   },
+   {
+    "rank": 2,
+    "cmc": "XRP",
+    "slug": "xrp",
+    "bases": [
+     "XRP"
+    ]
+   },
+   {
+    "rank": 3,
+    "cmc": "ETH",
+    "slug": "ethereum",
+    "bases": [
+     "ETH"
+    ]
+   },
+   {
+    "rank": 4,
+    "cmc": "BCH",
+    "slug": "bitcoin-cash",
+    "bases": [
+     "BCC",
+     "BCHABC"
+    ]
+   },
+   {
+    "rank": 5,
+    "cmc": "ADA",
+    "slug": "cardano",
+    "bases": [
+     "ADA"
+    ]
+   },
+   {
+    "rank": 6,
+    "cmc": "LTC",
+    "slug": "litecoin",
+    "bases": [
+     "LTC"
+    ]
+   },
+   {
+    "rank": 7,
+    "cmc": "MIOTA",
+    "slug": "iota",
+    "bases": [
+     "IOTA"
+    ]
+   },
+   {
+    "rank": 10,
+    "cmc": "XLM",
+    "slug": "stellar",
+    "bases": [
+     "XLM"
+    ]
+   },
+   {
+    "rank": 12,
+    "cmc": "EOS",
+    "slug": "eos",
+    "bases": [
+     "EOS"
+    ]
+   },
+   {
+    "rank": 13,
+    "cmc": "NEO",
+    "slug": "neo",
+    "bases": [
+     "NEO"
+    ]
+   },
+   {
+    "rank": 14,
+    "cmc": "QTUM",
+    "slug": "qtum",
+    "bases": [
+     "QTUM"
+    ]
+   },
+   {
+    "rank": 17,
+    "cmc": "TRX",
+    "slug": "tron",
+    "bases": [
+     "TRX"
+    ]
+   },
+   {
+    "rank": 19,
+    "cmc": "ETC",
+    "slug": "ethereum-classic",
+    "bases": [
+     "ETC"
+    ]
+   },
+   {
+    "rank": 23,
+    "cmc": "ICX",
+    "slug": "icon",
+    "bases": [
+     "ICX"
+    ]
+   },
+   {
+    "rank": 36,
+    "cmc": "BNB",
+    "slug": "binance-coin",
+    "bases": [
+     "BNB"
+    ]
+   },
+   {
+    "rank": 46,
+    "cmc": "VEN",
+    "slug": "vechainold",
+    "bases": [
+     "VEN",
+     "VET"
+    ]
+   }
+  ],
+  "2019": [
+   {
+    "rank": 1,
+    "cmc": "BTC",
+    "slug": "bitcoin",
+    "bases": [
+     "BTC"
+    ]
+   },
+   {
+    "rank": 2,
+    "cmc": "XRP",
+    "slug": "xrp",
+    "bases": [
+     "XRP"
+    ]
+   },
+   {
+    "rank": 3,
+    "cmc": "ETH",
+    "slug": "ethereum",
+    "bases": [
+     "ETH"
+    ]
+   },
+   {
+    "rank": 4,
+    "cmc": "BCH",
+    "slug": "bitcoin-cash",
+    "bases": [
+     "BCHABC",
+     "BCH"
+    ]
+   },
+   {
+    "rank": 5,
+    "cmc": "EOS",
+    "slug": "eos",
+    "bases": [
+     "EOS"
+    ]
+   },
+   {
+    "rank": 6,
+    "cmc": "XLM",
+    "slug": "stellar",
+    "bases": [
+     "XLM"
+    ]
+   },
+   {
+    "rank": 7,
+    "cmc": "LTC",
+    "slug": "litecoin",
+    "bases": [
+     "LTC"
+    ]
+   },
+   {
+    "rank": 9,
+    "cmc": "BSV",
+    "slug": "bitcoin-sv",
+    "bases": [
+     "BCHSV"
+    ]
+   },
+   {
+    "rank": 10,
+    "cmc": "TRX",
+    "slug": "tron",
+    "bases": [
+     "TRX"
+    ]
+   },
+   {
+    "rank": 11,
+    "cmc": "ADA",
+    "slug": "cardano",
+    "bases": [
+     "ADA"
+    ]
+   },
+   {
+    "rank": 12,
+    "cmc": "MIOTA",
+    "slug": "iota",
+    "bases": [
+     "IOTA"
+    ]
+   },
+   {
+    "rank": 13,
+    "cmc": "XMR",
+    "slug": "monero",
+    "bases": [
+     "XMR"
+    ]
+   },
+   {
+    "rank": 14,
+    "cmc": "BNB",
+    "slug": "binance-coin",
+    "bases": [
+     "BNB"
+    ]
+   },
+   {
+    "rank": 15,
+    "cmc": "DASH",
+    "slug": "dash",
+    "bases": [
+     "DASH"
+    ]
+   },
+   {
+    "rank": 17,
+    "cmc": "ETC",
+    "slug": "ethereum-classic",
+    "bases": [
+     "ETC"
+    ]
+   },
+   {
+    "rank": 18,
+    "cmc": "NEO",
+    "slug": "neo",
+    "bases": [
+     "NEO"
+    ]
+   },
+   {
+    "rank": 20,
+    "cmc": "ZEC",
+    "slug": "zcash",
+    "bases": [
+     "ZEC"
+    ]
+   },
+   {
+    "rank": 21,
+    "cmc": "WAVES",
+    "slug": "waves",
+    "bases": [
+     "WAVES"
+    ]
+   },
+   {
+    "rank": 26,
+    "cmc": "VET",
+    "slug": "vechain",
+    "bases": [
+     "VET"
+    ]
+   },
+   {
+    "rank": 28,
+    "cmc": "QTUM",
+    "slug": "qtum",
+    "bases": [
+     "QTUM"
+    ]
+   }
+  ],
+  "2020": [
+   {
+    "rank": 1,
+    "cmc": "BTC",
+    "slug": "bitcoin",
+    "bases": [
+     "BTC"
+    ]
+   },
+   {
+    "rank": 2,
+    "cmc": "ETH",
+    "slug": "ethereum",
+    "bases": [
+     "ETH"
+    ]
+   },
+   {
+    "rank": 3,
+    "cmc": "XRP",
+    "slug": "xrp",
+    "bases": [
+     "XRP"
+    ]
+   },
+   {
+    "rank": 5,
+    "cmc": "BCH",
+    "slug": "bitcoin-cash",
+    "bases": [
+     "BCH"
+    ]
+   },
+   {
+    "rank": 6,
+    "cmc": "LTC",
+    "slug": "litecoin",
+    "bases": [
+     "LTC"
+    ]
+   },
+   {
+    "rank": 7,
+    "cmc": "EOS",
+    "slug": "eos",
+    "bases": [
+     "EOS"
+    ]
+   },
+   {
+    "rank": 8,
+    "cmc": "BNB",
+    "slug": "binance-coin",
+    "bases": [
+     "BNB"
+    ]
+   },
+   {
+    "rank": 10,
+    "cmc": "XLM",
+    "slug": "stellar",
+    "bases": [
+     "XLM"
+    ]
+   },
+   {
+    "rank": 11,
+    "cmc": "TRX",
+    "slug": "tron",
+    "bases": [
+     "TRX"
+    ]
+   },
+   {
+    "rank": 12,
+    "cmc": "XTZ",
+    "slug": "tezos",
+    "bases": [
+     "XTZ"
+    ]
+   },
+   {
+    "rank": 13,
+    "cmc": "ADA",
+    "slug": "cardano",
+    "bases": [
+     "ADA"
+    ]
+   },
+   {
+    "rank": 15,
+    "cmc": "ATOM",
+    "slug": "cosmos",
+    "bases": [
+     "ATOM"
+    ]
+   },
+   {
+    "rank": 16,
+    "cmc": "XMR",
+    "slug": "monero",
+    "bases": [
+     "XMR"
+    ]
+   },
+   {
+    "rank": 18,
+    "cmc": "LINK",
+    "slug": "chainlink",
+    "bases": [
+     "LINK"
+    ]
+   },
+   {
+    "rank": 19,
+    "cmc": "NEO",
+    "slug": "neo",
+    "bases": [
+     "NEO"
+    ]
+   },
+   {
+    "rank": 21,
+    "cmc": "ETC",
+    "slug": "ethereum-classic",
+    "bases": [
+     "ETC"
+    ]
+   },
+   {
+    "rank": 25,
+    "cmc": "MIOTA",
+    "slug": "iota",
+    "bases": [
+     "IOTA"
+    ]
+   },
+   {
+    "rank": 28,
+    "cmc": "DASH",
+    "slug": "dash",
+    "bases": [
+     "DASH"
+    ]
+   },
+   {
+    "rank": 29,
+    "cmc": "ONT",
+    "slug": "ontology",
+    "bases": [
+     "ONT"
+    ]
+   },
+   {
+    "rank": 30,
+    "cmc": "VET",
+    "slug": "vechain",
+    "bases": [
+     "VET"
+    ]
+   },
+   {
+    "rank": null,
+    "cmc": "SOL",
+    "slug": null,
+    "bases": [
+     "SOL"
+    ],
+    "forced": true
+   }
+  ],
+  "2021": [
+   {
+    "rank": 1,
+    "cmc": "BTC",
+    "slug": "bitcoin",
+    "bases": [
+     "BTC"
+    ]
+   },
+   {
+    "rank": 2,
+    "cmc": "ETH",
+    "slug": "ethereum",
+    "bases": [
+     "ETH"
+    ]
+   },
+   {
+    "rank": 4,
+    "cmc": "XRP",
+    "slug": "xrp",
+    "bases": [
+     "XRP"
+    ]
+   },
+   {
+    "rank": 5,
+    "cmc": "LTC",
+    "slug": "litecoin",
+    "bases": [
+     "LTC"
+    ]
+   },
+   {
+    "rank": 6,
+    "cmc": "BCH",
+    "slug": "bitcoin-cash",
+    "bases": [
+     "BCH"
+    ]
+   },
+   {
+    "rank": 7,
+    "cmc": "BNB",
+    "slug": "binance-coin",
+    "bases": [
+     "BNB"
+    ]
+   },
+   {
+    "rank": 8,
+    "cmc": "LINK",
+    "slug": "chainlink",
+    "bases": [
+     "LINK"
+    ]
+   },
+   {
+    "rank": 9,
+    "cmc": "ADA",
+    "slug": "cardano",
+    "bases": [
+     "ADA"
+    ]
+   },
+   {
+    "rank": 10,
+    "cmc": "DOT",
+    "slug": "polkadot-new",
+    "bases": [
+     "DOT"
+    ]
+   },
+   {
+    "rank": 12,
+    "cmc": "XLM",
+    "slug": "stellar",
+    "bases": [
+     "XLM"
+    ]
+   },
+   {
+    "rank": 15,
+    "cmc": "XMR",
+    "slug": "monero",
+    "bases": [
+     "XMR"
+    ]
+   },
+   {
+    "rank": 16,
+    "cmc": "EOS",
+    "slug": "eos",
+    "bases": [
+     "EOS"
+    ]
+   },
+   {
+    "rank": 17,
+    "cmc": "XEM",
+    "slug": "nem",
+    "bases": [
+     "XEM"
+    ]
+   },
+   {
+    "rank": 18,
+    "cmc": "TRX",
+    "slug": "tron",
+    "bases": [
+     "TRX"
+    ]
+   },
+   {
+    "rank": 19,
+    "cmc": "XTZ",
+    "slug": "tezos",
+    "bases": [
+     "XTZ"
+    ]
+   },
+   {
+    "rank": 21,
+    "cmc": "THETA",
+    "slug": "theta",
+    "bases": [
+     "THETA"
+    ]
+   },
+   {
+    "rank": 24,
+    "cmc": "NEO",
+    "slug": "neo",
+    "bases": [
+     "NEO"
+    ]
+   },
+   {
+    "rank": 25,
+    "cmc": "DASH",
+    "slug": "dash",
+    "bases": [
+     "DASH"
+    ]
+   },
+   {
+    "rank": 26,
+    "cmc": "VET",
+    "slug": "vechain",
+    "bases": [
+     "VET"
+    ]
+   },
+   {
+    "rank": 28,
+    "cmc": "ATOM",
+    "slug": "cosmos",
+    "bases": [
+     "ATOM"
+    ]
+   },
+   {
+    "rank": null,
+    "cmc": "SOL",
+    "slug": null,
+    "bases": [
+     "SOL"
+    ],
+    "forced": true
+   }
+  ],
+  "2022": [
+   {
+    "rank": 1,
+    "cmc": "BTC",
+    "slug": "bitcoin",
+    "bases": [
+     "BTC"
+    ]
+   },
+   {
+    "rank": 2,
+    "cmc": "ETH",
+    "slug": "ethereum",
+    "bases": [
+     "ETH"
+    ]
+   },
+   {
+    "rank": 3,
+    "cmc": "BNB",
+    "slug": "binance-coin",
+    "bases": [
+     "BNB"
+    ]
+   },
+   {
+    "rank": 5,
+    "cmc": "SOL",
+    "slug": "solana",
+    "bases": [
+     "SOL"
+    ]
+   },
+   {
+    "rank": 6,
+    "cmc": "ADA",
+    "slug": "cardano",
+    "bases": [
+     "ADA"
+    ]
+   },
+   {
+    "rank": 7,
+    "cmc": "XRP",
+    "slug": "xrp",
+    "bases": [
+     "XRP"
+    ]
+   },
+   {
+    "rank": 9,
+    "cmc": "LUNA",
+    "slug": "terra-luna",
+    "bases": [
+     "LUNA"
+    ]
+   },
+   {
+    "rank": 10,
+    "cmc": "DOT",
+    "slug": "polkadot-new",
+    "bases": [
+     "DOT"
+    ]
+   },
+   {
+    "rank": 11,
+    "cmc": "AVAX",
+    "slug": "avalanche",
+    "bases": [
+     "AVAX"
+    ]
+   },
+   {
+    "rank": 12,
+    "cmc": "DOGE",
+    "slug": "dogecoin",
+    "bases": [
+     "DOGE"
+    ]
+   },
+   {
+    "rank": 13,
+    "cmc": "SHIB",
+    "slug": "shiba-inu",
+    "bases": [
+     "SHIB"
+    ]
+   },
+   {
+    "rank": 14,
+    "cmc": "MATIC",
+    "slug": "polygon",
+    "bases": [
+     "MATIC"
+    ]
+   },
+   {
+    "rank": 18,
+    "cmc": "UNI",
+    "slug": "uniswap",
+    "bases": [
+     "UNI"
+    ]
+   },
+   {
+    "rank": 19,
+    "cmc": "LTC",
+    "slug": "litecoin",
+    "bases": [
+     "LTC"
+    ]
+   },
+   {
+    "rank": 20,
+    "cmc": "LINK",
+    "slug": "chainlink",
+    "bases": [
+     "LINK"
+    ]
+   },
+   {
+    "rank": 21,
+    "cmc": "ALGO",
+    "slug": "algorand",
+    "bases": [
+     "ALGO"
+    ]
+   },
+   {
+    "rank": 23,
+    "cmc": "NEAR",
+    "slug": "near-protocol",
+    "bases": [
+     "NEAR"
+    ]
+   },
+   {
+    "rank": 25,
+    "cmc": "BCH",
+    "slug": "bitcoin-cash",
+    "bases": [
+     "BCH"
+    ]
+   },
+   {
+    "rank": 26,
+    "cmc": "TRX",
+    "slug": "tron",
+    "bases": [
+     "TRX"
+    ]
+   },
+   {
+    "rank": 27,
+    "cmc": "ATOM",
+    "slug": "cosmos",
+    "bases": [
+     "ATOM"
+    ]
+   }
+  ],
+  "2023": [
+   {
+    "rank": 1,
+    "cmc": "BTC",
+    "slug": "bitcoin",
+    "bases": [
+     "BTC"
+    ]
+   },
+   {
+    "rank": 2,
+    "cmc": "ETH",
+    "slug": "ethereum",
+    "bases": [
+     "ETH"
+    ]
+   },
+   {
+    "rank": 5,
+    "cmc": "BNB",
+    "slug": "bnb",
+    "bases": [
+     "BNB"
+    ]
+   },
+   {
+    "rank": 6,
+    "cmc": "XRP",
+    "slug": "xrp",
+    "bases": [
+     "XRP"
+    ]
+   },
+   {
+    "rank": 8,
+    "cmc": "DOGE",
+    "slug": "dogecoin",
+    "bases": [
+     "DOGE"
+    ]
+   },
+   {
+    "rank": 9,
+    "cmc": "ADA",
+    "slug": "cardano",
+    "bases": [
+     "ADA"
+    ]
+   },
+   {
+    "rank": 10,
+    "cmc": "MATIC",
+    "slug": "polygon",
+    "bases": [
+     "MATIC"
+    ]
+   },
+   {
+    "rank": 12,
+    "cmc": "DOT",
+    "slug": "polkadot-new",
+    "bases": [
+     "DOT"
+    ]
+   },
+   {
+    "rank": 13,
+    "cmc": "TRX",
+    "slug": "tron",
+    "bases": [
+     "TRX"
+    ]
+   },
+   {
+    "rank": 14,
+    "cmc": "LTC",
+    "slug": "litecoin",
+    "bases": [
+     "LTC"
+    ]
+   },
+   {
+    "rank": 15,
+    "cmc": "SHIB",
+    "slug": "shiba-inu",
+    "bases": [
+     "SHIB"
+    ]
+   },
+   {
+    "rank": 16,
+    "cmc": "SOL",
+    "slug": "solana",
+    "bases": [
+     "SOL"
+    ]
+   },
+   {
+    "rank": 17,
+    "cmc": "UNI",
+    "slug": "uniswap",
+    "bases": [
+     "UNI"
+    ]
+   },
+   {
+    "rank": 18,
+    "cmc": "AVAX",
+    "slug": "avalanche",
+    "bases": [
+     "AVAX"
+    ]
+   },
+   {
+    "rank": 21,
+    "cmc": "LINK",
+    "slug": "chainlink",
+    "bases": [
+     "LINK"
+    ]
+   },
+   {
+    "rank": 23,
+    "cmc": "XMR",
+    "slug": "monero",
+    "bases": [
+     "XMR"
+    ]
+   },
+   {
+    "rank": 24,
+    "cmc": "ATOM",
+    "slug": "cosmos",
+    "bases": [
+     "ATOM"
+    ]
+   },
+   {
+    "rank": 25,
+    "cmc": "ETC",
+    "slug": "ethereum-classic",
+    "bases": [
+     "ETC"
+    ]
+   },
+   {
+    "rank": 26,
+    "cmc": "BCH",
+    "slug": "bitcoin-cash",
+    "bases": [
+     "BCH"
+    ]
+   },
+   {
+    "rank": 27,
+    "cmc": "XLM",
+    "slug": "stellar",
+    "bases": [
+     "XLM"
+    ]
+   }
+  ],
+  "2024": [
+   {
+    "rank": 1,
+    "cmc": "BTC",
+    "slug": "bitcoin",
+    "bases": [
+     "BTC"
+    ]
+   },
+   {
+    "rank": 2,
+    "cmc": "ETH",
+    "slug": "ethereum",
+    "bases": [
+     "ETH"
+    ]
+   },
+   {
+    "rank": 4,
+    "cmc": "BNB",
+    "slug": "bnb",
+    "bases": [
+     "BNB"
+    ]
+   },
+   {
+    "rank": 5,
+    "cmc": "SOL",
+    "slug": "solana",
+    "bases": [
+     "SOL"
+    ]
+   },
+   {
+    "rank": 6,
+    "cmc": "XRP",
+    "slug": "xrp",
+    "bases": [
+     "XRP"
+    ]
+   },
+   {
+    "rank": 8,
+    "cmc": "ADA",
+    "slug": "cardano",
+    "bases": [
+     "ADA"
+    ]
+   },
+   {
+    "rank": 9,
+    "cmc": "AVAX",
+    "slug": "avalanche",
+    "bases": [
+     "AVAX"
+    ]
+   },
+   {
+    "rank": 10,
+    "cmc": "DOGE",
+    "slug": "dogecoin",
+    "bases": [
+     "DOGE"
+    ]
+   },
+   {
+    "rank": 11,
+    "cmc": "DOT",
+    "slug": "polkadot-new",
+    "bases": [
+     "DOT"
+    ]
+   },
+   {
+    "rank": 12,
+    "cmc": "TRX",
+    "slug": "tron",
+    "bases": [
+     "TRX"
+    ]
+   },
+   {
+    "rank": 13,
+    "cmc": "MATIC",
+    "slug": "polygon",
+    "bases": [
+     "MATIC",
+     "POL"
+    ]
+   },
+   {
+    "rank": 14,
+    "cmc": "LINK",
+    "slug": "chainlink",
+    "bases": [
+     "LINK"
+    ]
+   },
+   {
+    "rank": 16,
+    "cmc": "ICP",
+    "slug": "internet-computer",
+    "bases": [
+     "ICP"
+    ]
+   },
+   {
+    "rank": 17,
+    "cmc": "SHIB",
+    "slug": "shiba-inu",
+    "bases": [
+     "SHIB"
+    ]
+   },
+   {
+    "rank": 18,
+    "cmc": "LTC",
+    "slug": "litecoin",
+    "bases": [
+     "LTC"
+    ]
+   },
+   {
+    "rank": 20,
+    "cmc": "BCH",
+    "slug": "bitcoin-cash",
+    "bases": [
+     "BCH"
+    ]
+   },
+   {
+    "rank": 21,
+    "cmc": "UNI",
+    "slug": "uniswap",
+    "bases": [
+     "UNI"
+    ]
+   },
+   {
+    "rank": 22,
+    "cmc": "ATOM",
+    "slug": "cosmos",
+    "bases": [
+     "ATOM"
+    ]
+   },
+   {
+    "rank": 23,
+    "cmc": "NEAR",
+    "slug": "near-protocol",
+    "bases": [
+     "NEAR"
+    ]
+   },
+   {
+    "rank": 25,
+    "cmc": "XLM",
+    "slug": "stellar",
+    "bases": [
+     "XLM"
+    ]
+   }
+  ],
+  "2025": [
+   {
+    "rank": 1,
+    "cmc": "BTC",
+    "slug": "bitcoin",
+    "bases": [
+     "BTC"
+    ]
+   },
+   {
+    "rank": 2,
+    "cmc": "ETH",
+    "slug": "ethereum",
+    "bases": [
+     "ETH"
+    ]
+   },
+   {
+    "rank": 4,
+    "cmc": "XRP",
+    "slug": "xrp",
+    "bases": [
+     "XRP"
+    ]
+   },
+   {
+    "rank": 5,
+    "cmc": "BNB",
+    "slug": "bnb",
+    "bases": [
+     "BNB"
+    ]
+   },
+   {
+    "rank": 6,
+    "cmc": "SOL",
+    "slug": "solana",
+    "bases": [
+     "SOL"
+    ]
+   },
+   {
+    "rank": 7,
+    "cmc": "DOGE",
+    "slug": "dogecoin",
+    "bases": [
+     "DOGE"
+    ]
+   },
+   {
+    "rank": 9,
+    "cmc": "ADA",
+    "slug": "cardano",
+    "bases": [
+     "ADA"
+    ]
+   },
+   {
+    "rank": 10,
+    "cmc": "TRX",
+    "slug": "tron",
+    "bases": [
+     "TRX"
+    ]
+   },
+   {
+    "rank": 11,
+    "cmc": "AVAX",
+    "slug": "avalanche",
+    "bases": [
+     "AVAX"
+    ]
+   },
+   {
+    "rank": 12,
+    "cmc": "TON",
+    "slug": "toncoin",
+    "bases": [
+     "TON"
+    ]
+   },
+   {
+    "rank": 13,
+    "cmc": "LINK",
+    "slug": "chainlink",
+    "bases": [
+     "LINK"
+    ]
+   },
+   {
+    "rank": 14,
+    "cmc": "SHIB",
+    "slug": "shiba-inu",
+    "bases": [
+     "SHIB"
+    ]
+   },
+   {
+    "rank": 15,
+    "cmc": "SUI",
+    "slug": "sui",
+    "bases": [
+     "SUI"
+    ]
+   },
+   {
+    "rank": 16,
+    "cmc": "HBAR",
+    "slug": "hedera",
+    "bases": [
+     "HBAR"
+    ]
+   },
+   {
+    "rank": 17,
+    "cmc": "DOT",
+    "slug": "polkadot-new",
+    "bases": [
+     "DOT"
+    ]
+   },
+   {
+    "rank": 18,
+    "cmc": "XLM",
+    "slug": "stellar",
+    "bases": [
+     "XLM"
+    ]
+   },
+   {
+    "rank": 21,
+    "cmc": "BCH",
+    "slug": "bitcoin-cash",
+    "bases": [
+     "BCH"
+    ]
+   },
+   {
+    "rank": 23,
+    "cmc": "UNI",
+    "slug": "uniswap",
+    "bases": [
+     "UNI"
+    ]
+   },
+   {
+    "rank": 24,
+    "cmc": "PEPE",
+    "slug": "pepe",
+    "bases": [
+     "PEPE"
+    ]
+   },
+   {
+    "rank": 25,
+    "cmc": "LTC",
+    "slug": "litecoin",
+    "bases": [
+     "LTC"
+    ]
+   }
+  ],
+  "2026": [
+   {
+    "rank": 1,
+    "cmc": "BTC",
+    "slug": "bitcoin",
+    "bases": [
+     "BTC"
+    ]
+   },
+   {
+    "rank": 2,
+    "cmc": "ETH",
+    "slug": "ethereum",
+    "bases": [
+     "ETH"
+    ]
+   },
+   {
+    "rank": 4,
+    "cmc": "BNB",
+    "slug": "bnb",
+    "bases": [
+     "BNB"
+    ]
+   },
+   {
+    "rank": 5,
+    "cmc": "XRP",
+    "slug": "xrp",
+    "bases": [
+     "XRP"
+    ]
+   },
+   {
+    "rank": 7,
+    "cmc": "SOL",
+    "slug": "solana",
+    "bases": [
+     "SOL"
+    ]
+   },
+   {
+    "rank": 8,
+    "cmc": "TRX",
+    "slug": "tron",
+    "bases": [
+     "TRX"
+    ]
+   },
+   {
+    "rank": 9,
+    "cmc": "DOGE",
+    "slug": "dogecoin",
+    "bases": [
+     "DOGE"
+    ]
+   },
+   {
+    "rank": 10,
+    "cmc": "ADA",
+    "slug": "cardano",
+    "bases": [
+     "ADA"
+    ]
+   },
+   {
+    "rank": 11,
+    "cmc": "BCH",
+    "slug": "bitcoin-cash",
+    "bases": [
+     "BCH"
+    ]
+   },
+   {
+    "rank": 12,
+    "cmc": "LINK",
+    "slug": "chainlink",
+    "bases": [
+     "LINK"
+    ]
+   },
+   {
+    "rank": 13,
+    "cmc": "ZEC",
+    "slug": "zcash",
+    "bases": [
+     "ZEC"
+    ]
+   },
+   {
+    "rank": 17,
+    "cmc": "XLM",
+    "slug": "stellar",
+    "bases": [
+     "XLM"
+    ]
+   },
+   {
+    "rank": 19,
+    "cmc": "LTC",
+    "slug": "litecoin",
+    "bases": [
+     "LTC"
+    ]
+   },
+   {
+    "rank": 20,
+    "cmc": "AVAX",
+    "slug": "avalanche",
+    "bases": [
+     "AVAX"
+    ]
+   },
+   {
+    "rank": 21,
+    "cmc": "SUI",
+    "slug": "sui",
+    "bases": [
+     "SUI"
+    ]
+   },
+   {
+    "rank": 24,
+    "cmc": "HBAR",
+    "slug": "hedera",
+    "bases": [
+     "HBAR"
+    ]
+   },
+   {
+    "rank": 25,
+    "cmc": "UNI",
+    "slug": "uniswap",
+    "bases": [
+     "UNI"
+    ]
+   },
+   {
+    "rank": 26,
+    "cmc": "SHIB",
+    "slug": "shiba-inu",
+    "bases": [
+     "SHIB"
+    ]
+   },
+   {
+    "rank": 27,
+    "cmc": "TON",
+    "slug": "toncoin",
+    "bases": [
+     "TON"
+    ]
+   },
+   {
+    "rank": 28,
+    "cmc": "WLFI",
+    "slug": "world-liberty-financial-wlfi",
+    "bases": [
+     "WLFI"
+    ]
+   }
+  ]
+ },
+ "skipped": {
+  "2018": [
+   [
+    8,
+    "XEM",
+    "no Binance USDT pair in the first half of the year"
+   ],
+   [
+    9,
+    "DASH",
+    "no Binance USDT pair in the first half of the year"
+   ],
+   [
+    11,
+    "XMR",
+    "no Binance USDT pair in the first half of the year"
+   ],
+   [
+    15,
+    "BTG",
+    "no Binance USDT pair in the first half of the year"
+   ],
+   [
+    16,
+    "XVG",
+    "no Binance USDT pair in the first half of the year"
+   ],
+   [
+    18,
+    "NANO",
+    "no Binance USDT pair in the first half of the year"
+   ],
+   [
+    20,
+    "BCC",
+    "symbol clash (not the Binance coin)"
+   ],
+   [
+    21,
+    "LSK",
+    "no Binance USDT pair in the first half of the year"
+   ],
+   [
+    22,
+    "OMG",
+    "no Binance USDT pair in the first half of the year"
+   ],
+   [
+    24,
+    "ARDR",
+    "no Binance USDT pair in the first half of the year"
+   ],
+   [
+    25,
+    "BTS",
+    "no Binance USDT pair in the first half of the year"
+   ],
+   [
+    26,
+    "PPT",
+    "no Binance USDT pair in the first half of the year"
+   ],
+   [
+    27,
+    "ZEC",
+    "no Binance USDT pair in the first half of the year"
+   ],
+   [
+    28,
+    "USDT",
+    "stable/fiat/pegged"
+   ],
+   [
+    29,
+    "STRAT",
+    "no Binance USDT pair in the first half of the year"
+   ],
+   [
+    30,
+    "WAVES",
+    "no Binance USDT pair in the first half of the year"
+   ],
+   [
+    31,
+    "HC",
+    "no Binance USDT pair in the first half of the year"
+   ],
+   [
+    32,
+    "BCN",
+    "no Binance USDT pair in the first half of the year"
+   ],
+   [
+    33,
+    "KMD",
+    "no Binance USDT pair in the first half of the year"
+   ],
+   [
+    34,
+    "DOGE",
+    "no Binance USDT pair in the first half of the year"
+   ],
+   [
+    35,
+    "SC",
+    "no Binance USDT pair in the first half of the year"
+   ],
+   [
+    37,
+    "SNT",
+    "no Binance USDT pair in the first half of the year"
+   ],
+   [
+    38,
+    "REP",
+    "no Binance USDT pair in the first half of the year"
+   ],
+   [
+    39,
+    "STEEM",
+    "no Binance USDT pair in the first half of the year"
+   ],
+   [
+    40,
+    "NXT",
+    "no Binance USDT pair in the first half of the year"
+   ],
+   [
+    41,
+    "GNT",
+    "no Binance USDT pair in the first half of the year"
+   ],
+   [
+    42,
+    "SALT",
+    "no Binance USDT pair in the first half of the year"
+   ],
+   [
+    43,
+    "ARK",
+    "no Binance USDT pair in the first half of the year"
+   ],
+   [
+    44,
+    "VERI",
+    "no Binance USDT pair in the first half of the year"
+   ],
+   [
+    45,
+    "DGB",
+    "no Binance USDT pair in the first half of the year"
+   ],
+   [
+    47,
+    "DCR",
+    "no Binance USDT pair in the first half of the year"
+   ],
+   [
+    48,
+    "PIVX",
+    "no Binance USDT pair in the first half of the year"
+   ],
+   [
+    49,
+    "MONA",
+    "no Binance USDT pair in the first half of the year"
+   ],
+   [
+    50,
+    "FCT",
+    "no Binance USDT pair in the first half of the year"
+   ],
+   [
+    51,
+    "WAXP",
+    "no Binance USDT pair in the first half of the year"
+   ],
+   [
+    52,
+    "GBYTE",
+    "no Binance USDT pair in the first half of the year"
+   ],
+   [
+    53,
+    "ETN",
+    "no Binance USDT pair in the first half of the year"
+   ],
+   [
+    54,
+    "PAY",
+    "no Binance USDT pair in the first half of the year"
+   ],
+   [
+    55,
+    "MAID",
+    "no Binance USDT pair in the first half of the year"
+   ],
+   [
+    56,
+    "ZRX",
+    "no Binance USDT pair in the first half of the year"
+   ],
+   [
+    57,
+    "XZC",
+    "no Binance USDT pair in the first half of the year"
+   ],
+   [
+    58,
+    "BTCD",
+    "no Binance USDT pair in the first half of the year"
+   ],
+   [
+    59,
+    "BAT",
+    "no Binance USDT pair in the first half of the year"
+   ],
+   [
+    60,
+    "SYS",
+    "no Binance USDT pair in the first half of the year"
+   ]
+  ],
+  "2019": [
+   [
+    8,
+    "USDT",
+    "stable/fiat/pegged"
+   ],
+   [
+    16,
+    "XEM",
+    "no Binance USDT pair in the first half of the year"
+   ],
+   [
+    19,
+    "MKR",
+    "no Binance USDT pair in the first half of the year"
+   ],
+   [
+    22,
+    "XTZ",
+    "no Binance USDT pair in the first half of the year"
+   ],
+   [
+    23,
+    "DOGE",
+    "no Binance USDT pair in the first half of the year"
+   ],
+   [
+    24,
+    "USDC",
+    "stable/fiat/pegged"
+   ],
+   [
+    25,
+    "BTG",
+    "no Binance USDT pair in the first half of the year"
+   ],
+   [
+    27,
+    "TUSD",
+    "stable/fiat/pegged"
+   ]
+  ],
+  "2020": [
+   [
+    4,
+    "USDT",
+    "stable/fiat/pegged"
+   ],
+   [
+    9,
+    "BSV",
+    "no Binance USDT pair in the first half of the year"
+   ],
+   [
+    14,
+    "LEO",
+    "no Binance USDT pair in the first half of the year"
+   ],
+   [
+    17,
+    "HT",
+    "no Binance USDT pair in the first half of the year"
+   ],
+   [
+    20,
+    "MIN",
+    "no Binance USDT pair in the first half of the year"
+   ],
+   [
+    22,
+    "999",
+    "no Binance USDT pair in the first half of the year"
+   ],
+   [
+    23,
+    "USDC",
+    "stable/fiat/pegged"
+   ],
+   [
+    24,
+    "HEDG",
+    "no Binance USDT pair in the first half of the year"
+   ],
+   [
+    26,
+    "MKR",
+    "no Binance USDT pair in the first half of the year"
+   ],
+   [
+    27,
+    "CRO",
+    "no Binance USDT pair in the first half of the year"
+   ]
+  ],
+  "2021": [
+   [
+    3,
+    "USDT",
+    "stable/fiat/pegged"
+   ],
+   [
+    11,
+    "USDC",
+    "stable/fiat/pegged"
+   ],
+   [
+    13,
+    "BSV",
+    "no Binance USDT pair in the first half of the year"
+   ],
+   [
+    14,
+    "WBTC",
+    "wrapped/staked"
+   ],
+   [
+    20,
+    "LEO",
+    "no Binance USDT pair in the first half of the year"
+   ],
+   [
+    22,
+    "CRO",
+    "no Binance USDT pair in the first half of the year"
+   ],
+   [
+    23,
+    "DAI",
+    "stable/fiat/pegged"
+   ],
+   [
+    27,
+    "CEL",
+    "no Binance USDT pair in the first half of the year"
+   ]
+  ],
+  "2022": [
+   [
+    4,
+    "USDT",
+    "stable/fiat/pegged"
+   ],
+   [
+    8,
+    "USDC",
+    "stable/fiat/pegged"
+   ],
+   [
+    15,
+    "CRO",
+    "no Binance USDT pair in the first half of the year"
+   ],
+   [
+    16,
+    "BUSD",
+    "stable/fiat/pegged"
+   ],
+   [
+    17,
+    "WBTC",
+    "wrapped/staked"
+   ],
+   [
+    22,
+    "UST",
+    "stable/fiat/pegged"
+   ],
+   [
+    24,
+    "DAI",
+    "stable/fiat/pegged"
+   ]
+  ],
+  "2023": [
+   [
+    3,
+    "USDT",
+    "stable/fiat/pegged"
+   ],
+   [
+    4,
+    "USDC",
+    "stable/fiat/pegged"
+   ],
+   [
+    7,
+    "BUSD",
+    "stable/fiat/pegged"
+   ],
+   [
+    11,
+    "DAI",
+    "stable/fiat/pegged"
+   ],
+   [
+    19,
+    "LEO",
+    "no Binance USDT pair in the first half of the year"
+   ],
+   [
+    20,
+    "WBTC",
+    "wrapped/staked"
+   ],
+   [
+    22,
+    "TON",
+    "no Binance USDT pair in the first half of the year"
+   ]
+  ],
+  "2024": [
+   [
+    3,
+    "USDT",
+    "stable/fiat/pegged"
+   ],
+   [
+    7,
+    "USDC",
+    "stable/fiat/pegged"
+   ],
+   [
+    15,
+    "TON",
+    "no Binance USDT pair in the first half of the year"
+   ],
+   [
+    19,
+    "DAI",
+    "stable/fiat/pegged"
+   ],
+   [
+    24,
+    "LEO",
+    "no Binance USDT pair in the first half of the year"
+   ]
+  ],
+  "2025": [
+   [
+    3,
+    "USDT",
+    "stable/fiat/pegged"
+   ],
+   [
+    8,
+    "USDC",
+    "stable/fiat/pegged"
+   ],
+   [
+    19,
+    "HYPE",
+    "no Binance USDT pair in the first half of the year"
+   ],
+   [
+    20,
+    "BGB",
+    "no Binance USDT pair in the first half of the year"
+   ],
+   [
+    22,
+    "LEO",
+    "no Binance USDT pair in the first half of the year"
+   ]
+  ],
+  "2026": [
+   [
+    3,
+    "USDT",
+    "stable/fiat/pegged"
+   ],
+   [
+    6,
+    "USDC",
+    "stable/fiat/pegged"
+   ],
+   [
+    14,
+    "HYPE",
+    "no Binance USDT pair in the first half of the year"
+   ],
+   [
+    15,
+    "XMR",
+    "no Binance USDT pair in the first half of the year"
+   ],
+   [
+    16,
+    "LEO",
+    "no Binance USDT pair in the first half of the year"
+   ],
+   [
+    18,
+    "USDe",
+    "stable/fiat/pegged"
+   ],
+   [
+    22,
+    "DAI",
+    "stable/fiat/pegged"
+   ],
+   [
+    23,
+    "CC",
+    "no Binance USDT pair in the first half of the year"
+   ]
+  ]
+ }
+}
