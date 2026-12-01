@@ -60,7 +60,9 @@ def main():
         L.append("| all | " + " | ".join(str(g.get(m, 0)) for m in modes) + f" | {sum(g.values())} |")
         L += ["", "Announcements (first matching filing) by year: " + "; ".join(
             f"{y}: " + ", ".join(f"{k} {v}" for k, v in c.items()) for y, c in ce["announced_by_year_mode"].items()),
-              f"Median days from the first matching filing to the end: {ce['announce_to_death_days_median']}.", ""]
+              f"Median days from the first matching filing to the end: {ce['announce_to_death_days_median']}.", "",
+              "Which way-out queries matched (C is decided first, then M, then L): " + "; ".join(
+                  f"{k} {v}" for k, v in ce["way_out_query_overlap"].items()) + ".", ""]
     pa = j("paths_all.json")
     if pa:
         L += ["## 3. Discount paths (price / NAV - 1), days around the announcement (day 0)", ""]

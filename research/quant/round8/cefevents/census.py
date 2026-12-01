@@ -60,12 +60,16 @@ def classify(root):
         alive = s or bool([e for e in (j.get("exchanges") or []) if e])
         conv = kind == "cef" and has(CONVERT, after=CUT) and not alive
         per = sorted(x for f, x in forms if f in PERIODIC)
+        # existed by the end of 2016: a periodic report by then (or 1,000+ filings since, too many to see further)
+        in2016 = bool(per and per[0] < CUT) or (len(fl) >= 1000 and earliest >= CUT)
         last_per = per[-1] if per else ""
         n8f = sorted(x for f, x in forms if f.startswith("N-8F") and x >= "2016-01-01")
         nse = sorted(x for f, x in forms if f.startswith("25-NSE") and x >= "2016-01-01")
         death = ""
         if not alive:
-            if nse and not (last_per and last_per > shift_days(nse[-1], 180)):
+            # the delisting is the end when nothing periodic follows it for 180 days, or when a deregistration
+            # (N-8F) follows it: a fund's final report is often filed months after a merger (Amendment 2)
+            if nse and (not (last_per and last_per > shift_days(nse[-1], 180)) or any(x >= nse[-1] for x in n8f)):
                 death = nse[-1]
             elif n8f:
                 death = n8f[0]
@@ -73,7 +77,7 @@ def classify(root):
                 death = last_per
         status = "alive" if alive else ("converted in place" if conv else "dead")
         out.append({"cik": cik, "name": j.get("name") or "", "ticker": surv.get(cik, ",".join(j.get("tickers") or [])),
-                    "kind": kind, "listed": listed, "survivor": s, "status": status, "death": death,
+                    "kind": kind, "listed": listed, "survivor": s, "status": status, "death": death, "in2016": in2016,
                     "n8f": n8f[0] if n8f else "", "nse_last": nse[-1] if nse else "", "last_periodic": last_per,
                     "former": "; ".join(f.get("name", "") for f in (j.get("formerNames") or []))[:200]})
     return out
@@ -110,7 +114,7 @@ def main(root):
     res["cef_listed"] = len(lst)
     res["cef_unlisted"] = len(cef) - len(lst)
     # alive at the end of 2016: not dead before 2017
-    a16 = [r for r in lst if not (r["status"] != "alive" and r["death"] and r["death"] < CUT)]
+    a16 = [r for r in lst if r["in2016"] and not (r["status"] != "alive" and r["death"] and r["death"] < CUT)]
     res["listed_alive_end_2016"] = len(a16)
     res["of_which_in_round8_cef"] = sum(r["survivor"] for r in a16)
     res["status_of_listed_alive_end_2016"] = collections.Counter(r["status"] for r in a16)
@@ -120,6 +124,16 @@ def main(root):
         if r["status"] in ("dead", "converted in place") and r["death"] >= CUT:
             r["mode"], r["announced"], r["mode_docs"] = mode_of(root, r)
     gone = [r for r in a16 if r["mode"]]
+    # how often the three way-out queries matched together (C is decided first, so C often also matched M words)
+    ov = collections.Counter()
+    for r in gone:
+        hit = []
+        for nm in ("CONV", "MERGE", "LIQ"):
+            p = os.path.join(root, "efts_modes", f"{nm}_{r['cik']}.json")
+            if os.path.exists(p) and json.load(open(p))["rows"]:
+                hit.append(nm)
+        ov[f"{r['mode']}: " + ("+".join(hit) or "none")] += 1
+    res["way_out_query_overlap"] = dict(sorted(ov.items()))
     res["gone_2017_2026"] = len(gone)
     res["gone_by_mode"] = collections.Counter(r["mode"] for r in gone)
     res["gone_by_year_mode"] = {y: dict(collections.Counter(r["mode"] for r in gone if r["death"][:4] == y))
@@ -130,7 +144,7 @@ def main(root):
     res["announce_to_death_days_median"] = sorted(lag)[len(lag) // 2] if lag else None
     res["alive_not_in_round8_cef"] = sum(1 for r in a16 if r["status"] == "alive" and not r["survivor"])
     res["unlisted_cef_status"] = collections.Counter(r["status"] for r in cef if not r["listed"])
-    keep = ["cik", "name", "ticker", "kind", "listed", "survivor", "status", "death", "mode", "announced",
+    keep = ["cik", "name", "ticker", "kind", "listed", "survivor", "in2016", "status", "death", "mode", "announced",
             "mode_docs", "n8f", "nse_last", "last_periodic", "former"]
     with open(os.path.join(HERE, "census.csv"), "w", newline="") as f:
         w = csv.DictWriter(f, fieldnames=keep, extrasaction="ignore")

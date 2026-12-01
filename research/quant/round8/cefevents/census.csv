@@ -1,0 +1,630 @@
+cik,name,ticker,kind,listed,survivor,in2016,status,death,mode,announced,mode_docs,n8f,nse_last,last_periodic,former
+0000811922,ABERDEEN GOVERNMENT MARKETS INCOME FUND,MGF,cef,True,True,True,alive,,,,0,,,2026-10-30,MFS GOVERNMENT MARKETS INCOME TRUST
+0000917100,"ABERDEEN INDIA FUND, INC.",IFN,cef,True,True,True,alive,,,,0,,,2026-11-27,"INDIA FUND, INC.; INDIA FUND INC; INDIA FUND INC /NY NEW"
+0000826735,ABERDEEN INTERMEDIATE INCOME FUND,MIN,cef,True,True,True,alive,,,,0,,,2026-09-29,MFS INTERMEDIATE INCOME TRUST
+0000809173,ABERDEEN MULTI-MARKET INCOME FUND,MMT,cef,True,True,True,alive,,,,0,,,2026-09-29,MFS MULTIMARKET INCOME TRUST
+0000801961,ABERDEEN MUNICIPAL INCOME FUND,MFM,cef,True,True,True,alive,,,,0,,,2026-09-29,MFS MUNICIPAL INCOME TRUST
+0000790500,"ABRDN ASIA-PACIFIC INCOME FUND, INC.",FAX,cef,True,True,True,alive,,,,0,,,2026-09-29,ABERDEEN ASIA-PACIFIC INCOME FUND INC; ABERDEEN ASIA PACIFIC INCOME FUND INC; FIRST AUSTRALIA PRIME INCOME FUND INC
+0000779336,"ABRDN AUSTRALIA EQUITY FUND, INC.",IAF,cef,True,True,True,alive,,,,0,,,2026-09-29,ABERDEEN AUSTRALIA EQUITY FUND INC; FIRST AUSTRALIA FUND INC
+0000002230,"ADAMS DIVERSIFIED EQUITY FUND, INC.",ADX,cef,True,True,True,alive,,,,0,,,2026-10-30,ADAMS DIVERSIFIED EQUITY FUND; ADAMS EXPRESS CO
+0000216851,"ADAMS NATURAL RESOURCES FUND, INC.",PEO,cef,True,True,True,alive,,,,0,,,2026-10-30,ADAMS NATURAL RESOURCES FUND; PETROLEUM & RESOURCES CORP
+0001219120,ADVENT CONVERTIBLE & INCOME FUND,AVK,cef,True,True,True,alive,,,,0,,,2026-09-29,ADVENT CLAYMORE CONVERTIBLE SECURITIES & INCOME FUND
+0000906013,ALLIANCEBERNSTEIN GLOBAL HIGH INCOME FUND INC,AWF,cef,True,True,True,alive,,,,0,,,2026-11-20,ALLIANCE WORLD DOLLAR GOVERNMENT FUND II INC
+0001162027,ALLIANCEBERNSTEIN NATIONAL MUNICIPAL INCOME FUND,AFB,cef,True,True,True,alive,,,,0,,,2026-09-24,ALLIANCE NATIONAL MUNICIPAL INCOME FUND
+0001386067,ALLSPRING GLOBAL DIVIDEND OPPORTUNITY FUND,EOD,cef,True,True,True,alive,,,,0,,,2026-09-23,WELLS FARGO GLOBAL DIVIDEND OPPORTUNITY FUND; WELLS FARGO ADVANTAGE GLOBAL DIVIDEND OPPORTUNITY FUND; WELLS FARGO ADVANTAGE GLOBAL OPPORTUNITIES FUND; Evergreen Global Dividend Opportunity Fund
+0001210123,ALLSPRING INCOME OPPORTUNITIES FUND,EAD,cef,True,True,True,alive,,,,0,,,2026-09-23,WELLS FARGO INCOME OPPORTUNITIES FUND; WELLS FARGO ADVANTAGE INCOME OPPORTUNITIES FUND; EVERGREEN INCOME ADVANTAGE FUND
+0001227073,ALLSPRING MULTI-SECTOR INCOME FUND,ERC,cef,True,True,True,alive,,,,0,,,2026-09-23,WELLS FARGO MULTI-SECTOR INCOME FUND; WELLS FARGO ADVANTAGE MULTI-SECTOR INCOME FUND; EVERGREEN MULTI-SECTOR INCOME FUND; EVERGREEN MANAGED INCOME FUND; EVERGREEN INCOME OPPORTUNITY FUND
+0001279014,ALLSPRING UTILITIES & HIGH INCOME FUND,ERH,cef,True,True,True,alive,,,,0,,,2026-11-05,WELLS FARGO UTILITIES & HIGH INCOME FUND; WELLS FARGO ADVANTAGE UTILITIES & HIGH INCOME FUND; EVERGREEN UTILITIES & HIGH INCOME FUND
+0001230869,ASA Gold & Precious Metals Ltd,ASA,cef,True,False,True,alive,,,,0,,,2026-10-28,ASA LTD; ASA BERMUDA LTD
+0001745059,Angel Oak Financial Strategies Income Term Trust,FINS,cef,True,True,False,alive,,,,0,,,2026-10-09,
+0001515324,"Ares Dynamic Credit Allocation Fund, Inc.",ARDC,cef,True,True,True,alive,,,,0,,,2026-11-20,"Ares Senior Credit Strategies Fund, Inc."
+0001578987,ArrowMark Financial Corp.,BANX,cef,True,False,True,alive,,,,0,,2026-02-18,2026-11-25,StoneCastle Financial Corp.
+0000009521,BANCROFT FUND LTD,BCV,cef,True,True,True,alive,,,,0,,,2026-11-30,BANCROFT CONVERTIBLE FUND INC
+0000275694,BARINGS CORPORATE INVESTORS,MCI,cef,True,False,True,alive,,,,0,,,2026-11-27,BABSON CAPITAL CORPORATE INVESTORS; MASSMUTUAL CORPORATE INVESTORS
+0001521404,BARINGS GLOBAL SHORT DURATION HIGH YIELD FUND,BGH,cef,True,True,True,alive,,,,0,,,2026-11-25,BABSON CAPITAL GLOBAL SHORT DURATION HIGH YIELD FUND; BABSON CAPITAL GLOBAL FLOATING RATE & INCOME FUND
+0000831655,BARINGS PARTICIPATION INVESTORS,MPV,cef,True,False,True,alive,,,,0,,,2026-11-27,BABSON CAPITAL PARTICIPATION INVESTORS; MASSMUTUAL PARTICIPATION INVESTORS
+0001059213,BEXIL INVESTMENT TRUST,BXSY,cef,True,False,True,alive,,,,0,,,2026-11-27,"DIVIDEND & INCOME FUND; DIVIDEND & INCOME FUND, INC.; CHARTWELL DIVIDEND & INCOME FUND INC"
+0001160864,BLACKROCK CORE BOND TRUST,BHK,cef,True,True,True,alive,,,,0,,,2026-11-25,
+0001222401,"BLACKROCK CORPORATE HIGH YIELD FUND, INC.",HYT,cef,True,True,True,alive,,,,0,,,2026-11-25,"BLACKROCK CORPORATE HIGH YIELD FUND VI, INC.; BLACKROCK CORPORATE HIGH YIELD FUND VI INC; CORPORATE HIGH YIELD FUND VI INC; CORPORATE HIGH YIELD VI"
+0001379384,BLACKROCK CREDIT ALLOCATION INCOME TRUST,BTZ,cef,True,True,True,alive,,,,0,,,2026-11-25,BLACKROCK CREDIT ALLOCATION INCOME TRUST IV; BlackRock Preferred & Equity Advantage Trust; BLACKROCK PREFERRED & EQUITY ADVANTAGE TRUST; BlackRock Preferred & Equity Trust
+0001051003,"BLACKROCK DEBT STRATEGIES FUND, INC.",DSU,cef,True,True,True,alive,,,,0,,,2026-11-25,BLACKROCK DEBT STRATEGIES FUND; DEBT STRATEGIES FUND; DEBT STRATEGIES FUND II INC
+0001259708,"BLACKROCK FLOATING RATE INCOME STRATEGIES FUND, INC.",FRA,cef,True,True,True,alive,,,,0,,,2026-11-25,BLACKROCK FLOATING RATE INCOME STRATEGIES FUND INC; FLOATING RATE INCOME STRATEGIES FUND INC
+0001287480,BLACKROCK FLOATING RATE INCOME TRUST,BGT,cef,True,True,True,alive,,,,0,,,2026-11-25,BLACKROCK GLOBAL FLOATING RATE INCOME TRUST; BLACKROCK VARIABLE RATE & INFLATION PROTECTED SECURITIES; BLACKROCK GLOBAL INFLATION PROTECTED SECURITIES TRUST
+0000832327,"BLACKROCK INCOME TRUST, INC.",BKT,cef,True,True,True,alive,,,,0,,,2026-11-25,BLACKROCK INCOME TRUST INC.; BLACKROCK INCOME TRUST INC
+0001233681,BLACKROCK Ltd DURATION INCOME TRUST,BLW,cef,True,True,True,alive,,,,0,,,2026-11-25,BLACKROCK LIMITED DURATION INCOME TRUST; BLACKROCK MANAGED DURATION INCOME TRUST; BLACKROCK MANAGED DURATION TRUST
+0000901243,"BLACKROCK MUNIASSETS FUND, INC.",MUA,cef,True,True,True,alive,,,,0,,,2026-10-14,MUNIASSETS FUND INC
+0001051004,"BLACKROCK MUNIHOLDINGS CALIFORNIA QUALITY FUND, INC.",MUC,cef,True,True,True,alive,,,,0,,,2026-10-14,"BLACKROCK MUNIHOLDINGS CALIFORNIA INSURED FUND, INC.; MUNIHOLDINGS CALIFORNIA INSURED FUND; MUNIHOLDINGS CALIFORNIA INSURED FUND II INC/; MUNIHOLDINGS CALIFORNIA FUND INC/"
+0001034665,"BLACKROCK MUNIHOLDINGS FUND, INC.",MHD,cef,True,True,True,alive,,,,0,,,2026-10-14,BLACKROCK MUNIHOLDINGS FUND INC; MUNIHOLDINGS FUND INC
+0001053988,"BLACKROCK MUNIHOLDINGS NEW JERSEY QUALITY FUND, INC.",MUJ,cef,True,True,True,alive,,,,0,,,2026-10-14,"BLACKROCK MUNIHOLDINGS NEW JERSEY INSURED FUND, INC.; MUNIHOLDINGS NEW JERSEY INSURED FUND INC"
+0000890393,"BLACKROCK MUNIYIELD MICHIGAN QUALITY FUND, INC.",MIY,cef,True,True,True,alive,,,,0,,,2026-10-14,"BLACKROCK MUNIYIELD MICHIGAN INSURED FUND, INC.; MUNIYIELD MICHIGAN INSURED FUND INC"
+0000882150,"BLACKROCK MUNIYIELD NEW YORK QUALITY FUND, INC.",MYN,cef,True,True,True,alive,,,,0,,,2026-10-14,"BLACKROCK MUNIYIELD NEW YORK INSURED FUND, INC.; MUNIYIELD NEW YORK INSURED FUND INC"
+0000891038,BLACKROCK MUNIYIELD PENNSYLVANIA QUALITY FUND,MPA,cef,True,True,True,alive,,,,0,,,2026-10-14,BLACKROCK MUNIYIELD PENNSYLVANIA INSURED FUND; BLACKROCK MUNIYIELD INSURED PENNSYLVANIA FUND; BLACKROCK MUNIYIELD PENNSYLVANIA FUND; MUNIYIELD PENNSYLVANIA FUND
+0000883412,"BLACKROCK MUNIYIELD QUALITY FUND III, INC.",MYI,cef,True,True,True,alive,,,,0,,,2026-10-14,"BLACKROCK MUNIYIELD QUALITY FUND III, INC; BLACKROCK MUNIYIELD INSURED FUND, INC; MUNIYIELD INSURED FUND INC"
+0000890196,"BLACKROCK MUNIYIELD QUALITY FUND, INC.",MQY,cef,True,True,True,alive,,,,0,,,2026-10-14,BLACKROCK MUNIYIELD QUALITY FUND INC; MUNIYIELD QUALITY FUND INC
+0001169034,BLACKROCK VIRGINIA MUNICIPAL BOND TRUST,BHV,cef,True,True,True,alive,,,,0,,,2026-10-14,
+0001057861,BNY MELLON HIGH YIELD STRATEGIES FUND,DHF,cef,True,True,True,alive,,,,0,,,2026-11-24,DREYFUS HIGH YIELD STRATEGIES FUND
+0000855887,"BNY MELLON STRATEGIC MUNICIPAL BOND FUND, INC.",DSM,cef,True,True,True,alive,,,,0,,,2026-10-27,"DREYFUS STRATEGIC MUNICIPAL BOND FUND, INC.; DREYFUS STRATEGIC MUNICIPAL BOND FUND INC"
+0000818972,"BNY MELLON STRATEGIC MUNICIPALS, INC.",LEO,cef,True,True,True,alive,,,,0,,,2026-11-24,"DREYFUS STRATEGIC MUNICIPALS, INC.; DREYFUS STRATEGIC MUNICIPALS INC"
+0001565381,"BNY Mellon Municipal Bond Infrastructure Fund, Inc.",DMB,cef,True,True,True,alive,,,,0,,,2026-11-03,"Dreyfus Municipal Bond Infrastructure Fund, Inc.; Dreyfus Municipal Infrastructure Fund, Inc."
+0001832871,BlackRock 2037 Municipal Target Term Trust,BMN,cef,True,True,False,alive,,,,0,,,2026-11-25,BlackRock 2040 Municipal Target Term Trust
+0001809541,BlackRock Capital Allocation Term Trust,BCAT,cef,True,True,False,alive,,,,0,,,2026-11-25,BlackRock Capital Allocation Trust
+0001864843,BlackRock ESG Capital Allocation Term Trust,ECAT,cef,True,True,False,alive,,,,0,,,2026-11-25,BlackRock ESG Capital Allocation Trust
+0001306550,BlackRock Energy & Resources Trust,BGR,cef,True,True,True,alive,,,,0,,,2026-11-25,BlackRock Global Energy & Resources Trust
+0001332283,BlackRock Enhanced Equity Dividend Trust,BDJ,cef,True,True,True,alive,,,,0,,,2026-11-25,BlackRock Enhanced Dividend Achievers Trust
+0001320375,BlackRock Enhanced Global Dividend Trust,BOE,cef,True,True,True,alive,,,,0,,,2026-11-25,BlackRock Global Opportunities Equity Trust
+0001393299,BlackRock Enhanced International Dividend Trust,BGY,cef,True,True,True,alive,,,,0,,,2026-11-25,BlackRock International Growth & Income Trust
+0001278895,"BlackRock Enhanced Large Cap Core Fund, Inc.",CII,cef,True,True,True,alive,,,,0,,,2026-11-25,"BLACKROCK ENHANCED CAPITAL & INCOME FUND, INC.; BLACKROCK ENHANCED CAPITAL & INCOME FUND, INC; BLACKROCK CAPITAL & INCOME STRATEGIES FUND INC; CAPITAL & INCOME STRATEGIES FUND INC"
+0001785971,BlackRock Health Sciences Term Trust,BMEZ,cef,True,True,False,alive,,,,0,,,2026-11-25,BlackRock Health Sciences Trust II
+0001314966,BlackRock Health Sciences Trust,BME,cef,True,True,True,alive,,,,0,,,2026-11-25,
+0001343793,BlackRock Long-Term Municipal Advantage Trust,BTA,cef,True,False,True,alive,,,,0,2026-11-19,2026-02-23,2026-10-14,BlackRock Municipal Advantage Income Trust
+0001562818,BlackRock Multi-Sector Income Trust,BIT,cef,True,True,True,alive,,,,0,,,2026-11-25,BlackRock Fixed Income Strategic Opportunities
+0001528437,BlackRock Municipal 2030 Target Term Trust,BTT,cef,True,True,True,alive,,,,0,,,2026-10-14,BlackRock Municipal Target Term Trust; BlackRock Municipal 2027 Term Trust
+0001506289,BlackRock Resources & Commodities Strategy Trust,BCX,cef,True,False,True,alive,,,,0,,,2026-11-25,
+0001768666,BlackRock Science & Technology Term Trust,BSTZ,cef,True,True,False,alive,,,,0,,,2026-11-25,BlackRock Science & technology Trust II; BlackRock Science & Technology Trust II
+0001616678,BlackRock Science & Technology Trust,BST,cef,True,True,True,alive,,,,0,,,2026-11-25,
+0001493683,BlackRock Taxable Municipal Bond Trust,BBN,cef,True,True,True,alive,,,,0,,,2026-11-25,BlackRock Build America Bond Trust
+0001836057,BlackRock Technology & Private Equity Term Trust,BTX,cef,True,True,False,alive,,,,0,,,2026-11-25,BlackRock Innovation & Growth Term Trust; BlackRock Innovation & Growth Trust
+0001528988,"BlackRock Utilities, Infrastructure & Power Opportunities Trust",BUI,cef,True,True,True,alive,,,,0,,,2026-11-25,BlackRock Utility & Infrastructure Trust
+0001504234,Blackstone Long-Short Credit Income Fund,BGX,cef,True,True,True,alive,,,,0,,,2026-11-25,Blackstone / GSO Long-Short Credit Income Fund; Blackstone / GSO Dynamic Credit Income Fund
+0001486298,Blackstone Senior Floating Rate 2027 Term Fund,BSL,cef,True,True,True,alive,,,,0,,,2026-11-25,Blackstone Senior Floating Rate Term Fund; Blackstone / GSO Senior Floating Rate Term Fund
+0001546429,Blackstone Strategic Credit 2027 Term Fund,BGB,cef,True,True,True,alive,,,,0,,,2026-11-25,Blackstone Strategic Credit Fund; Blackstone / GSO Strategic Credit Fund
+0001551047,Bluerock Private Real Estate Fund,BPRE,cef,True,True,True,alive,,,,0,,,2026-11-30,Bluerock Total Income (plus) Real Estate Fund; Total Income (plus) Real Estate Fund; Bluerock Total Alternatives Real Estate Fund
+0001504545,BrandywineGLOBAL-Global Income Opportunities Fund Inc,BWG,cef,True,True,True,alive,,,,0,,,2026-09-23,Legg Mason BW Global Income Opportunities Fund Inc.
+0001655099,Brookfield Real Assets Income Fund Inc.,RA,cef,True,True,False,alive,,,,0,,,2026-11-25,
+0001222719,CALAMOS CONVERTIBLE & HIGH INCOME FUND,CHY,cef,True,True,True,alive,,,,0,,,2026-09-29,
+0001171471,CALAMOS CONVERTIBLE OPPORTUNITIES & INCOME FUND,CHI,cef,True,True,True,alive,,,,0,,,2026-09-29,
+0001285650,CALAMOS GLOBAL TOTAL RETURN FUND,CGO,cef,True,True,True,alive,,,,0,,,2026-09-29,
+0001275214,CALAMOS STRATEGIC TOTAL RETURN FUND,CSQ,cef,True,True,True,alive,,,,0,,,2026-09-29,
+0001268884,CBRE GLOBAL REAL ESTATE INCOME FUND,IGR,cef,True,True,True,alive,,,,0,,,2026-11-23,CBRE CLARION GLOBAL REAL ESTATE INCOME FUND; ING CLARION GLOBAL REAL ESTATE INCOME FUND
+0000860489,"CENTRAL & EASTERN EUROPE FUND, INC.",CEE,cef,True,True,True,alive,,,,0,,,2026-08-31,"CENTRAL EUROPE, RUSSIA & TURKEY FUND, INC.; CENTRAL EUROPE & RUSSIA FUND, INC.; CENTRAL EUROPE & RUSSIA FUND INC; CENTRAL EUROPEAN EQUITY FUND INC /MD/; FUTURE GERMANY FUND INC"
+0000018748,CENTRAL SECURITIES CORP,CET,cef,True,False,True,alive,,,,0,,,2026-11-23,
+0001275617,COHEN & STEERS INFRASTRUCTURE FUND INC,UTF,cef,True,True,True,alive,,,,0,,,2026-11-27,COHEN & STEERS SELECT UTILITY FUND INC
+0001157842,COHEN & STEERS QUALITY INCOME REALTY FUND INC,RQI,cef,True,True,True,alive,,,,0,,,2026-11-27,COHEN & STEERS INCOME REALTY FUND INC
+0001224450,COHEN & STEERS REIT & PREFERRED & INCOME FUND INC,RNP,cef,True,True,True,alive,,,,0,,,2026-11-27,COHEN & STEERS REIT & PREFERRED INCOME FUND INC; COHEN & STEERS REIT & PREFERRED BALANCED INCOME FUND INC
+0000891290,COHEN & STEERS TOTAL RETURN REALTY FUND INC,RFI,cef,True,True,True,alive,,,,0,,,2026-11-27,
+0000033934,CORNERSTONE TOTAL RETURN FUND INC,CRF,cef,True,True,True,alive,,,,0,,,2026-11-20,EIS FUND INC; EXCELSIOR INCOME SHARES INC
+0001602584,Calamos Dynamic Convertible & Income Fund,CCD,cef,True,True,True,alive,,,,0,,,2026-09-29,
+0001396277,Calamos Global Dynamic Income Fund,CHW,cef,True,True,True,alive,,,,0,,,2026-09-29,Calamos Global Diversified Income & Opportunities Fund
+0001717457,Calamos Long/Short Equity & Dynamic Income Trust,CPZ,cef,True,True,False,alive,,,,0,,,2026-09-29,Calamos Long/Short Equity & Dynamic Income Term Trust; Calamos Long/Short Equity & Income 2028 Term Trust; Calamos Long/Short Equity Income 2028 Term Trust
+0001517518,ClearBridge Energy Midstream Opportunity Fund Inc.,EMO,cef,True,True,True,alive,,,,0,,,2026-10-26,ClearBridge Energy MLP Opportunity Fund Inc.
+0001288795,Clough Global Dividend & Income Fund,GLV,cef,True,True,True,alive,,,,0,,,2026-09-28,Clough Dividend & Income Fund; Clough Global Allocation Fund; Clough Global Opportunities Fund
+0001316463,Clough Global Equity Fund,GLQ,cef,True,True,True,alive,,,,0,,,2026-09-28,
+0001350869,Clough Global Opportunities Fund,GLO,cef,True,True,True,alive,,,,0,,,2026-09-28,
+0001375340,"Cohen & Steers Closed-End Opportunity Fund, Inc.",FOF,cef,True,True,True,alive,,,,0,,,2026-11-27,
+0001548717,"Cohen & Steers Ltd Duration Preferred & Income Fund, Inc.",LDP,cef,True,True,True,alive,,,,0,,,2026-11-27,"Cohen & Steers Low Duration Preferred Income Fund, Inc."
+0001866874,Cohen & Steers Real Estate Opportunities & Income Fund,RLTY,cef,True,True,False,alive,,,,0,,,2026-11-27,Cohen & Steers Real Estate Opportunities Income Fund
+0001498612,"Cohen & Steers Select Preferred & Income Fund, Inc.",PSF,cef,True,True,True,alive,,,,0,,,2026-11-27,
+0001793882,Cohen & Steers Tax-Advantaged Preferred Securities & Income Fund,PTA,cef,True,True,False,alive,,,,0,,,2026-09-29,
+0001471420,"Columbia Seligman Premium Technology Growth Fund, Inc.",STK,cef,True,True,True,alive,,,,0,,,2026-11-24,"Seligman Premium Technology Growth Fund, Inc."
+0000814083,"Cornerstone Strategic Investment Fund, Inc.",CLM,cef,True,True,True,alive,,,,0,,,2026-11-20,CORNERSTONE STRATEGIC VALUE FUND INC; CORNERSTONE STRATEGIC VALUE FUND INC/ NEW; CLEMENTE STRATEGIC VALUE FUND INC; CLEMENTE GLOBAL GROWTH FUND INC
+0000806628,DNP SELECT INCOME FUND INC,DNP,cef,True,True,True,alive,,,,0,,,2026-09-29,DUFF & PHELPS UTILITIES INCOME INC
+0000879535,DTF TAX-FREE INCOME 2028 TERM FUND INC,DTF,cef,True,True,True,alive,,,,0,,,2026-09-29,DTF TAX-FREE INCOME INC; DUFF & PHELPS UTILITIES TAX FREE INCOME INC
+0000839533,DWS MUNICIPAL INCOME TRUST,KTF,cef,True,False,True,alive,,,,0,,2026-11-20,2026-10-26,DEUTSCHE MUNICIPAL INCOME TRUST; SCUDDER MUNICIPAL INCOME TRUST; KEMPER MUNICIPAL INCOME TRUST
+0001523289,Destra Multi-Alternative Fund,DMA,cef,True,True,True,alive,,,,0,,,2026-11-27,Multi-Strategy Growth & Income Fund
+0001566388,DoubleLine Income Solutions Fund,DSL,cef,True,True,True,alive,,,,0,,,2026-11-30,
+0001525201,DoubleLine Opportunistic Credit Fund,DBL,cef,True,True,True,alive,,,,0,,,2026-11-30,
+0001788399,DoubleLine Yield Opportunities Fund,DLY,cef,True,True,False,alive,,,,0,,,2026-11-30,
+0001515671,Duff & Phelps Utility & Infrastructure Fund Inc.,DPG,cef,True,True,True,alive,,,,0,,,2026-09-29,Duff & Phelps Global Utility Income Fund Inc.; Duff & Phelps Global Utility & Midstream Energy Income Fund Inc.
+0000850027,"EAGLE CAPITAL GROWTH FUND, INC.",GRF,cef,True,False,True,alive,,,,0,,,2026-10-27,NAIC GROWTH FUND INC
+0000793040,ELLSWORTH GROWTH & INCOME FUND LTD,ECF,cef,True,True,True,alive,,,,0,,,2026-11-30,ELLSWORTH FUND LTD; ELLSWORTH CONVERTIBLE GROWTH & INCOME FUND INC
+0000791718,"EUROPEAN EQUITY FUND, INC / MD",EEA,cef,True,True,True,alive,,,,0,,,2026-11-25,GERMANY FUND INC
+0001604174,Eagle Point Credit Co,"ECC,ECCC,ECC-PD,ECCU,ECCV",cef,True,False,True,alive,,,,0,,2026-05-08,2026-11-25,Eagle Point Credit Co Inc.; Eagle Point Credit Co LLC
+0001074692,Eaton Vance California Municipal Income Trust,CEV,cef,True,True,True,alive,,,,0,,,2026-10-26,
+0001300391,Eaton Vance Enhanced Equity Income Fund,EOI,cef,True,True,True,alive,,,,0,,,2026-11-27,
+0001308335,Eaton Vance Enhanced Equity Income Fund II,EOS,cef,True,True,True,alive,,,,0,,,2026-11-25,
+0001288992,Eaton Vance Floating-Rate Income Trust,EFT,cef,True,True,True,alive,,,,0,,,2026-10-26,
+0001222922,Eaton Vance Ltd Duration Income Fund,EVV,cef,True,True,True,alive,,,,0,,,2026-11-27,EATON VANCE LIMITED DURATION INCOME FUND
+0001176984,Eaton Vance Municipal Bond Fund,EIM,cef,True,True,True,alive,,,,0,,,2026-11-27,EATON VANCE INSURED MUNICIPAL BOND FUND
+0001563696,Eaton Vance Municipal Income 2028 Term Trust,ETX,cef,True,True,True,alive,,,,0,,,2026-09-28,Eaton Vance Municipal Income Term Trust
+0001074540,Eaton Vance Municipal Income Trust,EVN,cef,True,True,True,alive,,,,0,,,2026-10-26,
+0001454741,Eaton Vance National Municipal Opportunities Trust,EOT,cef,True,True,True,alive,,,,0,,,2026-11-27,Eaton Vance National Municipal Trust
+0001395325,Eaton Vance Risk-Managed Diversified Equity Income Fund,ETJ,cef,True,True,True,alive,,,,0,,,2026-11-25,Eaton Vance Risk-Managed Equity Income Fund
+0001258623,Eaton Vance Senior Floating-Rate Trust,EFR,cef,True,True,True,alive,,,,0,,,2026-09-29,EATON VANCE SENIOR FLOATING RATE TRUST; EATON VANCE SENIOR FLOATING RATE FUND
+0001070732,Eaton Vance Senior Income Trust,EVF,cef,True,True,True,alive,,,,0,,,2026-11-25,
+0001287498,Eaton Vance Short Duration Diversified Income Fund,EVG,cef,True,True,True,alive,,,,0,,,2026-09-29,EATON VANCE LOW DURATION DIVERSIFIED INCOME FUND
+0001253327,Eaton Vance Tax-Advantaged Dividend Income Fund,EVT,cef,True,True,True,alive,,,,0,,,2026-09-29,EATON VANCE TAX ADVANTAGED DIVIDEND INCOME FUND
+0001270523,Eaton Vance Tax-Advantaged Global Dividend Income Fund,ETG,cef,True,True,True,alive,,,,0,,,2026-09-29,EATON VANCE TAX ADVANTAGED GLOBAL DIVIDEND INCOME FUND; EATON VANCE TAX ADVANTAGED GLOBAL DIVIDEN INCOME FUND
+0001281926,Eaton Vance Tax-Advantaged Global Dividend Opportunities Fund,ETO,cef,True,False,True,alive,,,,0,,,2026-09-29,EATON VANCE TAX ADVANTAGED GLOBAL DIVIDEND OPPORTUNITIES FUN
+0001308927,Eaton Vance Tax-Managed Buy-Write Income Fund,ETB,cef,True,True,True,alive,,,,0,,,2026-11-25,Eaton Vance Tax-Managed BuyWrite Income Fund
+0001322436,Eaton Vance Tax-Managed Buy-Write Opportunities Fund,ETV,cef,True,True,True,alive,,,,0,,,2026-11-25,
+0001340736,Eaton Vance Tax-Managed Diversified Equity Income Fund,ETY,cef,True,True,True,alive,,,,0,,,2026-09-29,Eaton Vance Tax-Managed Premium & Dividend Income Fund
+0001322435,Eaton Vance Tax-Managed Global Buy-Write Opportunities Fund,ETW,cef,True,True,True,alive,,,,0,,,2026-11-25,
+0001379438,Eaton Vance Tax-Managed Global Diversified Equity Income Fund,EXG,cef,True,True,True,alive,,,,0,,,2026-09-29,
+0001291334,FIRST TRUST ENHANCED EQUITY INCOME FUND,FFA,cef,True,True,True,alive,,,,0,,,2026-11-24,First Trust/Fiduciary Asset Management Covered Call Fund
+0001810523,FIRST TRUST HIGH YIELD OPPORTUNITIES 2027 TERM FUND,FTHY,cef,True,True,False,alive,,,,0,,,2026-10-26,
+0001319183,FIRST TRUST MORTGAGE INCOME FUND,FMY,cef,True,True,True,alive,,,,0,,,2026-09-24,FIRST TRUST/FIDAC MORTGAGE INCOME FUND
+0000868578,FLAHERTY & CRUMRINE PREFERRED & INCOME FUND INC,PFD,cef,True,True,True,alive,,,,0,,,2026-10-28,FLAHERTY & CRUMRINE PREFERRED INCOME FUND INC; PREFERRED INCOME FUND INC
+0001245648,FLAHERTY & CRUMRINE TOTAL RETURN FUND INC,FLC,cef,True,True,True,alive,,,,0,,,2026-10-28,FLAHERTY & CRUMRINE/CLAYMORE TOTAL RETURN FUND INC
+0001233087,FRANKLIN LTD DURATION INCOME TRUST,FTF,cef,True,True,True,alive,,,,0,,,2026-11-25,FRANKLIN TEMPLETON LTD DURATION INCOME TRUST; FRANKLIN TEMPLETON LIMITED DURATION INCOME TRUST; FRANKLIN TEMPLETON STRATEGIC INCOME TRUST
+0000844790,FRANKLIN MANAGED MUNICIPAL INCOME TRUST,PMM,cef,True,True,True,alive,,,,0,,,2026-09-25,PUTNAM MANAGED MUNICIPAL INCOME TRUST
+0000830622,FRANKLIN MASTER INTERMEDIATE INCOME TRUST,PIM,cef,True,True,True,alive,,,,0,,,2026-11-30,PUTNAM MASTER INTERMEDIATE INCOME TRUST
+0000900422,FRANKLIN MUNICIPAL OPPORTUNITIES TRUST,PMO,cef,True,True,True,alive,,,,0,,,2026-09-25,PUTNAM MUNICIPAL OPPORTUNITIES TRUST
+0000827773,FRANKLIN PREMIER INCOME TRUST,PPT,cef,True,True,True,alive,,,,0,,,2026-10-13,PUTNAM PREMIER INCOME TRUST
+0000833040,FRANKLIN UNIVERSAL TRUST,FT,cef,True,True,True,alive,,,,0,,,2026-11-09,
+0001568194,FS Credit Opportunities Corp.,FSCO,cef,True,True,True,alive,,,,0,,,2026-11-23,FS Global Credit Opportunities Fund
+0002065812,FS Specialty Lending Fund,FSSL,cef,True,True,False,alive,,,,0,,,2026-11-23,New FS Specialty Lending Fund
+0001199004,Federated Hermes Premier Municipal Income Fund,FMN,cef,True,True,True,alive,,,,0,,,2026-10-27,FEDERATED PREMIER MUNICIPAL INCOME FUND; FEDERATED MUNICIPAL INCOME FUND
+0001567569,First Trust Intermediate Duration Preferred & Income Fund,FPF,cef,True,True,True,alive,,,,0,,,2026-09-24,First Trust Intermediate Duration Preferred & Income Trust
+0001559991,Flaherty & Crumrine Dynamic Preferred & Income Fund Inc,DFP,cef,True,True,True,alive,,,,0,,,2026-10-28,Flaherty & Crumrine Preferred & Income Allocation Fund Inc
+0000882071,Flaherty & Crumrine PREFERRED & INCOME OPPORTUNITY FUND INC,PFO,cef,True,True,True,alive,,,,0,,,2026-10-28,Flaherty & Crumrine PREFERRED INCOME OPPORTUNITY FUND INC; PREFERRED INCOME OPPORTUNITY FUND INC
+0001174164,Flaherty & Crumrine PREFERRED & INCOME SECURITIES FUND INC,FFC,cef,True,True,True,alive,,,,0,,,2026-10-28,Flaherty & Crumrine PREFERRED SECURITIES INCOME FUND INC; Flaherty & Crumrine/CLAYMORE PREFERRED SECURITIES INCOME FUND INC; F&C/CLAYMORE PREFERRED SECURITIES INCOME FUND INC; C F&C PREFERRED SECURITI
+0000845611,GABELLI CONVERTIBLE & INCOME SECURITIES FUND INC,GCV,cef,True,True,True,alive,,,,0,,2019-11-18,2026-11-30,GABELLI CONVERTIBLE SECURITIES FUND INC /DE; GABELLI SERIES FUNDS INC
+0001260729,GABELLI DIVIDEND & INCOME TRUST,GDV,cef,True,True,True,alive,,,,0,,2022-01-31,2026-11-30,
+0000794685,GABELLI EQUITY TRUST INC,GAB,cef,True,True,True,alive,,,,0,,2022-01-31,2026-11-30,
+0001282957,GABELLI GLOBAL UTILITY & INCOME TRUST,GLU,cef,True,True,True,alive,,,,0,,,2026-11-30,
+0000921671,GABELLI MULTIMEDIA TRUST INC.,GGT,cef,True,True,True,alive,,,,0,,2019-12-26,2026-11-30,GABELLI GLOBAL MULTIMEDIA TRUST INC
+0001080720,GABELLI UTILITY TRUST,GUT,cef,True,True,True,alive,,,,0,,2022-01-31,2026-11-30,GABELLI UTILITY FUND
+0001313510,"GAMCO Global Gold, Natural Resources & Income Trust",GGN,cef,True,True,True,alive,,,,0,,,2026-11-30,"GAMCO Global Gold, Natural Resources & Income Trust by Gabelli; Gabelli Global Gold, Natural Resources & Income Trust"
+0001438893,"GAMCO Natural Resources, Gold & Income Trust",GNT,cef,True,True,True,alive,,,,0,,,2026-11-30,"GAMCO Natural Resources, Gold & Income Trust by Gabelli; Gabelli Natural Resources, Gold & Income Trust"
+0001378701,GDL FUND,GDL,cef,True,True,True,alive,,,,0,,2025-04-29,2026-11-30,Gabelli Global Deal Fund
+0000040417,GENERAL AMERICAN INVESTORS CO INC,GAM,cef,True,True,True,alive,,,,0,,,2026-11-02,
+0001380936,GUGGENHEIM STRATEGIC OPPORTUNITIES FUND,GOF,cef,True,True,True,alive,,,,0,,,2026-10-30,Claymore/Guggenheim Strategic Opportunities Fund; CLAYMORE/GUGGENHEIM STRATEGIC OPPORTUNITIES FUND; Claymore Strategic Opportunities Fund
+0001585855,Gabelli Global Small & Mid Cap Value Trust,GGZ,cef,True,True,True,alive,,,,0,,2022-02-28,2026-11-30,
+0001391437,Gabelli Healthcare & WellnessRx Trust,GRX,cef,True,True,True,alive,,,,0,,2020-12-28,2026-11-30,Gabelli Global Healthcare & WellnessRx Trust
+0001864208,Guggenheim Active Allocation Fund,GUG,cef,True,True,False,alive,,,,0,,,2026-10-30,
+0001495825,Guggenheim Taxable Municipal Bond & Investment Grade Debt Trust,GBAB,cef,True,True,True,alive,,,,0,,,2026-10-30,Guggenheim Taxable Municipal Managed Duration Trust; Guggenheim Build America Bonds Managed Duration Trust
+0000810943,HIGH INCOME SECURITIES FUND,PCF,cef,True,True,True,alive,,,,0,,,2026-11-13,PUTNAM HIGH INCOME SECURITIES FUND; PUTNAM HIGH INCOME BOND FUND; PUTNAM HIGH BOND FUND; PUTNAM HIGH INCOME CONVERTIBLE & BOND FUND
+0001622148,HIGHLAND GLOBAL ALLOCATION FUND,HGLB,cef,True,True,False,alive,,,,0,,,2026-11-30,
+0001710680,HIGHLAND OPPORTUNITIES & INCOME FUND,HFRO,cef,True,True,False,alive,,,,0,,,2026-11-30,HIGHLAND INCOME FUND\MA; HIGHLAND FLOATING RATE OPPORTUNITIES FUND; HIGHLAND FLOATING RATE OPPORTUNITIES FUND II
+0000880406,"Herzfeld Credit Income Fund, Inc",HERZ,cef,True,False,True,alive,,,,0,,,2026-11-30,HERZFELD CARIBBEAN BASIN FUND INC
+0000908993,Invesco Advantage Municipal Income Trust II,VKI,cef,True,True,True,alive,,,,0,,,2026-11-06,Invesco Van Kampen Advantage Municipal Income Trust II; VAN KAMPEN ADVANTAGE MUNICIPAL INCOME TRUST II; VAN KAMPEN AMERICAN CAPITAL ADVANTAGE MUNICIPAL INCOME TR II; VAN KAMPEN MERRITT ADVANTAGE MUNIC
+0000005094,Invesco Bond Fund,VBF,cef,True,True,True,alive,,,,0,,,2026-11-06,Invesco Van Kampen Bond Fund; VAN KAMPEN BOND FUND; VAN KAMPEN AMERICAN CAPITAL BOND FUND; VAN KAMPEN AMERICAN CAPITAL BOND FUND INC; AMERICAN CAPITAL BOND FUND INC
+0000895531,Invesco California Value Municipal Income Trust,VCV,cef,True,True,True,alive,,,,0,,,2026-11-06,Invesco Van Kampen California Value Municipal Income Trust; VAN KAMPEN CALIFORNIA VALUE MUNICIPAL INCOME TRUST; VAN KAMPEN AMERICAN CAPITAL CALIFORNIA VALUE MUNIC INC TRUST; VAN KAMPEN MERRITT CALIFOR
+0000846671,Invesco High Income Trust II,VLT,cef,True,True,True,alive,,,,0,,,2026-11-06,Invesco Van Kampen High Income Trust II; VAN KAMPEN HIGH INCOME TRUST II; VAN KAMPEN AMERICAN CAPITAL LIMITED TERM HIGH INCOME; VAN KAMPEN MERRITT LIMITED TERM HIGH INCOME TRUST
+0000835333,Invesco Municipal Income Opportunities Trust,OIA,cef,True,True,True,alive,,,,0,,,2026-11-06,MORGAN STANLEY MUNICIPAL INCOME OPPORTUNITIES TRUST; MSDW MUNICIPAL INCOME OPPORTUNITIES TRUST; MUNICIPAL INCOME OPPORTUNITIES TRUST/MA
+0000884152,Invesco Municipal Opportunity Trust,VMO,cef,True,True,True,alive,,,,0,,,2026-11-06,Invesco Van Kampen Municipal Opportunity Trust; VAN KAMPEN MUNICIPAL OPPORTUNITY TRUST; VAN KAMPEN AMERICAN CAPITAL MUNICIPAL OPPORTUNITY TRUST; VAN KAMPEN MERRITT MUNICIPAL OPPORTUNITY TRUST
+0000877463,Invesco Municipal Trust,VKQ,cef,True,True,True,alive,,,,0,,,2026-11-06,Invesco Van Kampen Municipal Trust; VAN KAMPEN MUNICIPAL TRUST; VAN KAMPEN AMERICAN CAPITAL MUNICIPAL TRUST; VAN KAMPEN MERRITT MUNICIPAL TRUST
+0000895528,Invesco Pennsylvania Value Municipal Income Trust,VPV,cef,True,True,True,alive,,,,0,,,2026-11-06,Invesco Van Kampen Pennsylvania Value Municipal Income Trust; VAN KAMPEN PENNSYLVANIA VALUE MUNICIPAL INCOME TRUST; VAN KAMPEN AMERICAN CAPITAL PENNSYLVANIA VALUE MUNIC INCO TR; VAN KAMPEN AMERICAN CA
+0000885125,Invesco Quality Municipal Income Trust,IQI,cef,True,True,True,alive,,,,0,,,2026-11-06,MORGAN STANLEY QUALITY MUNICIPAL INCOME TRUST; MORGAN STANLEY DEAN WITTER QUALITY MUNICIPAL INCOME TRUST; INTERCAPITAL QUALITY MUNICIPAL INCOME TRUST
+0001059386,Invesco Senior Income Trust,VVR,cef,True,True,True,alive,,,,0,,,2026-11-06,Invesco Van Kampen Senior Income Trust; VAN KAMPEN SENIOR INCOME TRUST; VAN KAMPEN AMERICAN CAPITAL SENIOR INCOME TRUST
+0000880892,Invesco Trust for Investment Grade Municipals,VGM,cef,True,True,True,alive,,,,0,,,2026-11-06,Invesco Van Kampen Trust for Investment Grade Municipals; VAN KAMPEN TRUST FOR INVESTMENT GRADE MUNICIPALS; VAN KAMPEN TRUST FOR INVSTMENT GRADE MUNICIPALS; VAN KAMPEN AMERICAN CAPITAL TR FOR INVSTMNT
+0000883265,Invesco Trust for Investment Grade New York Municipals,VTN,cef,True,True,True,alive,,,,0,,,2026-11-06,Invesco Van Kampen Trust for Investment Grade New York Municipals; VAN KAMPEN TRUST FOR INVESTMENT GRADE NEW YORK MUNICIPALS; VAN KAMPEN AMERICAN CAPITAL TRUST FOR INVT GRADE NEW YORK MU; VAN KAMPEN M
+0000885601,Invesco Value Municipal Income Trust,IIM,cef,True,True,True,alive,,,,0,,,2026-11-06,Invesco Insured Municipal Income Trust; MORGAN STANLEY INSURED MUNICIPAL INCOME TRUST; MORGAN STANLEY  INSURED MUNICIPAL INCOME TRUST; MORGAN STANLEY DEAN WITTER INSURED MUNICIPAL INCOME TRUST; INTERC
+0000859796,JAPAN SMALLER CAPITALIZATION FUND INC,JOF,cef,True,False,True,alive,,,,0,,,2026-11-04,JAPAN OTC EQUITY FUND INC
+0000925683,JOHN HANCOCK FINANCIAL OPPORTUNITIES FUND,BTO,cef,True,True,True,alive,,,,0,,,2026-11-25,JOHN HANCOCK BANK & THRIFT OPPORTUNITY FUND; HANCOCK JOHN BANK & THRIFT OPPORTUNITY FUND
+0000759866,JOHN HANCOCK INCOME SECURITIES TRUST,JHS,cef,True,True,True,alive,,,,0,,,2026-09-25,HANCOCK JOHN INCOME SECURITIES TRUST /MA
+0000759828,JOHN HANCOCK INVESTORS TRUST,JHI,cef,True,True,True,alive,,,,0,,,2026-09-25,HANCOCK JOHN INVESTORS TRUST
+0001176199,JOHN HANCOCK PREFERRED INCOME FUND,HPI,cef,True,True,True,alive,,,,0,,,2026-10-06,JOHN HANCOCK PREFERRED EQUITY
+0001189740,JOHN HANCOCK PREFERRED INCOME FUND II,HPF,cef,True,True,True,alive,,,,0,,,2026-10-06,
+0001215913,JOHN HANCOCK PREFERRED INCOME FUND III,HPS,cef,True,True,True,alive,,,,0,,,2026-10-06,
+0000855886,JOHN HANCOCK PREMIUM DIVIDEND FUND,PDT,cef,True,True,True,alive,,,,0,,,2026-09-25,HANCOCK JOHN PATRIOT PREMIUM DIVIDEND FUND II; HANCOCK JOHN PATRIOT PREMIUM DIVIDEND FUND 11; PATRIOT PREMIUM DIVIDEND FUND II
+0001260041,JOHN HANCOCK TAX-ADVANTAGED DIVIDEND INCOME FUND,HTD,cef,True,True,True,alive,,,,0,,,2026-09-25,JOHN HANCOCK PREFERRED & EQUITY INCOME FUND
+0001496749,John Hancock Diversified Income Fund,HEQ,cef,True,True,True,alive,,,,0,,,2026-11-25,John Hancock Hedged Equity & Income Fund
+0001515940,KKR Income Opportunities Fund,KIO,cef,True,True,True,alive,,,,0,,,2026-09-29,KKR Alternative Income Opportunities Fund; KKR Global Credit Opportunities Fund
+0000748691,KOREA FUND INC,KF,cef,True,True,True,alive,,,,0,,,2026-11-24,
+0001293613,"Kayne Anderson Energy Infrastructure Fund, Inc.",KYN,cef,True,True,True,alive,,,,0,,2020-02-14,2026-10-29,Kayne Anderson MLP/Midstream Investment Co; Kayne Anderson MLP Investment CO; Kayne Anderson Midstream Investment CO
+0001278211,LAZARD GLOBAL TOTAL RETURN & INCOME FUND INC,LGI,cef,True,True,True,alive,,,,0,,,2026-11-30,
+0000799195,LIBERTY ALL STAR EQUITY FUND,USA,cef,True,True,True,alive,,,,0,,,2026-11-25,
+0000786035,LIBERTY ALL STAR GROWTH FUND INC.,ASG,cef,True,True,True,alive,,,,0,,,2026-11-25,LIBERTY ALL STAR GROWTH FUND INC /MD/; ALLMON CHARLES TRUST INC
+0001270131,LMP CAPITAL & INCOME FUND INC.,SCD,cef,True,True,True,alive,,,,0,,,2026-10-26,SALOMON BROTHERS CAPITAL & INCOME FUND INC; SALOMON BROTHERS EQUITY & INCOME FUND INC
+0000863900,MEXICO EQUITY & INCOME FUND INC,MXE,cef,True,True,True,alive,,,,0,,,2026-10-09,
+0000904112,MORGAN STANLEY EMERGING MARKETS DEBT FUND INC,MSD,cef,True,True,True,alive,,,,0,,,2026-11-25,MORGAN STANLEY DEAN WITTER EMERGING MARKETS DEBT FUND INC
+0000916618,"MORGAN STANLEY INDIA INVESTMENT FUND, INC.",IIF,cef,True,True,True,alive,,,,0,,,2026-11-25,MORGAN STANLEY DEAN WITTER INDIA INVESTMENT; MORGAN STANLEY INDIA INVESTMENT FUND INC
+0001368493,"Morgan Stanley China A Share Fund, Inc.",CAF,cef,True,True,True,alive,,,,0,,,2026-11-25,
+0001388141,"Morgan Stanley Emerging Markets Domestic Debt Fund, Inc.",EDD,cef,True,True,True,alive,,,,0,,,2026-09-25,
+0001178839,NEUBERGER MUNICIPAL FUND INC.,NBH,cef,True,True,True,alive,,,,0,,,2026-09-28,NEUBERGER BERMAN MUNICIPAL FUND INC.; NEUBERGER BERMAN INTERMEDIATE MUNICIPAL FUND INC
+0001261166,NEUBERGER REAL ESTATE SECURITIES INCOME FUND INC,NRO,cef,True,True,True,alive,,,,0,,,2026-09-28,NEUBERGER BERMAN REAL ESTATE SECURITIES INCOME FUND INC
+0000858706,NEW GERMANY FUND INC,GF,cef,True,True,True,alive,,,,0,,,2026-11-25,
+0000892992,NUVEEN ARIZONA QUALITY MUNICIPAL INCOME FUND,NAZ,cef,True,True,True,alive,,,,0,,,2026-11-16,NUVEEN ARIZONA PREMIUM INCOME MUNICIPAL FUND; NUVEEN ARIZONA PREMIUM INCOME MUNICIPAL FUND INC
+0001195738,NUVEEN CALIFORNIA AMT-FREE QUALITY MUNICIPAL INCOME FUND,NKX,cef,True,True,True,alive,,,,0,,,2026-11-16,NUVEEN CALIFORNIA AMT-FREE MUNICIPAL INCOME FUND; NUVEEN INSURED CALIFORNIA TAX FREE ADVANTAGE MUNICIPAL FUND
+0000818851,NUVEEN CALIFORNIA MUNICIPAL INCOME FUND,NCA,cef,True,True,True,alive,,,,0,,,2026-11-16,NUVEEN CALIFORNIA MUNICIPAL VALUE FUND; NUVEEN CALIFORNIA MUNICIPAL VALUE FUND INC
+0001276533,NUVEEN FLOATING RATE INCOME FUND,JFR,cef,True,True,True,alive,,,,0,,,2026-10-14,NUVEEN FLOATING RATE INCOME FUND
+0000897419,NUVEEN MASSACHUSETTS QUALITY MUNICIPAL INCOME FUND,NMT,cef,True,True,True,alive,,,,0,,,2026-10-29,NUVEEN MASSACHUSETTS PREMIUM INCOME MUNICIPAL FUND
+0001266585,NUVEEN MUNICIPAL HIGH INCOME OPPORTUNITY FUND,NMZ,cef,True,True,True,alive,,,,0,,,2026-09-25,
+0000830271,NUVEEN MUNICIPAL INCOME FUND INC,NMI,cef,True,True,True,alive,,,,0,,,2026-09-25,
+0000812801,NUVEEN MUNICIPAL VALUE FUND INC,NUV,cef,True,True,True,alive,,,,0,,,2026-09-25,
+0001195739,NUVEEN NEW YORK AMT-FREE QUALITY MUNICIPAL INCOME FUND,NRK,cef,True,True,True,alive,,,,0,,,2026-11-16,NUVEEN NEW YORK AMT-FREE MUNICIPAL INCOME FUND; NUVEEN INSURED NEW YORK TAX FREE ADVANTAGE MUNICIPAL FUND
+0000818850,NUVEEN NEW YORK MUNICIPAL INCOME FUND,NNY,cef,True,True,True,alive,,,,0,,,2026-11-16,NUVEEN NEW YORK MUNICIPAL VALUE FUND; NUVEEN NEW YORK MUNICIPAL VALUE FUND INC
+0001074769,NUVEEN NEW YORK QUALITY MUNICIPAL INCOME FUND,NAN,cef,True,True,True,alive,,,,0,,,2026-11-16,NUVEEN NEW YORK DIVIDEND ADVANTAGE MUNICIPAL FUND; NUVEEN NEW YORK MUNICIPAL ADVANTAGE FUND
+0001158289,NUVEEN REAL ESTATE INCOME FUND,JRS,cef,True,True,True,alive,,,,0,,,2026-11-25,
+0000890119,NUVEEN SELECT MATURITIES MUNICIPAL FUND,NIM,cef,True,True,True,alive,,,,0,,,2026-11-25,
+0000883618,NUVEEN SELECT TAX FREE INCOME PORTFOLIO,NXP,cef,True,True,True,alive,,,,0,,,2026-11-25,
+0000897421,NUVEEN VIRGINIA QUALITY MUNICIPAL INCOME FUND,NPV,cef,True,True,True,alive,,,,0,,,2026-10-29,NUVEEN VIRGINIA PREMIUM INCOME MUNICIPAL FUND
+0001400897,NXG Cushing Midstream Energy Fund,SRV,cef,True,True,True,alive,,,,0,,,2026-10-30,CUSHING MLP & INFRASTRUCTURE TOTAL RETURN FUND; Cushing MLP Total Return Fund
+0001506488,NXG NextGen Infrastructure Income Fund,NXG,cef,True,True,True,alive,,,,0,,,2026-10-30,Cushing NextGen Infrastructure Income Fund; Cushing Renaissance Fund; Cushing MLP Income Fund
+0001855066,NYLIM CBRE Global Infrastructure Megatrends Term Fund,MEGI,cef,True,True,False,alive,,,,0,,,2026-10-26,NYLI CBRE Global Infrastructure Megatrends Term Fund; MainStay CBRE Global Infrastructure Megatrends Term Fund; MainStay CBRE Global Infrastructure Megatrends Fund
+0001518557,NYLIM MacKay DefinedTerm Muni Opportunities Fund,MMD,cef,True,True,True,alive,,,,0,,,2026-10-26,NYLI MacKay DefinedTerm Muni Opportunities Fund; MainStay MacKay DefinedTerm Municipal Opportunities Fund; MainStay DefinedTerm Municipal Opportunities Fund; MainStay DefinedTerm Municipal High Income
+0001562051,Neuberger Energy Infrastructure & Income Fund Inc.,NML,cef,True,True,True,alive,,,,0,,,2026-10-30,Neuberger Berman Energy Infrastructure & Income Fund Inc.; Neuberger Berman MLP & Energy Income Fund Inc.; Neuberger Berman MLP Income Fund Inc.
+0001487610,Neuberger High Yield Strategies Fund Inc.,NHS,cef,True,True,True,alive,,,,0,,,2026-09-28,Neuberger Berman High Yield Strategies Fund Inc.
+0001843181,Neuberger Next Generation Connectivity Fund Inc.,NBXG,cef,True,True,False,alive,,,,0,,,2026-09-28,Neuberger Berman Next Generation Connectivity Fund Inc.; Neuberger Berman 5G Connectivity Fund Inc.
+0001090116,Nuveen AMT-Free Municipal Credit Income Fund,NVG,cef,True,True,True,alive,,,,0,,,2026-09-25,Nuveen Enhanced AMT-Free Municipal Credit Opportunities Fund; NUVEEN DIVIDEND ADVANTAGE MUNICIPAL INCOME FUND; NUVEEN INSURED DIVIDEND ADVANTAGE MUNICIPAL FUND
+0001450445,Nuveen AMT-Free Municipal Value Fund,NUW,cef,True,True,True,alive,,,,0,,,2026-09-25,Nuveen Municipal Value Fund 2
+0001195737,Nuveen AMT-Free Quality Municipal Income Fund,NEA,cef,True,True,True,alive,,,,0,,,2026-09-25,NUVEEN AMT-FREE MUNICIPAL INCOME FUND; NUVEEN INSURED TAX FREE ADVANTAGE MUNICIPAL FUND
+0001074952,Nuveen California Quality Municipal Income Fund,NAC,cef,True,True,True,alive,,,,0,,,2026-11-16,NUVEEN CALIFORNIA DIVIDEND ADVANTAGE MUNICIPAL FUND; NUVEEN CALIFORNIA MUNICIPAL ADVANTAGE FUND
+0001385763,Nuveen Core Equity Alpha Fund,JCE,cef,True,True,True,alive,,,,0,,,2026-11-25,
+0001835068,Nuveen Credit & Impact Bond Fund,NPCT,cef,True,True,False,alive,,,,0,,,2026-11-25,Nuveen Core Plus Impact Fund
+0001227476,Nuveen Credit Strategies Income Fund,JQC,cef,True,True,True,alive,,,,0,,,2026-10-14,Nuveen Multi-Strategy Income & Growth Fund 2; NUVEEN PREFERRED CONVERTIBLE INCOME FUND 2
+0001793129,Nuveen Dynamic Municipal Opportunities Fund,NDMO,cef,True,True,False,alive,,,,0,,,2026-09-25,
+0001615905,Nuveen Global Credit Income Fund,JGH,cef,True,True,True,alive,,,,0,,,2026-11-25,Nuveen Global High Income Fund
+0001607997,Nuveen Minnesota Quality Municipal Income Fund,NMS,cef,True,True,True,alive,,,,0,,,2026-10-29,Nuveen Minnesota Municipal Income Fund
+0001472215,Nuveen Mortgage & Income Fund/MA/,JLS,cef,True,True,True,alive,,,,0,,,2026-11-25,Nuveen Mortgage Opportunity Term Fund
+0001861115,Nuveen Multi-Asset Income Fund,NMAI,cef,True,True,False,alive,,,,0,,,2026-11-25,
+0000838131,Nuveen Multi-Market Income Fund,JMM,cef,True,True,True,alive,,,,0,,,2026-11-25,"Nuveen Multi-Market Income Fund, Inc.; AMERICAN INCOME FUND INC /VA; MENTOR INCOME FUND INC"
+0001137887,Nuveen Municipal Credit Income Fund,NZF,cef,True,True,True,alive,,,,0,,,2026-09-25,Nuveen Enhanced Municipal Credit Opportunities Fund; NUVEEN DIVIDEND ADVANTAGE MUNICIPAL FUND 3
+0001774342,Nuveen Municipal Credit Opportunities Fund,NMCO,cef,True,True,False,alive,,,,0,,,2026-09-25,
+0001608741,Nuveen NASDAQ 100 Dynamic Overwrite Fund,QQQX,cef,True,True,True,alive,,,,0,,,2026-11-25,
+0001216583,Nuveen Preferred & Income Opportunities Fund,JPC,cef,True,True,True,alive,,,,0,,,2026-10-14,Nuveen Preferred Income Opportunities Fund; Nuveen Multi-Strategy Income & Growth Fund; NUVEEN PREFERRED CONVERTIBLE INCOME FUND
+0001083839,Nuveen Quality Municipal Income Fund,NAD,cef,True,True,True,alive,,,,0,,,2026-09-25,NUVEEN DIVIDEND ADVANTAGE MUNICIPAL FUND
+0001539337,Nuveen Real Asset Income & Growth Fund,JRI,cef,True,True,True,alive,,,,0,,,2026-11-25,
+0001338561,Nuveen S&P 500 Dynamic Overwrite Fund,SPXX,cef,True,True,True,alive,,,,0,,,2026-11-25,Nuveen Equity Premium & Growth Fund
+0001478888,Nuveen Taxable Municipal Income Fund,NBB,cef,True,True,True,alive,,,,0,,,2026-11-25,Nuveen Build America Bond Fund; Nuveen Build America Bond Term Fund
+0001865389,Nuveen Variable Rate Preferred & Income Fund,NPFD,cef,True,True,False,alive,,,,0,,,2026-10-14,
+0001495222,Oxford Lane Capital Corp.,"OXLC,OXLCM,OXLCO,OXLCG,OXLCI,OXLCL,OXLCN,OXLCZ",cef,True,False,True,alive,,,,0,,2026-05-29,2026-11-20,
+0000908187,"PCM FUND, INC.",PCM,cef,True,True,True,alive,,,,0,,,2026-11-30,PIMCO COMMERCIAL MORTGAGE SECURITIES TRUST INC
+0001554697,"PGIM Global High Yield Fund, Inc.",GHY,cef,True,True,True,alive,,,,0,,,2026-10-13,"PGIM Global Short Duration High Yield Fund, Inc.; Prudential Global Short Duration High Yield Fund, Inc."
+0001534880,"PGIM High Yield Bond Fund, Inc.",ISD,cef,True,True,True,alive,,,,0,,,2026-10-13,"PGIM Short Duration High Yield Fund, Inc.; Prudential Short Duration High Yield Fund, Inc.; Prudential Short Term High Yield Fund, Inc."
+0001812923,PGIM Short Duration High Yield Opportunities Fund,SDHY,cef,True,True,False,alive,,,,0,,,2026-10-13,
+0001886878,PIMCO Access Income Fund,PAXS,cef,True,True,False,alive,,,,0,,,2026-11-30,
+0001140411,PIMCO CALIFORNIA MUNICIPAL INCOME FUND,PCQ,cef,True,True,True,alive,,,,0,,,2026-11-30,
+0001190935,PIMCO CORPORATE & INCOME OPPORTUNITY FUND,PTY,cef,True,True,True,alive,,,,0,,,2026-11-30,PIMCO CORPORATE OPPORTUNITY FUND
+0001160990,PIMCO CORPORATE & INCOME STRATEGY FUND,PCN,cef,True,True,True,alive,,,,0,,,2026-11-30,PIMCO CORPORATE INCOME FUND
+0001510599,PIMCO Dynamic Income Fund,PDI,cef,True,True,True,alive,,,,0,,,2026-11-30,
+0001798618,PIMCO Dynamic Income Opportunities Fund,PDO,cef,True,True,False,alive,,,,0,,,2026-11-30,PIMCO Tactical Income Fund
+0001756908,PIMCO Dynamic Income Strategy Fund,PDX,cef,True,True,False,alive,,,,0,,,2026-11-30,PIMCO Energy & Tactical Credit Opportunities Fund
+0001318025,PIMCO Global StocksPLUS & Income Fund,PGP,cef,True,True,True,alive,,,,0,,,2026-11-30,PIMCO Global StocksPLUS Income Fund
+0001219360,PIMCO HIGH INCOME FUND,PHK,cef,True,True,True,alive,,,,0,,,2026-11-30,
+0001244183,PIMCO INCOME STRATEGY FUND,PFL,cef,True,True,True,alive,,,,0,,,2026-11-30,PIMCO FLOATING RATE INCOME FUND
+0001296250,PIMCO Income Strategy Fund II,PFN,cef,True,True,True,alive,,,,0,,,2026-11-30,PIMCO Floating Rate Strategy Fund
+0001170299,PIMCO MUNICIPAL INCOME FUND II,PML,cef,True,True,True,alive,,,,0,,,2026-11-30,
+0001170311,PIMCO NEW YORK MUNICIPAL INCOME FUND II,PNI,cef,True,True,True,alive,,,,0,,,2026-11-30,
+0000916183,"PIMCO STRATEGIC INCOME FUND, INC.",RCS,cef,True,True,True,alive,,,,0,,,2026-11-30,"PIMCO STRATEGIC INCOME FUND, INC; PIMCO LOW DURATION OPPORTUNITIES FUND; PIMCO STRATEGIC GLOBAL GOVERNMENT FUND INC; RCM STRATEGIC GLOBAL GOVERNMENT FUND INC"
+0001557523,Principal Real Estate Income Fund,PGZ,cef,True,True,True,alive,,,,0,,,2026-09-21,Principal Commercial Mortgage Backed Securities Income Fund
+0001554625,"Priority Income Fund, Inc.","PRIF-PD,PRIF-PK",cef,True,False,True,alive,,,,0,,2026-10-14,2026-11-25,"Priority Senior Secured Income Fund, Inc."
+0001263994,REAVES UTILITY INCOME FUND,UTG,cef,True,True,True,alive,,,,0,,,2026-09-28,UTILITY INCOME TRUST
+0001501072,"RIVERNORTH OPPORTUNITIES FUND, INC.",RIV,cef,True,True,True,alive,,,,0,,,2026-11-25,"RIVERNORTH TACTICAL OPPORTUNITIES FUND, INC."
+0001514490,"ROYCE GLOBAL TRUST, INC.",RGT,cef,True,True,True,alive,,,,0,,,2026-11-24,"ROYCE GLOBAL VALUE TRUST, INC."
+0000912147,"ROYCE MICRO-CAP TRUST, INC.",RMT,cef,True,True,True,alive,,,,0,,,2026-11-24,"ROYCE MICRO-CAP TRUST, INC /MD/; ROYCE MICRO CAP TRUST INC /MD/; ROYCE OTC MICRO CAP FUND INC"
+0000804116,"ROYCE SMALL-CAP TRUST, INC.",RVT,cef,True,True,True,alive,,,,0,,,2026-11-24,"ROYCE VALUE TRUST, INC.; ROYCE VALUE TRUST INC"
+0001644771,"RiverNorth Capital & Income Fund, Inc.",RSF,cef,True,True,True,alive,,,,0,,2024-10-31,2026-11-25,RiverNorth Capital & Income Fund; RiverNorth Specialty Finance Corp; RiverNorth Marketplace Lending Corp
+0001817159,"RiverNorth Flexible Municipal Income Fund II, Inc.",RFMZ,cef,True,True,False,alive,,,,0,,,2026-11-25,
+0001790177,"RiverNorth Flexible Municipal Income Fund, Inc.",RFM,cef,True,True,False,alive,,,,0,,,2026-11-25,
+0001870833,"RiverNorth Managed Duration Municipal Income Fund II, Inc.",RMMZ,cef,True,True,False,alive,,,,0,,,2026-11-25,
+0001771226,"RiverNorth Managed Duration Municipal Income Fund, Inc.",RMM,cef,True,True,False,alive,,,,0,,,2026-11-25,RiverNorth Opportunistic Municipal Income Fund II
+0001746967,"RiverNorth Opportunistic Municipal Income Fund, Inc.",RMI,cef,True,True,False,alive,,,,0,,,2026-11-25,
+0001678130,"RiverNorth/DoubleLine Strategic Opportunity Fund, Inc.",OPP,cef,True,True,True,alive,,,,0,,,2026-11-25,
+0000091847,SOURCE CAPITAL /DE/,SOR,cef,True,True,True,alive,,,,0,,,2026-11-25,SOURCE CAPITAL INC /DE/
+0000897802,"SPECIAL OPPORTUNITIES FUND, INC.",SPE,cef,True,True,True,alive,,,,0,,2021-07-07,2026-11-30,INSURED MUNICIPAL INCOME FUND INC; PAINEWEBBER PREMIER INSURED MUNICIPAL INCOME FUND INC
+0000825202,SPROTT FOCUS TRUST INC.,FUND,cef,True,True,True,alive,,,,0,,,2026-11-25,ROYCE FOCUS TRUST INC; ROYCE GLOBAL TRUST INC; ALL SEASONS GLOBAL FUND INC
+0000102426,"SRH Total Return Fund, Inc.",STEW,cef,True,True,True,alive,,,,0,,,2026-10-28,BOULDER GROWTH & INCOME FUND; USLIFE INCOME FUND INC
+0000826020,Saba Capital Income & Opportunities Fund,BRW,cef,True,True,True,alive,,,,0,,,2026-09-25,Voya PRIME RATE TRUST; ING PRIME RATE TRUST; PILGRIM PRIME RATE TRUST; PILGRIM AMERICA PRIME RATE TRUST
+0000828803,Saba Capital Income & Opportunities Fund II,SABA,cef,True,True,True,alive,,,,0,,,2026-09-25,TEMPLETON GLOBAL INCOME FUND; TEMPLETON GLOBAL INCOME FUND INC
+0000804123,TAIWAN FUND INC,TWN,cef,True,False,True,alive,,,,0,,2020-05-22,2026-11-04,
+0000809559,TCW STRATEGIC INCOME FUND INC,TSI,cef,True,False,True,alive,,,,0,,,2026-11-27,TCW CONVERTIBLE SECURITIES FUND INC
+0000919893,TEMPLETON DRAGON FUND INC,TDF,cef,True,True,True,alive,,,,0,,,2026-11-25,
+0000809708,TEMPLETON EMERGING MARKETS FUND,EMF,cef,True,True,True,alive,,,,0,,,2026-11-09,TEMPLETON EMERGING MARKETS FUND INC
+0000909112,TEMPLETON EMERGING MARKETS INCOME FUND,TEI,cef,True,True,True,alive,,,,0,,,2026-11-25,TEMPLETON EMERGING MARKETS INCOME FUND INC
+0001268533,TORTOISE ENERGY INFRASTRUCTURE CORP,TYG,cef,True,True,True,alive,,,,0,,2016-03-17,2026-10-27,
+0000099614,TRI-CONTINENTAL Corp,TY,cef,True,True,True,alive,,,,0,,,2026-11-24,TRI CONTINENTAL CORP
+0001820378,Thornburg Income Builder Opportunities Trust,TBLD,cef,True,True,False,alive,,,,0,,,2026-11-25,
+0000813623,Total Return Securities Fund,SWZ,cef,True,True,True,alive,,,,0,,,2026-11-30,"SWISS HELVETIA FUND, INC.; SWISS HELVETIA FUND INC"
+0001061353,UBS ASSET MANAGEMENT HIGH YIELD CREDIT FUND,DHY,cef,True,True,True,alive,,,,0,,,2026-09-25,CREDIT SUISSE HIGH YIELD CREDIT FUND; CREDIT SUISSE HIGH YIELD BOND FUND; DLJ HIGH YIELD BOND FUND
+0000810766,"UBS ASSET MANAGEMENT INCOME FUND, INC.",CIK,cef,True,True,True,alive,,,,0,,,2026-11-23,"CREDIT SUISSE ASSET MANAGEMENT INCOME FUND, INC.; CREDIT SUISSE ASSET MANAGEMENT INCOME FUND INC; CSAM INCOME FUND; BEA INCOME FUND INC; CS FIRST BOSTON INCOME FUND INC; FIRST BOSTON INCOME FUND INC"
+0001778114,Virtus Artificial Intelligence & Technology Opportunities Fund,AIO,cef,True,True,False,alive,,,,0,,,2026-10-08,Virtus AllianzGI Artificial Intelligence & Technology Opportunities Fund; AllianzGI Artificial Intelligence & Technology Opportunities Fund; AllianzGI Artificial Intelligence Opportunities Fund
+0001214935,Virtus Convertible & Income Fund,NCV,cef,True,True,True,alive,,,,0,,,2026-10-08,Virtus AllianzGI Convertible & Income Fund; AllianzGI Convertible & Income Fund; AGIC Convertible & Income Fund; NICHOLAS APPLEGATE CONVERTIBLE & INCOME FUND
+0001227857,Virtus Convertible & Income Fund II,NCZ,cef,True,True,True,alive,,,,0,,,2026-10-08,Virtus AllianzGI Convertible & Income Fund II; AllianzGI Convertible & Income Fund II; AGIC Convertible & Income Fund II; NICHOLAS APPLEGATE CONVERTIBLE & INCOME FUND II; PAFM NICHOLAS APPLEGATE NFJ C
+0001636289,Virtus Diversified Income & Convertible Fund,ACV,cef,True,True,True,alive,,,,0,2025-10-16,,2026-10-08,Virtus AllianzGI Diversified Income & Convertible Fund; Virtus AllianzGI Diversified Income & Convertible; AllianzGI Diversified Income & Convertible Fund; AllianzGI Income & Growth Opportunities Fund
+0001260563,"Virtus Dividend, Interest & Premium Strategy Fund",NFJ,cef,True,True,True,alive,,,,0,,,2026-10-08,"AllianzGI DIVIDEND, INTEREST & PREMIUM STRATEGY FUND; AllianzGI NFJ DIVIDEND, INTEREST & PREMIUM STRATEGY FUND; NFJ DIVIDEND, INTEREST & PREMIUM STRATEGY FUND; PAFM/NFJ DIVIDEND & EQUITY INCOME FUND; "
+0001383441,Virtus Equity & Convertible Income Fund,NIE,cef,True,True,True,alive,,,,0,,,2026-10-08,Virtus AllianzGI Equity & Convertible Income Fund; AllianzGI Equity & Convertible Income Fund; AGIC Equity & Convertible Income Fund; Nicholas-Applegate Equity & Convertible Income Fund; Nicholas-Appl
+0001528811,Virtus Global Multi-Sector Income Fund,VGI,cef,True,True,True,alive,,,,0,,,2026-10-28,Virtus-Newfleet Global Multi-Sector Income Fund
+0001501103,Virtus Stone Harbor Emerging Markets Income Fund,EDF,cef,True,True,True,alive,,,,0,,,2026-10-28,Stone Harbor Emerging Markets Income Fund; Stone Harbor Emerging Markets Fixed Income Fund
+0000836412,Virtus Total Return Fund Inc.,ZTR,cef,True,True,True,alive,,,,0,,,2026-10-28,VIRTUS GLOBAL DIVIDEND & INCOME FUND INC.; ZWEIG TOTAL RETURN FUND INC
+0001285890,Voya GLOBAL EQUITY DIVIDEND & PREMIUM OPPORTUNITY FUND,IGD,cef,True,True,True,alive,,,,0,,,2026-11-09,ING GLOBAL EQUITY DIVIDEND & PREMIUM Opportunity FUND; ING GLOBAL EQUITY DIVIDEND & PREMIUM OPPORTUNITY FUND; GLOBAL EQUITY DIVIDEND & PREMIUM OPPORTUNITY FUND; ING GLOBAL DIVIDEND & INCOME FUND
+0001332943,Voya Global Advantage & Premium Opportunity Fund,IGA,cef,True,True,True,alive,,,,0,,,2026-11-09,ING Global Advantage & Premium Opportunity Fund
+0001417802,"Voya Infrastructure, Industrials & Materials Fund",IDE,cef,True,True,True,alive,,,,0,,,2026-11-09,"ING Infrastructure, Industrials & Materials Fund; ING Infrastructure Industrials & Materials Fund; ING Infrastructure Development Equity Fund"
+0001227862,WESTERN ASSET EMERGING MARKETS DEBT FUND INC.,EMD,cef,True,True,True,alive,,,,0,,,2026-11-25,SALOMON BROTHERS EMERGING MARKETS DEBT FUND INC; SALOMON BROTHERS FIXED INCOME STRATEGIC FUND INC
+0001472341,WESTERN ASSET GLOBAL CORPORATE OPPORTUNITY FUND INC.,GDO,cef,True,True,True,alive,,,,0,,,2026-09-23,WESTERN ASSET GLOBAL CORPORATE DEFINED OPPORTUNITY FUND INC.; Western Asset Global Credit Defined Opportunity Fund Inc.
+0001228509,WESTERN ASSET GLOBAL HIGH INCOME FUND INC.,EHI,cef,True,True,True,alive,,,,0,,,2026-10-26,SALOMON BROTHERS GLOBAL HIGH INCOME FUND INC; SALOMON BROTHERS GLOBAL HIGH YIELD FUND INC
+0001058239,WESTERN ASSET HIGH INCOME FUND II INC.,HIX,cef,True,True,True,alive,,,,0,,,2026-09-23,SALOMON BROTHERS HIGH INCOME FUND II INC; SALOMON BROTHERS HIGH YIELD BOND FUND IN
+0000910068,WESTERN ASSET HIGH INCOME OPPORTUNITY FUND INC.,HIO,cef,True,True,True,alive,,,,0,,,2026-11-30,HIGH INCOME OPPORTUNITY FUND INC; SMITH BARNEY HIGH INCOME OPPORTUNITY FUND INC
+0001254370,WESTERN ASSET INFLATION-LINKED INCOME FUND,WIA,cef,True,True,True,alive,,,,0,,,2026-10-30,WESTERN ASSET/CLAYMORE INFLATION-LINKED SECURITIES & INCOME FUND; WESTERN ASSET CLAYMORE INFLATION-LINKED SECURITIES & INCOME FUND; WESTERN ASSET CLAYMORE US TREASURY INFLATION PRO SECU FUND; WESTERN 
+0001267902,WESTERN ASSET INFLATION-LINKED OPPORTUNITIES & INCOME FUND,WIW,cef,True,True,True,alive,,,,0,,,2026-10-30,WESTERN ASSET/CLAYMORE INFLATION-LINKED OPPORTUNITIES & INCOME FUND; WESTERN ASSET CLAYMORE INFLATION-LINKED OPPORTUNITIES & INCOME FUND; WESTERN ASSET CLAYMORE US TREASURY INFLATION PRO SEC FUND 2
+0000882300,WESTERN ASSET INTERMEDIATE MUNI FUND INC.,SBI,cef,True,True,True,alive,,,,0,,,2026-10-26,INTERMEDIATE MUNI FUND INC; SMITH BARNEY INTERMEDIATE MUNICIPAL FUND INC
+0000886043,WESTERN ASSET MANAGED MUNICIPALS FUND INC.,MMU,cef,True,True,True,alive,,,,0,,,2026-10-26,MANAGED MUNICIPALS PORTFOLIO INC
+0000830487,WESTERN ASSET MUNICIPAL HIGH INCOME FUND INC.,MHF,cef,True,True,True,alive,,,,0,,,2026-09-23,MUNICIPAL HIGH INCOME FUND INC
+0001163792,WESTERN ASSET PREMIER BOND FUND,WEA,cef,True,True,True,alive,,,,0,,,2026-11-25,WESTERN ASSET CORE PLUS BOND TRUST I
+0001819559,Western Asset Diversified Income Fund (WDI),WDI,cef,True,True,False,alive,,,,0,,,2026-11-25,Western Asset Diversified Income Fund
+0001497186,Western Asset High Yield Opportunity Fund Inc.,HYI,cef,True,True,True,alive,,,,0,,,2026-10-26,Western Asset High Yield Defined Opportunity Fund Inc.
+0000075398,Western Asset Investment Grade Income Fund Inc.,PAI,cef,True,True,True,alive,,,,0,,,2026-11-25,Western Asset Income Fund; PACIFIC AMERICAN INCOME SHARES INC
+0001462586,Western Asset Investment Grade Opportunity Trust Inc.,IGI,cef,True,True,True,alive,,,,0,,,2026-10-26,Western Asset Investment Grade Defined Opportunity Trust Inc.
+0001478102,Western Asset Mortgage Opportunity Fund Inc.,DMO,cef,True,True,True,alive,,,,0,,,2026-11-25,Western Asset Mortgage Defined Opportunity Fund Inc.
+0001703079,XAI Floating Rate & Alternative Income Trust,XFLT,cef,True,True,False,alive,,,,0,,2025-10-31,2026-11-27,XAI Octagon Floating Rate & Alternative Income Trust; XAI Octagon Floating Rate & Alternative Income Term Trust; XAI Octagon Floating Rate Alternative Income Term Trust; XAI Octagon Floating Rate Inco
+0001289868,XAI Madison Equity Premium Income Fund,MCN,cef,True,True,True,alive,,,,0,,,2026-11-27,Madison Covered Call & Equity Strategy Fund; Madison/Claymore Covered Call & Equity Strategy Fund; Madison/Claymore Covered Call Fund; Madison Claymore Covered Call Fund; Madison/Claymore Covered Call
+0000846676,"abrdn Emerging Markets ex-China Fund, Inc.",AEF,cef,True,True,True,alive,,,,0,,,2026-11-27,"ABRDN EMERGING MARKETS EQUITY INCOME FUND, INC.; ABERDEEN EMERGING MARKETS EQUITY INCOME FUND, INC.; ABERDEEN CHILE FUND, INC.; CHILE FUND INC"
+0001362481,abrdn Global Dynamic Dividend Fund,AGD,cef,True,True,True,alive,,,,0,,,2026-09-29,ABERDEEN GLOBAL DYNAMIC DIVIDEND FUND; ALPINE GLOBAL DYNAMIC DIVIDEND FUND
+0001793855,abrdn Global Infrastructure Income Fund,ASGI,cef,True,True,False,alive,,,,0,,,2026-11-27,Aberdeen Standard Global Infrastructure Income Fund; Aberdeen Standard Global Infrastructure Public Private Income Fund
+0001390195,abrdn Global Premier Properties Fund,AWP,cef,True,True,True,alive,,,,0,,,2026-09-29,ABERDEEN GLOBAL PREMIER PROPERTIES FUND; ALPINE GLOBAL PREMIER PROPERTIES FUND
+0000805267,abrdn Healthcare Investors,HQH,cef,True,True,True,alive,,,,0,,,2026-11-27,TEKLA HEALTHCARE INVESTORS; H&Q HEALTHCARE INVESTORS
+0001604522,abrdn Healthcare Opportunities Fund,THQ,cef,True,True,True,alive,,,,0,,,2026-11-27,Tekla Healthcare Opportunities Fund; Tekla Healthcare Growth & Income Fund
+0001503290,abrdn Income Credit Strategies Fund,ACP,cef,True,True,True,alive,,,,0,,,2026-09-29,Aberdeen Income Credit Strategies Fund; Avenue Income Credit Strategies Fund
+0000884121,abrdn Life Sciences Investors,HQL,cef,True,True,True,alive,,,,0,,,2026-11-27,TEKLA LIFE SCIENCES INVESTORS; H&Q LIFE SCIENCES INVESTORS
+0001379400,abrdn Total Dynamic Dividend Fund,AOD,cef,True,True,True,alive,,,,0,,,2026-09-29,ABERDEEN TOTAL DYNAMIC DIVIDEND FUND; ALPINE TOTAL DYNAMIC DIVIDEND FUND
+0001635977,abrdn World Healthcare Fund,THW,cef,True,True,True,alive,,,,0,,,2026-11-27,Tekla World Healthcare Fund
+0001131062,NUVEEN DIVIDEND ADVANTAGE MUNICIPAL FUND 2,,cef,True,False,True,dead,2016-04-11,,,0,2017-04-20,2016-04-11,2016-03-31,
+0000857361,NUVEEN MUNICIPAL ADVANTAGE FUND INC,,cef,True,False,True,dead,2016-04-11,,,0,2017-04-20,2016-04-11,2016-03-31,
+0000878242,NUVEEN MUNICIPAL OPPORTUNITY FUND INC,,cef,True,False,True,dead,2016-04-11,,,0,2017-04-20,2016-04-11,2016-03-31,NUVEEN INSURED MUNICIPAL OPPORTUNITY FUND INC
+0000896061,NUVEEN PREMIUM INCOME MUNICIPAL FUND 4 INC,,cef,True,False,True,dead,2016-04-11,,,0,2017-04-20,2016-04-11,2016-03-31,
+0000874506,NUVEEN QUALITY INCOME MUNICIPAL FUND INC,,cef,True,False,True,dead,2016-04-11,,,0,2017-04-20,2016-04-11,2016-03-31,
+0000869405,NUVEEN QUALITY MUNICIPAL FUND INC,,cef,True,False,True,dead,2016-04-11,,,0,2017-04-20,2016-04-11,2016-03-31,NUVEEN INSURED QUALITY MUNICIPAL FUND INC
+0000897996,GLOBAL HIGH INCOME FUND INC,,cef,True,False,True,dead,2016-04-12,,,0,2021-01-25,2016-04-12,2016-08-23,GLOBAL HIGH INCOME DOLLAR FUND INC
+0001169028,BLACKROCK MUNICIPAL BOND INVESTMENT TRUST,,cef,True,False,True,dead,2016-05-16,,,0,2016-09-08,2016-05-16,2016-05-03,BLACKROCK FLORIDA MUNICIPAL BOND TRUST
+0000038188,FORT DEARBORN INCOME SECURITIES INC,,cef,True,False,True,dead,2016-05-18,,,0,2016-06-30,2016-05-18,2016-08-23,
+0000880943,STRATEGIC GLOBAL INCOME FUND INC,,cef,True,False,True,dead,2016-05-20,,,0,2018-09-14,2016-05-20,2016-08-23,
+0001060392,MANAGED HIGH YIELD PLUS FUND INC,,cef,True,False,True,dead,2016-06-27,,,0,2018-09-14,2016-06-27,2016-08-23,
+0000904140,IOWA PUBLIC AGENCY INVESTMENT TRUST,,cef,False,False,True,dead,2016-07-21,,,0,2016-07-21,,2016-09-07,
+0000911638,WESTERN ASSET GLOBAL PARTNERS INCOME FUND INC.,,cef,True,False,True,dead,2016-08-29,,,0,2017-01-05,2016-08-29,2017-08-11,SALOMON BROTHERS GLOBAL PARTNERS INCOME FUND INC; GLOBAL PARTNERS INCOME FUND INC
+0000895523,WESTERN ASSET MANAGED HIGH INCOME FUND INC.,,cef,True,False,True,dead,2016-08-29,,,0,2017-01-05,2016-08-29,2017-08-11,MANAGED HIGH INCOME PORTFOLIO INC
+0000862716,NUVEEN INVESTMENT QUALITY MUNICIPAL FUND INC,,cef,True,False,True,dead,2016-09-12,,,0,2017-04-20,2016-09-12,2017-08-29,
+0000860188,NUVEEN MUNICIPAL MARKET OPPORTUNITY FUND INC,,cef,True,False,True,dead,2016-09-12,,,0,2017-04-20,2016-09-12,2017-08-29,
+0000849998,NUVEEN PERFORMANCE PLUS MUNICIPAL FUND INC,,cef,True,False,True,dead,2016-09-12,,,0,2017-04-20,2016-09-12,2017-08-29,
+0000880845,NUVEEN PREMIER MUNICIPAL INCOME FUND INC,,cef,True,False,True,dead,2016-09-12,,,0,2017-04-20,2016-09-12,2017-08-29,
+0000885734,NUVEEN PREMIUM INCOME MUNICIPAL FUND 2 INC,,cef,True,False,True,dead,2016-09-12,,,0,2017-04-20,2016-09-12,2017-08-29,
+0000833251,NUVEEN PREMIUM INCOME MUNICIPAL FUND INC,,cef,True,False,True,dead,2016-09-12,,,0,2017-04-20,2016-09-12,2017-08-29,
+0000872064,NUVEEN SELECT QUALITY MUNICIPAL FUND INC,,cef,True,False,True,dead,2016-09-12,,,0,2017-04-20,2016-09-12,2017-08-29,
+0001403275,FIRST TRUST DIVIDEND & INCOME FUND,,cef,True,False,True,dead,2016-10-24,,,0,2016-10-31,2016-10-24,2017-08-11,FIRST TRUST ACTIVE DIVIDEND INCOME FUND
+0000830160,DEUTSCHE HIGH INCOME TRUST,,cef,True,False,True,dead,2016-11-07,,,0,2017-01-25,2016-11-07,2017-01-25,DWS HIGH INCOME TRUST; SCUDDER HIGH INCOME TRUST; KEMPER HIGH INCOME TRUST
+0001127706,NUVEEN CALIFORNIA DIVIDEND ADVANTAGE MUNICIPAL FUND 2,,cef,True,False,True,dead,2016-11-07,,,0,2017-04-20,2016-11-07,2017-08-29,NUVVEN CALIFORNIA DIVIDEND ADVANTAGE FUND 2
+0001137888,NUVEEN CALIFORNIA DIVIDEND ADVANTAGE MUNICIPAL FUND 3,,cef,True,False,True,dead,2016-11-07,,,0,2017-04-20,2016-11-07,2017-08-29,
+0001062978,BROOKFIELD HIGH INCOME FUND INC.,,cef,True,False,True,dead,2016-12-06,,,0,2017-03-07,2016-12-06,2017-08-29,HELIOS HIGH YIELD FUND; 40 86 STRATEGIC INCOME FUND; CONSECO STRATEGIC INCOME FUND
+0000851169,BROOKFIELD TOTAL RETURN FUND INC,,cef,True,False,True,dead,2016-12-06,,,0,2017-03-07,2016-12-06,2017-08-29,HELIOS TOTAL RETURN FUND INC; HYPERION BROOKFIELD TOTAL RETURN FUND INC; HYPERION TOTAL RETURN FUND INC
+0001562834,Brookfield Mortgage Opportunity Income Fund Inc.,,cef,True,False,True,dead,2016-12-06,,,0,2017-03-07,2016-12-06,2017-08-29,
+0000902978,WESTERN ASSET EMERGING MARKETS INCOME FUND INC.,,cef,True,False,True,dead,2016-12-20,,,0,2017-01-30,2016-12-20,2017-08-11,WESTERN ASSET EMERGING MARKETS INCOME FUND II INC.; SALOMON BROTHERS EMERGING MARKETS INCOME FUND II INC; EMERGING MARKETS INCOME FUND II INC
+0000914035,WESTERN ASSET WORLDWIDE INCOME FUND INC.,,cef,True,False,True,dead,2016-12-20,,,0,2017-01-30,2016-12-20,2017-08-11,SALOMON BROTHERS WORLDWIDE INCOME FUND INC
+0001492958,"Partners Group Private Equity (Institutional TEI), LLC",,cef,False,False,True,dead,2017-02-16,,,0,2017-02-16,,2017-02-28,
+0001447246,"Partners Group Private Equity (Institutional), LLC",,cef,False,False,True,dead,2017-02-16,,,0,2017-02-16,,2017-02-28,
+0001480506,"Partners Group Private Equity (TEI), LLC",,cef,False,False,True,dead,2017-02-16,,,0,2017-02-16,,2017-02-28,
+0001438089,"Partners Group Private Equity, LLC",,cef,False,False,True,dead,2017-02-16,,,0,2017-02-16,,2017-02-28,
+0001267890,GUGGENHEIM ENHANCED EQUITY STRATEGY FUND,,cef,True,False,True,dead,2017-03-20,M,2017-01-10,3,2017-03-22,2017-03-20,2017-03-29,CLAYMORE DIVIDEND & INCOME FUND; DREMAN CLAYMORE DIVIDEND & INCOME FUND
+0001526104,Guggenheim Equal Weight Enhanced Equity Income Fund,,cef,True,False,True,dead,2017-03-20,M,2017-01-10,3,2017-03-22,2017-03-20,2017-03-07,
+0001310445,Virtus Total Return Fund,,cef,True,False,True,dead,2017-04-03,C,2016-09-28,2,2018-10-09,2017-04-03,2017-04-27,DCA Total Return Fund; Dividend Capital Realty Income Allocation Fund
+0001273906,MADISON HARBOR BALANCED STRATEGIES INC,,cef,False,False,True,dead,2017-05-01,,,0,2017-05-01,,2017-06-07,
+0001573312,Nuveen Flexible Investment Income Fund,,cef,True,False,True,dead,2017-06-12,M,2016-10-06,2,2018-07-25,2017-06-12,2017-08-29,
+0001592617,"Susa Registered Fund, L.L.C.",,cef,False,False,True,dead,2017-06-27,,,0,2017-06-27,,2017-07-12,
+0000888137,"JPMORGAN CHINA REGION FUND, INC.",,cef,True,False,True,dead,2017-07-11,C,2016-03-24,8,2017-08-18,2017-07-11,2017-09-01,JF CHINA REGION FUND INC; JARDINE FLEMING CHINA REGION FUND INC
+0000837951,PACHOLDER HIGH YIELD FUND INC,,cef,True,False,True,dead,2017-07-12,C,2016-02-12,3,2017-11-14,2017-07-12,2018-08-23,PACHOLDER FUND INC
+0000912023,KOREA EQUITY FUND INC,,cef,True,False,True,dead,2017-07-18,C,2015-12-23,4,2017-11-28,2017-07-18,2017-09-28,
+0001412914,BlackRock Defined Opportunity Credit Trust,,cef,True,False,True,dead,2017-08-03,M,2017-08-22,1,2017-08-22,2017-08-03,2017-08-25,BlackRock Strategic Income Opportunities Trust
+0000934882,HSBC PORTFOLIOS,,cef,False,False,True,dead,2017-08-04,,,0,2017-08-04,,2016-08-31,HSBC INVESTOR PORTFOLIOS; REPUBLIC PORTFOLIOS
+0001377269,"Tennenbaum Opportunities Fund V, LLC",,cef,False,False,True,dead,2017-09-06,,,0,2017-09-06,,2017-09-08,
+0001383812,"Tennenbaum Opportunities Partners V, LP",,cef,False,False,True,dead,2017-09-06,,,0,2017-09-06,,2017-09-08,
+0001598085,Diversified Real Asset Income Fund,,cef,True,False,True,dead,2017-09-11,M,2017-07-28,3,2018-07-25,2017-09-11,2018-08-20,
+0000887590,"DEUTSCHE GLOBAL HIGH INCOME FUND, INC.",,cef,True,False,True,dead,2017-09-13,C,2015-07-14,3,2017-11-07,2017-09-13,2017-11-03,"DWS GLOBAL HIGH INCOME FUND, INC.; DWS GLOBAL HIGH INCOME FUND; SCUDDER GLOBAL HIGH INCOME FUND /MA/; LATIN AMERICA DOLLAR INCOME FUND INC"
+0001202806,FEDERATED PREMIER INTERMEDIATE MUNICIPAL INCOME FUND,,cef,True,False,True,dead,2017-11-20,C,2017-03-21,1,2026-04-06,2017-11-20,2018-08-20,FEDERATED INTERMEDIATE MUNICIPAL INCOME FUND
+0001534643,EnTrustPermal Hedge Strategies Fund I,,cef,False,False,True,dead,2017-12-01,,,0,2017-12-01,,2018-08-13,Permal Hedge Strategies Fund I; Permal Hedge Strategies Fund
+0001574762,EnTrustPermal Hedge Strategies Fund II,,cef,False,False,True,dead,2017-12-01,,,0,2017-12-01,,2018-08-13,Permal Hedge Strategies Fund II
+0001578342,EnTrustPermal Hedge Strategies Portfolio,,cef,False,False,True,dead,2017-12-01,,,0,2017-12-01,,2018-08-13,Permal Hedge Strategies Portfolio
+0000856218,"TURKISH INVESTMENT FUND, INC.",,cef,True,False,True,dead,2017-12-27,C,2016-06-28,5,2018-10-29,2017-12-27,2018-08-28,TURKISH INVESTMENT FUND INC
+0000822794,"THAI FUND, INC.",,cef,True,False,True,dead,2018-01-29,C,2016-08-26,3,2018-10-29,2018-01-29,2019-03-18,THAI FUND INC
+0001375387,"DEUTSCHE HIGH INCOME OPPORTUNITIES FUND, INC.",,cef,True,False,True,dead,2018-03-12,M,2018-04-24,1,2018-04-24,2018-03-12,2018-05-11,"DWS High Income Opportunities Fund, Inc.; DWS Dreman Value Income Edge Fund, Inc.; DWS Dreman Value IncomEdge Fund, Inc."
+0000913662,"ABERDEEN EMERGING MARKETS SMALLER Co OPPORTUNITIES FUND, INC.",,cef,True,False,True,dead,2018-04-30,C,2017-11-15,1,2019-07-16,2018-04-30,2019-01-14,"ABERDEEN EMERGING MARKETS TELECOMMUNICATIONS & INFRASTRUCTURE FUND, INC.; ABERDEEN EMERGING MARKETS TELECOMMUNICATIONS FUND, INC.; EMERGING MARKETS TELECOMMUNICATIONS FUND INC/NEW; EMERGING MARKETS IN"
+0000887546,"ABERDEEN GREATER CHINA FUND, INC.",,cef,True,False,True,dead,2018-04-30,C,2017-11-15,1,2019-07-16,2018-04-30,2019-03-13,GREATER CHINA FUND INC
+0000859120,"ABERDEEN INDONESIA FUND, INC.",,cef,True,False,True,dead,2018-05-01,C,2017-11-15,1,2019-07-16,2018-05-01,2019-03-13,INDONESIA FUND INC
+0000865277,"ABERDEEN ISRAEL FUND, INC.",,cef,True,False,True,dead,2018-05-01,C,2017-11-15,1,2019-07-16,2018-05-01,2019-03-13,FIRST ISRAEL FUND INC
+0000862599,"ABERDEEN LATIN AMERICA EQUITY FUND, INC.",,cef,True,False,True,dead,2018-05-01,C,2017-11-15,1,2019-07-16,2018-05-01,2019-03-13,LATIN AMERICA EQUITY FUND INC /MD; LATIN AMERICA INVESTMENT FUND INC
+0000864415,ABERDEEN SINGAPORE FUND INC,,cef,True,False,True,dead,2018-05-01,C,2017-11-15,1,2019-07-16,2018-05-01,2019-01-14,SINGAPORE FUND INC/MD/
+0001636365,Triloma EIG Energy Income Fund,,cef,False,False,True,dead,2018-05-23,,,0,2018-05-23,,2018-05-04,Triloma EIG Global Energy Fund
+0001634453,Triloma EIG Energy Income Fund - Term I,,cef,False,False,True,dead,2018-05-23,,,0,2018-05-23,,2018-05-04,Triloma EIG Global Energy Term Fund I; Triloma EIG Trust
+0001169031,BLACKROCK NEW JERSEY MUNICIPAL BOND TRUST,,cef,True,False,True,dead,2018-06-12,M,2016-05-03,6,2018-07-30,2018-06-12,2018-11-13,
+0001137440,BLACKROCK NEW JERSEY MUNICIPAL INCOME TRUST,,cef,True,False,True,dead,2018-06-12,M,2016-04-01,8,2018-07-30,2018-06-12,2018-10-15,
+0000093284,MORGAN STANLEY INCOME SECURITIES INC,,cef,True,False,True,dead,2018-06-22,M,2018-01-23,3,2018-12-18,2018-06-22,2018-12-17,MORGAN STANLEY DEAN WITTER INCOME SECURITIES INC; INTERCAPITAL INCOME SECURITIES INC
+0001329388,FIRST TRUST STRATEGIC HIGH INCOME FUND II,,cef,True,False,True,dead,2018-06-25,M,2018-08-16,2,2018-08-16,2018-06-25,2019-01-14,
+0001322652,"Kayne Anderson Energy Total Return Fund, Inc.",,cef,True,False,True,dead,2018-08-06,M,2016-08-11,7,2018-08-20,2018-08-06,2018-07-30,
+0001235511,MANAGED DURATION INVESTMENT GRADE MUNICIPAL FUND,,cef,True,False,True,dead,2018-08-06,C,2018-05-15,3,2019-04-30,2018-08-06,2019-06-12,MBIA CAPITAL/CLAYMORE MAN DUR INV GRD MUNI FUND; MBIA CAPITAL CLAYMORE MAN DUR INV GRD MUNI FUND; MBIA CAPITAL CLAYMORE MANAGED DURATION NATIONAL MUNICIPAL TR
+0001278460,ADVENT/CLAYMORE ENHANCED GROWTH & INCOME FUND,,cef,True,False,True,dead,2018-08-27,M,2018-05-31,4,2018-08-29,2018-08-27,2019-07-31,ADVENT CLAYMORE GLOBAL TOTAL RETURN FUND; ADVENT CLAYMORE GLOBAL CONVERTIBLE OPPORT  INCOME FD
+0001391461,Advent Claymore Convertible Securities & Income Fund II,,cef,True,False,True,dead,2018-08-27,M,2018-05-31,5,2018-08-29,2018-08-27,2019-07-31,Advent/Claymore Global Convertible Securities & Income Fund
+0000032598,ENGEX INC,,cef,True,False,True,dead,2018-08-31,M,2018-08-31,1,2018-08-31,,2018-01-25,
+0001317080,Madison Strategic Sector Premium Fund,,cef,True,False,True,dead,2018-10-09,C,2016-07-25,13,2018-10-15,2018-10-09,2019-03-13,
+0000842905,DEUTSCHE MULTI-MARKET INCOME TRUST,,cef,True,False,True,dead,2018-11-15,M,2019-03-15,1,2019-03-15,2018-11-15,2019-03-01,DWS MULTI-MARKET INCOME TRUST; SCUDDER MULTI MARKET INCOME TRUST; KEMPER MULTI MARKET INCOME TRUST
+0000919708,DEUTSCHE STRATEGIC INCOME TRUST,,cef,True,False,True,dead,2018-11-15,M,2019-03-15,1,2019-03-15,2018-11-15,2019-03-01,DWS STRATEGIC INCOME TRUST; SCUDDER STRATEGIC INCOME TRUST; KEMPER STRATEGIC INCOME TRUST; KEMPER STRATEGIC INCOME FUND
+0001570318,CLEARBRIDGE AMERICAN ENERGY MLP FUND INC.,,cef,True,False,True,dead,2018-11-19,M,2019-03-07,1,2019-03-07,2018-11-19,2019-08-16,
+0000884461,"LATIN AMERICAN DISCOVERY FUND, INC.",,cef,True,False,True,dead,2018-11-19,C,2016-08-26,3,2020-01-10,2018-11-19,2020-03-16,LATIN AMERICAN DISCOVERY FUND INC
+0001493523,Nuveen Build America Bond Opportunity Fund,,cef,True,False,True,dead,2018-11-19,M,2018-12-06,2,2019-05-14,2018-11-19,2019-06-13,
+0001647932,Nuveen High Income December 2018 Target Term Fund,,cef,True,False,True,dead,2018-11-27,M,2019-02-07,1,2019-02-07,2018-11-27,2019-08-19,
+0001159038,BLACKROCK CALIFORNIA MUNICIPAL 2018 TERM TRUST,,cef,True,False,True,dead,2018-12-17,M,2019-01-14,2,2019-01-14,2018-12-17,2019-03-18,
+0001159040,BLACKROCK MUNICIPAL 2018 TERM TRUST,,cef,True,False,True,dead,2018-12-17,M,2019-01-14,2,2019-01-14,2018-12-17,2019-03-18,
+0001159039,BLACKROCK NEW YORK MUNICIPAL 2018 TERM TRUST,,cef,True,False,True,dead,2018-12-17,M,2019-01-14,2,2019-01-14,2018-12-17,2019-03-18,
+0001196869,EATON VANCE CALIFORNIA MUNICIPAL BOND FUND II,,cef,True,False,True,dead,2018-12-17,M,2016-11-25,7,2020-03-06,2018-12-17,2019-12-10,EATON VANCE INSURED CALIFORNIA MUNICIPAL BOND FUND II; EATON VANCE INSURED CALIFORNIA MUNICIPAL BOND FUND I
+0001196871,EATON VANCE MASSACHUSETTS MUNICIPAL BOND FUND,,cef,True,False,True,dead,2018-12-17,M,2016-11-25,6,2020-03-06,2018-12-17,2019-12-10,EATON VANCE INSURED MASSACHUSETTS MUNICIPAL BOND FUND; EATON VANCE INSURED MASSACHUSETTS MUNICIPAL BOND FUND I
+0001196872,EATON VANCE MICHIGAN MUNICIPAL BOND FUND,,cef,True,False,True,dead,2018-12-17,M,2016-11-25,6,2020-02-28,2018-12-17,2019-12-10,EATON VANCE INSURED MICHIGAN MUNICIPAL BOND FUND; EATON VANCE INSURED MICHIGAN MUNICIPAL BOND FUND I
+0001196875,EATON VANCE NEW YORK MUNICIPAL BOND FUND II,,cef,True,False,True,dead,2018-12-17,M,2016-11-25,7,2020-03-06,2018-12-17,2019-12-10,EATON VANCE INSURED NEW YORK  MUNICIPAL BOND FUND II; EATON VANCE INSURED NEW YORK  MUNICIPAL BOND FUND I
+0001074688,EATON VANCE MICHIGAN MUNICIPAL INCOME TRUST,,cef,True,False,True,dead,2018-12-18,M,2016-07-27,7,2020-03-06,2018-12-18,2020-01-31,
+0001196874,EATON VANCE NEW JERSEY MUNICIPAL BOND FUND,,cef,True,False,True,dead,2019-01-22,M,2016-11-25,8,2020-03-13,2019-01-22,2019-12-10,EATON VANCE INSURED NEW JERSEY MUNICIPAL BOND FUND; EATON VANCE INSURED NEW JERSEY MUNICIPAL BOND FUND I
+0001196876,EATON VANCE OHIO MUNICIPAL BOND FUND,,cef,True,False,True,dead,2019-01-22,M,2016-11-25,7,2020-03-11,2019-01-22,2019-12-10,EATON VANCE INSURED OHIO  MUNICIPAL BOND FUND; EATON VANCE INSURED OHIO  MUNICIPAL BOND FUND I
+0001196877,EATON VANCE PENNSYLVANIA MUNICIPAL BOND FUND,,cef,True,False,True,dead,2019-01-22,M,2016-11-25,7,2020-03-13,2019-01-22,2019-12-10,EATON VANCE INSURED PENNSYLVANIA MUNICIPAL BOND FUND; EATON VANCE INSURED PENNSYLVANIA MUNICIPAL BOND FUND I
+0000795618,ASIA PACIFIC FUND INC,,cef,True,False,True,dead,2019-01-24,C,2017-03-22,1,2019-12-20,2019-01-24,2018-11-27,
+0001074690,EATON VANCE MASSACHUSETTS MUNICIPAL INCOME TRUST,,cef,True,False,True,dead,2019-01-24,M,2016-07-27,8,2019-08-14,2019-01-24,2020-01-31,
+0001074686,EATON VANCE OHIO MUNICIPAL INCOME TRUST,,cef,True,False,True,dead,2019-01-24,M,2016-07-27,8,2020-02-28,2019-01-24,2020-01-31,
+0001074687,EATON VANCE PENNSYLVANIA MUNICIPAL INCOME TRUST,,cef,True,False,True,dead,2019-01-24,M,2016-07-27,8,2020-02-28,2019-01-24,2020-01-31,
+0001074691,EATON VANCE NEW JERSEY MUNICIPAL INCOME TRUST,,cef,True,False,True,dead,2019-02-25,M,2017-01-25,7,2020-03-13,2019-02-25,2020-01-31,
+0000878929,MORGAN STANLEY EMERGING MARKETS FUND INC,,cef,True,False,True,dead,2019-02-26,O,,0,2019-11-07,2019-02-26,2020-03-13,MORGAN STANLEY DEAN WITTER EMERGING MARKETS FUND INC
+0001196867,EATON VANCE MUNICIPAL BOND FUND II,,cef,True,False,True,dead,2019-03-25,C,2019-01-25,1,2020-03-13,2019-03-25,2019-12-06,EATON VANCE INSURED MUNICIPAL BOND FUND II; EATON VANCE INSURED MUNICIPAL BOND FUND I
+0000919808,"MORGAN STANLEY ASIA-PACIFIC FUND, INC.",,cef,True,False,True,dead,2019-04-09,M,2018-12-07,2,2019-11-07,2019-04-09,2020-03-13,MORGAN STANLEY ASIA PACIFIC FUND INC; MORGAN STANLEY DEAN WITTER ASIA PACIFIC FUND INC
+0001162028,ALLIANCE CALIFORNIA MUNICIPAL INCOME FUND,,cef,True,False,True,dead,2019-05-03,C,2018-09-11,6,2019-06-28,2019-05-03,2020-01-10,
+0001517462,BlackRock Preferred Partners LLC,,cef,False,False,True,dead,2019-06-14,,,0,2019-06-14,,2019-06-13,
+0001092896,MFS CALIFORNIA MUNICIPAL FUND,,cef,True,False,True,dead,2019-10-04,C,2019-07-19,1,2024-04-10,2019-10-04,2024-02-09,MFS CALIFORNIA INSURED MUNICIPAL FUND; COLONIAL CALIFORNIA INSURED MUNICIPAL FUND; PREMIER CALIFORNIA MUNICIPAL INCOME FUND
+0000899752,NUVEEN CONNECTICUT QUALITY MUNICIPAL INCOME FUND,,cef,True,False,True,dead,2019-11-18,C,2019-07-17,2,2020-03-12,2019-11-18,2020-08-24,NUVEEN CONNECTICUT PREMIUM INCOME MUNICIPAL FUND
+0000899761,NUVEEN NORTH CAROLINA QUALITY MUNICIPAL INCOME FUND,,cef,True,False,True,dead,2019-11-18,C,2019-07-17,2,2020-03-12,2019-11-18,2020-08-24,NUVEEN NORTH CAROLINA PREMIUM INCOME MUNICIPAL FUND
+0001666735,Nuveen High Income December 2019 Target Term Fund,,cef,True,False,True,dead,2019-11-25,M,2020-03-11,1,2020-03-11,2019-11-25,2021-08-16,
+0001323206,"Lazard World Dividend & Income Fund, Inc.",,cef,True,False,True,dead,2019-12-04,C,2019-02-20,2,2020-12-30,2019-12-04,2020-08-14,
+0001479238,Nuveen Mortgage Opportunity Term Fund 2,,cef,True,False,True,dead,2019-12-16,M,2020-03-11,1,2020-03-11,2019-12-16,2020-08-24,
+0001395057,"Cohen & Steers Global Income Builder, Inc",,cef,True,False,True,dead,2019-12-23,M,2017-08-29,10,2021-03-12,2019-12-23,2021-08-25,
+0000878201,NUVEEN TEXAS QUALITY MUNICIPAL INCOME FUND,,cef,True,False,True,dead,2020-02-18,C,2019-07-17,2,2020-10-09,2020-02-18,2021-08-16,NUVEEN TEXAS QUALITY INCOME MUNICIPAL FUND
+0001522807,Brookfield Global Listed Infrastructure Income Fund Inc.,,cef,True,False,True,dead,2020-03-09,L,2020-03-11,1,,2020-03-09,2020-08-28,Brookfield Investment Management Global Infrastructure Income Fund Inc.
+0001582817,Nuveen All Cap Energy MLP Opportunities Fund,,cef,True,False,True,dead,2020-05-05,C,2018-04-12,2,2020-06-23,2020-05-05,2020-08-24,
+0001502711,Nuveen Energy MLP Total Return Fund,,cef,True,False,True,dead,2020-05-05,M,2020-06-23,1,2020-06-23,2020-05-05,2020-08-24,
+0001526629,Cushing Energy Income Fund,,cef,True,False,True,dead,2020-06-02,M,2018-08-27,3,2020-06-01,2020-06-02,2020-07-30,Cushing Royalty & Income Fund
+0001232863,"BLACKROCK MUNI NEW YORK INTERMEDIATE DURATION FUND, INC.",,cef,True,False,True,dead,2020-06-22,C,2019-05-10,3,2023-11-13,2020-06-22,2020-10-13,BLACKROCK MUNI NEW YORK INTERMEDIATE DURATION FUND INC; MUNI NEW YORK INTERMEDIATE DURATION FUND INC
+0001575771,Eagle Growth & Income Opportunities Fund,,cef,True,False,True,dead,2020-07-28,C,2019-11-18,2,2020-11-23,2020-07-28,2020-11-27,Third Avenue Flexible Income Fund
+0001399793,"UST Global Private Markets Fund, LLC",,cef,False,False,True,dead,2020-08-26,,,0,2020-08-26,,2020-11-27,
+0001579762,Goldman Sachs MLP Income Opportunities Fund,,cef,True,False,True,dead,2020-09-30,M,2020-07-31,9,2020-10-30,2020-09-30,2021-08-31,
+0001167470,BLACKROCK NEW YORK MUNICIPAL BOND TRUST,,cef,True,False,True,dead,2020-10-26,M,2018-05-04,12,2023-11-13,2020-10-26,2021-11-12,
+0001639457,Nuveen High Income 2020 Target Term Fund,,cef,True,False,True,dead,2020-10-27,L,2018-09-06,5,2022-03-25,2020-10-27,2022-08-22,
+0001570335,"Pathway Capital Opportunity Fund, Inc.",,cef,False,False,True,dead,2020-11-04,,,0,2020-11-04,,2019-02-28,"Pathway Energy Infrastructure Fund, Inc."
+0001068963,WESTERN ASSET CORPORATE LOAN FUND INC.,,cef,True,False,True,dead,2020-11-23,C,2020-03-09,6,2021-04-01,2020-11-23,2020-12-10,LMP CORPORATE LOAN FUND INC.; CITIGROUP INVESTMENTS CORPORATE LOAN FUND INC.; TRAVELERS CORP LOAN FUND INC
+0001299393,WESTERN ASSET VARIABLE RATE STRATEGIC FUND INC.,,cef,True,False,True,dead,2020-11-23,C,2020-09-17,2,2021-04-01,2020-11-23,2021-08-20,Salomon Brothers Variable Rate Strategic Fund Inc.; Salomon Brothers Floating Rate Strategic Fund Inc.
+0001181249,BLACKROCK FLORIDA MUNICIPAL 2020 TERM TRUST,,cef,True,False,True,dead,2020-12-15,M,2018-10-04,1,2023-11-13,2020-12-15,2021-08-27,BLACKROCK FLORIDA MUNICIPAL 2022 TERM TRUST
+0001181250,BLACKROCK MUNICIPAL 2020 TERM TRUST,,cef,True,False,True,dead,2020-12-15,M,2018-07-05,2,2023-11-13,2020-12-15,2021-08-27,BLACKROCK MUNICIPAL 2022 TERM TRUST
+0000878198,NUVEEN MICHIGAN QUALITY MUNICIPAL INCOME FUND,,cef,True,False,True,dead,2021-02-08,C,2020-10-20,2,2022-03-25,2021-02-08,2022-08-22,NUVEEN MICHIGAN QUALITY INCOME MUNICIPAL FUND; NUVEEN MICHIGAN QUALITY INCOME MUNICIPAL FUND INC
+0001655544,Nuveen Municipal 2021 Target Term Fund,,cef,True,False,True,dead,2021-02-24,L,2019-02-07,5,2022-03-25,2021-02-24,2022-08-22,
+0001167467,BLACKROCK MUNICIPAL BOND TRUST,,cef,True,False,True,dead,2021-03-08,C,2020-10-23,2,2023-07-21,2021-03-08,2021-11-12,
+0001181026,BLACKROCK MUNICIPAL INCOME INVESTMENT QUALITY TRUST,,cef,True,False,True,dead,2021-03-08,C,2020-10-23,2,2023-07-21,2021-03-08,2021-11-12,BLACKROCK INSURED MUNICIPAL INCOME INVESTMENT TRUST; BLACKROCK FLORIDA INSURED MUNICIPAL INCOME TRUST; BLACKROCK FLORIDA MUNICIPAL INCOME TRUST III
+0001038190,"BLACKROCK MUNIHOLDINGS FUND II, INC.",,cef,True,False,True,dead,2021-03-08,C,2020-10-23,2,2023-07-21,2021-03-08,2021-08-27,"BLACKROCK MUNIHOLDINGS FUND II , INC; MUNIHOLDINGS FUND II INC /NJ/; MUNIHOLDINGS FUND II INC/NJ; MUNIHOLDINGS INSURED FUND INC; MUNIHOLDINGS FUND II INC"
+0001058234,"BLACKROCK MUNIHOLDINGS QUALITY FUND, INC.",,cef,True,False,True,dead,2021-03-08,C,2020-10-23,2,2023-07-21,2021-03-08,2021-08-27,"BLACKROCK MUNIHOLDINGS INSURED FUND, INC.; MUNIHOLDINGS INSURED FUND INC/NJ"
+0000894239,DUFF & PHELPS UTILITY & CORPORATE BOND TRUST INC,,cef,True,False,True,dead,2021-03-08,C,2019-09-16,5,2021-03-19,2021-03-08,2021-08-16,
+0001454979,Nuveen California Municipal Value Fund 2,,cef,True,False,True,dead,2021-03-08,M,2021-05-06,1,2022-03-25,2021-03-08,2022-08-22,
+0001454980,Nuveen New Jersey Municipal Value Fund,,cef,True,False,True,dead,2021-03-08,M,2021-05-06,1,2022-03-25,2021-03-08,2022-08-22,
+0001454978,Nuveen Pennsylvania Municipal Value Fund,,cef,True,False,True,dead,2021-03-08,M,2021-05-06,1,2022-03-25,2021-03-08,2022-08-22,
+0001395627,Voya International High Dividend Equity Income Fund,,cef,True,False,True,dead,2021-04-01,O,,0,,2021-04-01,2021-08-25,ING International High Dividend Equity Income Fund
+0001137392,BLACKROCK MUNICIPAL INCOME INVESTMENT TRUST,,cef,True,False,True,dead,2021-04-12,C,2020-10-23,2,2023-07-21,2021-04-12,2021-10-14,BLACKROCK FLORIDA MUNICIPAL INCOME TRUST
+0000891188,BLACKROCK MUNIYIELD INVESTMENT QUALITY FUND,,cef,True,False,True,dead,2021-04-12,C,2020-10-23,2,2023-07-21,2021-04-12,2021-10-14,BLACKROCK MUNIYIELD INSURED INVESTMENT FUND; BLACKROCK MUNIYIELD FLORIDA INSURED FUND; MUNIYIELD FLORIDA INSURED FUND /NJ/
+0001181024,BLACKROCK NEW YORK MUNICIPAL INCOME QUALITY TRUST,,cef,True,False,True,dead,2021-04-12,C,2020-10-23,2,2023-07-21,2021-04-12,2021-11-12,BLACKROCK NEW YORK INSURED MUNICIPAL INCOME TRUST; BLACKROCK NEW YORK MUNICIPAL INCOME TRUST III
+0001176197,BLACKROCK NEW YORK MUNICIPAL INCOME TRUST II,,cef,True,False,True,dead,2021-04-12,C,2020-10-23,2,2023-07-21,2021-04-12,2021-11-12,
+0001089094,BLACKROCK STRATEGIC MUNICIPAL TRUST,,cef,True,False,True,dead,2021-04-12,C,2020-10-23,2,2023-07-21,2021-04-12,2021-08-27,
+0000897424,NUVEEN MARYLAND QUALITY MUNICIPAL INCOME FUND,,cef,True,False,True,dead,2021-04-12,C,2020-11-06,2,2022-03-25,2021-04-12,2022-08-22,NUVEEN MARYLAND PREMIUM INCOME MUNICIPAL FUND
+0001454981,Nuveen New York Municipal Value Fund 2,,cef,True,False,True,dead,2021-04-12,M,2021-05-06,1,2022-03-25,2021-04-12,2022-08-22,
+0001169029,BLACKROCK MARYLAND MUNICIPAL BOND TRUST,,cef,True,False,True,dead,2021-04-19,C,2020-10-23,2,2023-07-21,2021-04-19,2021-11-12,
+0000901824,BLACKROCK MASSACHUSETTS TAX-EXEMPT TRUST,,cef,True,False,True,dead,2021-04-19,C,2020-10-23,2,2023-07-21,2021-04-19,2021-11-12,MASSACHUSETTS HEALTH & EDUCATION TAX EXEMPT TRUST; MASSACHUSETTS HEALTH & EDUCATIONAL TAX EXEMPT TRUST
+0000844172,"BLACKROCK MUNIENHANCED FUND, INC.",,cef,True,False,True,dead,2021-04-19,C,2020-10-23,2,2023-07-21,2021-04-19,2021-08-27,"BLACKROCK MUNI ENHANCED FUND, INC.; BLACKROCK MUNI ENHANCED FUND INC; MUNIENHANCED FUND INC"
+0000911308,"BLACKROCK MUNIYIELD ARIZONA FUND, INC.",,cef,True,False,True,dead,2021-04-19,C,2020-10-23,2,2023-07-21,2021-04-19,2021-10-14,"BLACKROCK MUNIYIELD ARIZONA FUND, INC; MUNIYIELD ARIZONA FUND INC /NJ/; MUNIYIELD ARIZONA FUND II INC"
+0000882153,BLACKROCK MUNIYIELD INVESTMENT FUND,,cef,True,False,True,dead,2021-04-19,C,2020-10-23,2,2023-07-21,2021-04-19,2021-10-14,BLACKROCK MUNIYIELD FLORIDA FUND; MUNIYIELD FLORIDA FUND
+0001454021,Western Asset Municipal Defined Opportunity Trust Inc.,,cef,True,False,True,dead,2021-05-03,M,2021-07-22,2,2021-07-22,2021-05-03,2022-02-09,Western Asset Municipal Term Trust Inc.
+0001573698,Eaton Vance Floating-Rate Income Plus Fund,,cef,True,False,True,dead,2021-06-21,C,2020-02-27,5,2022-02-22,2021-06-21,2022-08-02,
+0001603998,Duff & Phelps Select MLP & Midstream Energy Fund Inc.,,cef,True,False,True,dead,2021-06-28,L,2020-03-27,7,2022-01-25,2021-06-28,2022-02-11,Duff & Phelps Select Energy MLP Fund Inc.; Duff & Phelps Energy MLP Total Return Fund Inc.
+0001665817,Eaton Vance 2021 Target Term Trust,,cef,True,False,True,dead,2021-06-28,M,2020-11-13,3,2022-09-01,2021-06-28,2022-06-07,Eaton Vance High Income 2021 Target Term Trust
+0001583001,First Eagle Senior Loan Fund,,cef,True,False,True,dead,2021-06-29,M,2021-07-21,2,2021-07-21,2021-06-29,2021-11-26,THL Credit Senior Loan Fund
+0001564216,Cohen & Steers MLP Income & Energy Opportunity Fund,,cef,True,False,True,dead,2021-08-03,C,2021-02-03,1,2022-07-14,2021-08-03,2022-08-18,Cohen & Steers MLP & Energy Income Fund
+0001450150,"Hatteras VC Co-Investment Fund II, LLC",,cef,False,False,True,dead,2021-08-17,,,0,2021-08-17,,2021-09-03,
+0001074685,EATON VANCE NEW YORK MUNICIPAL INCOME TRUST,,cef,True,False,True,dead,2021-08-23,C,2020-11-13,3,2022-02-22,2021-08-23,2022-02-10,
+0000812090,Virtus Total Return Fund Inc.,,cef,True,False,True,dead,2021-08-30,M,2019-08-05,1,,2019-11-18,2021-08-30,ZWEIG FUND INC /MD/
+0001551949,Guggenheim Credit Allocation Fund,,cef,True,False,True,dead,2021-10-25,C,2019-07-19,9,2021-12-10,2021-10-25,2022-08-15,Guggenheim Dynamic Opportunities Fund
+0001310709,Guggenheim Enhanced Equity Income Fund,,cef,True,False,True,dead,2021-10-25,C,2020-09-08,3,2021-12-10,2021-10-25,2022-03-16,Guggenheim Enhanced Equity Income Fund (f/k/a Old Mutual/Claymore Long-Short Fund); Old Mutual/Claymore Long-Short Fund (f.k.a. Analytic Covered Call Plus Fund); Old Mutual/Claymore Long-Short Premium
+0001393662,Invesco Dynamic Credit Opportunities Fund,,cef,True,False,True,dead,2021-10-29,M,2019-05-14,4,2023-05-12,2021-10-29,2024-05-14,Invesco Van Kampen Dynamic Credit Opportunities Fund; Van Kampen Dynamic Credit Opportunities Fund; Van Kampen Global Credit Opportunities Fund
+0001255821,NUVEEN DIVERSIFIED DIVIDEND & INCOME FUND,,cef,True,False,True,dead,2021-11-22,M,2021-09-27,1,2023-11-03,2021-11-22,2023-08-21,
+0001265708,NUVEEN TAX ADVANTAGED TOTAL RETURN STRATEGY FUND,,cef,True,False,True,dead,2021-11-22,O,,0,2023-11-03,2021-11-22,2023-08-21,
+0001397173,Nuveen Tax-Advantaged Dividend Growth Fund,,cef,True,False,True,dead,2021-11-22,O,,0,2023-11-03,2021-11-22,2023-08-21,
+0000885733,NUVEEN SELECT TAX FREE INCOME PORTFOLIO 2,,cef,True,False,True,dead,2021-12-06,M,2021-12-03,1,2023-11-03,2021-12-06,2023-08-21,
+0000888411,NUVEEN SELECT TAX FREE INCOME PORTFOLIO 3,,cef,True,False,True,dead,2021-12-06,M,2021-12-03,1,2023-11-03,2021-12-06,2023-08-21,
+0001558629,PIMCO Dynamic Credit & Mortgage Income Fund,,cef,True,False,True,dead,2021-12-13,C,2019-06-24,10,2022-01-03,2021-12-13,2022-08-29,PIMCO Dynamic Credit Income Fund
+0001412350,PIMCO Income Opportunity Fund,,cef,True,False,True,dead,2021-12-13,C,2019-10-25,14,2022-01-03,2021-12-13,2022-08-29,
+0001305197,FIDUCIARY/CLAYMORE ENERGY INFRASTRUCTURE FUND,,cef,True,False,True,dead,2022-03-07,C,2020-08-10,5,2022-04-14,2022-03-07,2022-04-28,Fiduciary/Claymore MLP Opportunity Fund; FIDUCIARY/CLAYMORE MLP OPPORTUNITY FUND
+0001045126,BLACKROCK MUNIHOLDINGS INVESTMENT QUALITY FUND,,cef,True,False,True,dead,2022-04-11,C,2021-12-10,2,2023-07-21,2022-04-11,2022-11-10,"BLACKROCK MUNIHOLDINGS INSURED INVESTMENT FUND; BLACKROCK MUNIHOLDINGS FLORIDA INSURED FUND, INC.; MUNIHOLDINGS FLORIDA INSURED FUND INC"
+0000888410,"BLACKROCK MUNIYIELD CALIFORNIA QUALITY FUND, INC.",,cef,True,False,True,dead,2022-04-11,C,2021-12-10,2,2023-07-21,2022-04-11,2022-10-12,"BLACKROCK MUNIYIELD CALIFORNIA QUALITY FUND, INC; BLACKROCK MUNIYIELD CALIFORNIA INSURED FUND, INC; MUNIYIELD CALIFORNIA INSURED FUND INC; MUNIYIELD CALIFORNIA INSURED FUND II INC"
+0000884216,"BLACKROCK MUNIYIELD NEW JERSEY FUND, INC.",,cef,True,False,True,dead,2022-04-11,C,2021-12-10,2,2023-07-21,2022-04-11,2022-10-12,BLACKROCK MUNIYIELD NEW JERSEY FUND INC; MUNIYIELD NEW JERSEY FUND INC
+0001372117,Voya Natural Resources Equity Income Fund,,cef,True,False,True,dead,2022-08-26,O,,0,,2021-06-14,2022-08-26,ING Risk Managed Natural Resources Fund
+0000895658,"DELAWARE INVESTMENTS MINNESOTA MUNICIPAL INCOME FUND II, INC",,cef,True,False,True,dead,2022-08-29,C,2021-09-17,1,,2022-02-14,2022-08-29,DELAWARE INVESTMENTS MINNESOTA MUNICIPAL INCOME FUND II INC; VOYAGEUR MINNESOTA MUNICIPAL INCOME FUND II INC
+0000907573,"Delaware Investments Colorado Municipal Income Fund, Inc.",,cef,True,False,True,dead,2022-08-29,C,2021-09-17,1,,2022-02-14,2022-08-29,DELAWARE INV COLORADO INSURED MUNICIPAL INCOME FUND INC; VOYAGEUR COLORADO INSURED MUNICIPAL INCOME FUND INC
+0001534293,Salient Midstream & MLP Fund,,cef,True,False,True,dead,2022-09-12,C,2022-08-05,1,2022-09-29,2022-09-12,2022-10-17,
+0001363438,FIRST TRUST/ABRDN EMERGING OPPORTUNITY FUND,,cef,True,False,True,dead,2022-12-06,L,2022-09-20,1,2024-08-05,2022-12-06,2023-02-28,FIRST TRUST/ABERDEEN EMERGING OPPORTUNITY FUND
+0000858707,NEW IRELAND FUND INC,,cef,True,False,True,dead,2023-03-01,C,2021-04-05,3,2025-12-23,2023-03-01,2023-04-06,IRISH INVESTMENT FUND INC
+0000896923,"DELAWARE INVESTMENTS DIVIDEND & INCOME FUND, INC",,cef,True,False,True,dead,2023-03-13,M,2023-02-23,1,2023-10-27,2023-03-13,2023-08-31,DELAWARE INVESTMENTS DIVIDEND & INCOME FUND INC; DELAWARE GROUP DIVIDEND & INCOME FUND INC
+0001326390,Macquarie Global Infrastructure Total Return Fund Inc.,,cef,True,False,True,dead,2023-03-13,M,2023-02-23,1,2023-10-27,2023-03-13,2023-10-31,
+0001557915,Nuveen Intermediate Duration Municipal Term Fund,,cef,True,False,True,dead,2023-03-31,O,,0,,2023-03-31,2023-08-21,
+0001480999,Eaton Vance Tax-Managed Buy-Write Strategy Fund,,cef,True,False,True,dead,2023-04-17,M,2020-11-13,10,2023-10-10,2023-04-17,2024-03-08,Eaton Vance Tax-Advantaged Bond & Option Strategies Fund; Eaton Vance Tax-Advantaged Absolute Return Fund
+0001177219,NUVEEN GEORGIA QUALITY MUNICIPAL INCOME FUND,,cef,True,False,True,dead,2023-04-17,C,2022-12-07,2,,2023-04-17,2023-08-21,NUVEEN GEORGIA DIVIDEND ADVANTAGE MUNICIPAL FUND 2
+0001612875,GOLDMAN SACHS MLP & ENERGY RENAISSANCE FUND,,cef,True,False,True,dead,2023-07-10,M,2021-02-05,8,2023-09-22,2023-07-10,2023-08-30,GOLDMAN SACHS MLP ENERGY RENAISSANCE FUND
+0001469392,Nuveen Enhanced Municipal Value Fund,,cef,True,False,True,dead,2023-08-21,C,2022-01-06,2,,2022-06-06,2023-08-21,
+0001501376,NB Private Markets Fund II (Master) LLC,,cef,False,False,True,dead,2023-10-16,,,0,2023-10-16,,2023-12-08,"Excelsior Private Markets Fund II (Master), LLC; Excelsior Global Private Markets Fund II (Master), LLC"
+0001501378,NB Private Markets Fund II (TE) LLC,,cef,False,False,True,dead,2023-10-16,,,0,2023-10-16,,2023-12-08,"Excelsior Private Markets Fund II (TE), LLC; Excelsior Global Private Markets Fund II (TE), LLC"
+0001501377,NB Private Markets Fund II (TI) LLC,,cef,False,False,True,dead,2023-10-16,,,0,2023-10-16,,2023-12-08,"Excelsior Private Markets Fund II (TI), LLC; Excelsior Global Private Markets Fund II (TI), LLC"
+0000894351,WESTERN ASSET MUNICIPAL PARTNERS FUND INC.,,cef,True,False,True,dead,2023-10-16,M,2023-10-16,1,2023-10-16,2023-10-16,2023-10-26,WETERN ASSET MUNICIPAL PARTNERS FUND INC.; SALOMON BROTHERS MUNICIPAL PARTNERS FUND INC; MUNICIPAL PARTNERS FUND INC
+0001178840,NEUBERGER BERMAN CALIFORNIA MUNICIPAL FUND INC.,,cef,True,False,True,dead,2023-10-23,C,2022-01-05,2,2025-06-27,2023-10-23,2024-01-08,NEUBERGER BERMAN CALIFORNIA INTERMEDIATE MUNICIPAL FUND INC
+0001178841,NEUBERGER BERMAN NEW YORK MUNICIPAL FUND INC.,,cef,True,False,True,dead,2023-10-23,C,2022-01-05,2,2025-06-27,2023-10-23,2024-01-08,NEUBERGER BERMAN NEW YORK INTERMEDIATE MUNICIPAL FUND INC
+0001500096,"Kayne Anderson NextGen Energy & Infrastructure, Inc.",,cef,True,False,True,dead,2023-11-13,C,2023-08-14,1,2023-11-30,2023-11-13,2023-10-27,"KAYNE ANDERSON MIDSTREAM/ENERGY FUND, INC."
+0001646109,FIRST TRUST DYNAMIC EUROPE EQUITY INCOME FUND,,cef,True,False,True,dead,2023-11-21,C,2021-09-01,9,2026-07-29,2023-11-21,2024-08-29,
+0001551040,Virtus Stone Harbor Emerging Markets Total Income Fund,,cef,True,False,True,dead,2023-12-18,M,2024-06-05,1,2024-06-05,2023-12-18,2024-04-16,Stone Harbor Emerging Markets Total Income Fund
+0001396502,John Hancock Tax-Advantaged Global Shareholder Yield Fund,,cef,True,False,True,dead,2024-04-29,C,2021-12-28,7,2024-12-12,2024-04-29,2025-01-10,John Hancock Tax-Advantaged Global Yield Fund
+0000856128,MFS SPECIAL VALUE TRUST,,cef,True,False,True,dead,2024-04-29,C,2021-12-28,3,2026-07-13,2024-04-29,2026-01-14,
+0001284940,FIRST TRUST ENERGY INCOME & GROWTH FUND,,cef,True,False,True,dead,2024-05-06,C,2022-09-30,2,2024-08-05,2024-05-06,2025-01-31,ENERGY INCOME & GROWTH FUND
+0001513789,FIRST TRUST ENERGY INFRASTRUCTURE FUND,,cef,True,False,True,dead,2024-05-06,M,2024-08-05,2,2024-08-05,2024-05-06,2025-02-04,
+0001556336,FIRST TRUST MLP & ENERGY INCOME FUND,,cef,True,False,True,dead,2024-05-06,M,2024-08-05,2,2024-08-05,2024-05-06,2025-01-07,FIRST TRUST MLP GROWTH & INCOME FUND; FIRST TRUST MLP & INCOME FUND
+0001589420,FIRST TRUST NEW OPPORTUNITIES MLP & ENERGY FUND,,cef,True,False,True,dead,2024-05-06,M,2024-08-05,2,2024-08-05,2024-05-06,2025-01-10,
+0000878200,NUVEEN OHIO QUALITY MUNICIPAL INCOME FUND,,cef,True,False,True,dead,2024-05-14,C,2022-12-07,2,,2023-04-17,2024-05-14,NUVEEN OHIO QUALITY INCOME MUNICIPAL FUND; NUVEEN OHIO QUALITY INCOME MUNICIPAL FUND INC
+0001502573,Apollo Senior Floating Rate Fund Inc.,,cef,True,False,True,dead,2024-07-22,M,2023-11-07,14,2025-05-23,2024-07-22,2025-03-14,
+0001526697,Apollo Tactical Income Fund Inc.,,cef,True,False,True,dead,2024-07-22,M,2023-11-07,13,2025-05-23,2024-07-22,2025-03-14,Apollo Credit Fund Inc.
+0001494530,FIRST TRUST HIGH INCOME LONG/SHORT FUND,,cef,True,False,True,dead,2024-07-22,M,2023-11-16,8,2026-07-29,2024-07-22,2025-07-17,
+0001564584,Nuveen Intermediate Duration Quality Municipal Term Fund,,cef,True,False,True,dead,2024-08-14,L,2023-08-03,1,,2023-06-30,2024-08-14,
+0001093428,NUVEEN SENIOR INCOME FUND,,cef,True,False,True,dead,2024-08-29,C,2023-03-16,2,,2023-07-31,2024-08-29,
+0001289213,Nuveen Floating Rate Income Opportunity Fund,,cef,True,False,True,dead,2024-08-29,C,2023-03-16,2,,2023-07-31,2024-08-29,Nuveen Floating Rate Income Fund 2
+0001509253,Nuveen Short Duration Credit Opportunities Fund,,cef,True,False,True,dead,2024-08-29,C,2023-03-16,3,,2023-07-31,2024-08-29,
+0001488775,ClearBridge MLP & Midstream Fund Inc.,,cef,True,False,True,dead,2024-09-09,C,2023-02-22,2,2024-09-09,2024-09-09,2025-08-15,ClearBridge Energy MLP Fund Inc.
+0001547341,ClearBridge MLP & Midstream Total Return Fund Inc.,,cef,True,False,True,dead,2024-09-09,C,2023-02-22,2,2024-09-09,2024-09-09,2025-08-15,ClearBridge Energy MLP Total Return Fund Inc.
+0001302624,FIRST TRUST/ABRDN GLOBAL OPPORTUNITY INCOME FUND,,cef,True,False,True,dead,2024-09-23,M,2023-11-16,8,2026-07-29,2024-09-23,2025-07-17,FIRST TRUST/ABERDEEN GLOBAL OPPORTUNITY INCOME FUND
+0001276469,MACQUARIE/FIRST TRUST GLOBAL INFRASTR/UTIL DIV & INC FUND,,cef,True,False,True,dead,2024-09-23,M,2023-11-16,4,2026-07-29,2024-09-23,2025-08-11,MACQUARIE FIRST TRUST GLOBAL INFRASTR DIVIDEND & INCOME FUND
+0001176433,Nuveen Preferred & Income Securities Fund,,cef,True,False,True,dead,2024-10-11,C,2022-10-07,4,,2023-11-06,2024-10-11,Nuveen Preferred Securities Income Fund; NUVEEN QUALITY PREFERRED INCOME FUND 2
+0000846596,DWS STRATEGIC MUNICIPAL INCOME TRUST,,cef,True,False,True,dead,2024-11-20,C,2024-03-28,1,2025-05-28,2024-11-20,2025-08-26,DEUTSCHE STRATEGIC MUNICIPAL INCOME TRUST; SCUDDER STRATEGIC MUNICIPAL INCOME TRUST; KEMPER STRATEGIC MUNICIPAL INCOME TRUST
+0001519505,Miller/Howard High Income Equity Fund,,cef,True,False,True,dead,2024-11-22,M,2024-08-28,1,2026-01-16,2024-11-22,2025-03-26,MILLER/HOWARD HIGH DIVIDEND FUND; Miller/Howard Fund
+0001576340,CENTER COAST BROOKFIELD MLP & ENERGY INFRASTRUCTURE FUND,,cef,True,False,True,dead,2024-12-13,C,2022-12-08,4,,2023-10-10,2024-12-13,CENTER COAST MLP & INFRASTRUCTURE FUND
+0001568292,Delaware Ivy High Income Opportunities Fund,,cef,True,False,True,dead,2024-12-16,M,2023-02-23,1,,2023-03-13,2024-12-16,Ivy High Income Opportunities Fund; Ivy Credit Opportunities Fund
+0001408201,TORTOISE POWER & ENERGY INFRASTRUCTURE FUND INC,,cef,True,False,True,dead,2024-12-23,C,2022-06-24,2,,2024-12-23,2025-02-13,TORTOISE POWER & ENERGY INCOME CO
+0000030125,Insight Select Income Fund,,cef,True,False,True,dead,2025-02-07,M,2025-03-07,1,2025-03-07,2025-02-07,2025-02-28,Cutwater Select Income Fund; RIVUS BOND FUND; 1838 BOND DEBENTURE TRADING FUND
+0000825345,NEW AMERICA HIGH INCOME FUND INC,HYB,cef,True,False,True,dead,2025-04-01,C,2024-08-12,1,2025-09-12,2025-04-01,2025-09-12,
+0001572914,NB Private Markets Fund III (Master) LLC,,cef,False,False,True,dead,2025-06-16,,,0,2025-06-16,,2025-06-13,"Excelsior Private Markets Fund III (Master), LLC"
+0001572915,NB Private Markets Fund III (TE) LLC,,cef,False,False,True,dead,2025-06-16,,,0,2025-06-16,,2025-06-13,"Excelsior Private Markets Fund III (TE), LLC"
+0001572916,NB Private Markets Fund III (TI) LLC,,cef,False,False,True,dead,2025-06-16,,,0,2025-06-16,,2025-06-13,"Excelsior Private Markets Fund III (TI), LLC"
+0000839122,"BNY MELLON MUNICIPAL INCOME, INC.",,cef,True,False,True,dead,2025-06-23,C,2024-04-26,3,2025-10-10,2025-06-23,2025-12-12,"DREYFUS MUNICIPAL INCOME, INC.; DREYFUS MUNICIPAL INCOME INC"
+0001392994,FIRST TRUST SPECIALTY FINANCE & FINANCIAL OPPORTUNITIES FUND,,cef,True,False,True,dead,2025-06-30,M,2023-07-27,8,2025-08-04,2025-06-30,2026-02-10,FIRST TRUST/GALLATIN SPECIALTY FINANCE & FINANCIAL OPPORTUNITIES FUND
+0001170300,PIMCO CALIFORNIA MUNICIPAL INCOME FUND II,,cef,True,False,True,dead,2025-08-04,M,2024-03-14,3,2025-09-23,2025-08-04,2026-08-27,
+0001181504,PIMCO CALIFORNIA MUNICIPAL INCOME FUND III,,cef,True,False,True,dead,2025-08-04,M,2024-03-14,3,2025-09-23,2025-08-04,2026-08-27,
+0001140392,PIMCO MUNICIPAL INCOME FUND,,cef,True,False,True,dead,2025-08-04,C,2023-08-14,1,2025-09-23,2025-08-04,2026-08-26,
+0001181506,PIMCO MUNICIPAL INCOME FUND III,,cef,True,False,True,dead,2025-08-04,C,2023-08-14,1,2025-09-23,2025-08-04,2026-08-26,
+0001140410,PIMCO NEW YORK MUNICIPAL INCOME FUND,,cef,True,False,True,dead,2025-08-04,M,2025-03-17,2,2025-09-23,2025-08-04,2026-08-26,
+0001181505,PIMCO NEW YORK MUNICIPAL INCOME FUND III,,cef,True,False,True,dead,2025-08-04,M,2025-03-17,2,2025-09-23,2025-08-04,2026-08-27,
+0001547158,"TORTOISE ENERGY INDEPENDENCE FUND, INC.",,cef,True,False,True,dead,2025-08-27,C,2024-06-21,4,,2024-12-23,2025-08-27,
+0001526329,"TORTOISE PIPELINE & ENERGY FUND, INC.",,cef,True,False,True,dead,2025-08-27,C,2024-07-08,1,,2024-12-23,2025-08-27,
+0001490286,"Tortoise Midstream Energy Fund, Inc.",,cef,True,False,True,dead,2025-08-27,C,2024-07-08,1,,2024-12-23,2025-08-27,"TORTOISE MLP FUND, INC.; TORTOISE MLP CORP."
+0000005100,Invesco Exchange Fund,,cef,False,False,True,dead,2025-08-28,,,0,,,2025-08-28,Invesco Van Kampen Exchange Fund; VAN KAMPEN EXCHANGE FUND; AMERICAN CAPITAL EXCHANGE FUND
+0001166258,"PIONEER HIGH INCOME FUND, INC.",,cef,True,False,True,dead,2025-09-30,C,2023-06-05,10,2026-10-02,2025-09-30,2026-08-31,PIONEER HIGH INCOME TRUST
+0001388126,"Pioneer Diversified High Income Fund, Inc.",,cef,True,False,True,dead,2025-09-30,C,2023-07-07,8,2026-10-02,2025-09-30,2026-08-31,Pioneer Diversified High Income Trust
+0001305767,"Pioneer Floating Rate Fund, Inc.",PHD,cef,True,False,True,dead,2025-10-15,C,2023-07-26,7,2026-07-30,2025-10-15,2026-08-31,Pioneer Floating Rate Trust
+0000845379,"China Fund, Inc.",,cef,True,False,True,dead,2025-10-31,M,2025-12-19,1,2025-12-19,2025-10-31,2025-12-03,CHINA FUND INC
+0001137391,BLACKROCK CALIFORNIA MUNICIPAL INCOME TRUST,,cef,True,False,True,dead,2026-02-09,C,2024-05-15,10,2026-11-19,2026-02-09,2026-10-14,
+0001181187,BLACKROCK MUNICIPAL INCOME QUALITY TRUST,,cef,True,False,True,dead,2026-02-09,C,2025-01-21,3,2026-11-19,2026-02-09,2026-10-14,BLACKROCK INSURED MUNICIPAL INCOME TRUST; BLACKROCK MUNICIPAL INCOME TRUST III
+0001137393,BLACKROCK MUNICIPAL INCOME TRUST,,cef,True,False,True,dead,2026-02-09,C,2025-01-21,3,2026-11-19,2026-02-09,2026-10-14,
+0001176194,BLACKROCK MUNICIPAL INCOME TRUST II,,cef,True,False,True,dead,2026-02-09,C,2025-01-21,3,2026-11-19,2026-02-09,2026-10-14,
+0001038186,"BLACKROCK MUNIHOLDINGS NEW YORK QUALITY FUND, INC.",,cef,True,False,True,dead,2026-02-09,C,2024-05-14,11,2026-11-19,2026-02-09,2026-10-14,"BLACKROCK MUNIHOLDINGS NEW YORK IQUALITY FUND, INC.; BLACKROCK MUNIHOLDINGS NEW YORK INSURED FUND, INC.; MUNIHOLDINGS NEW YORK INSURED FUND INC; MUNIHOLDINGS NEW YORK FUND INC"
+0001071899,"BLACKROCK MUNIHOLDINGS QUALITY FUND II, INC.",,cef,True,False,True,dead,2026-02-09,C,2025-01-21,3,2026-11-19,2026-02-09,2026-10-14,"BLACKROCK MUNIHOLDINGS INSURED FUND II, INC.; MUNIHOLDINGS INSURED FUND II INC"
+0001137390,BLACKROCK NEW YORK MUNICIPAL INCOME TRUST,,cef,True,False,True,dead,2026-02-09,C,2024-05-14,11,2026-11-19,2026-02-09,2026-10-14,
+0001396167,Delaware Enhanced Global Dividend & Income Fund,,cef,True,False,True,dead,2026-02-13,O,,0,,2023-03-13,2026-02-13,Delaware Investments Enhanced Global Dividend & Income Fund
+0000894242,"BLACKROCK INVESTMENT QUALITY MUNICIPAL TRUST, INC.",,cef,True,False,True,dead,2026-02-23,C,2023-10-03,4,2026-11-19,2026-02-23,2026-10-14,BLACKROCK INVESTMENT QUALITY MUNICIPAL TRUST INC.; BLACKROCK INVESTMENT QUALITY MUNICIPAL TRUST INC
+0000897269,"BLACKROCK MUNIVEST FUND II, INC.",,cef,True,False,True,dead,2026-02-23,C,2025-01-21,3,2026-11-19,2026-02-23,2026-10-14,BLACKROCK MUNIVEST FUND II INC; MUNIVEST FUND II INC
+0000835948,"BLACKROCK MUNIVEST FUND, INC.",,cef,True,False,True,dead,2026-02-23,C,2024-07-22,4,2026-11-19,2026-02-23,2026-10-14,BLACKROCK MUNIVEST FUND INC; MUNIVEST FUND INC
+0000879361,"BLACKROCK MUNIYIELD FUND, INC.",,cef,True,False,True,dead,2026-02-23,C,2025-01-21,3,2026-11-19,2026-02-23,2026-10-14,BLACKROCK MUNIYIELD FUND INC; MUNIYIELD FUND INC
+0000887394,"BLACKROCK MUNIYIELD QUALITY FUND II, INC.",,cef,True,False,True,dead,2026-02-23,C,2025-01-21,3,2026-11-19,2026-02-23,2026-10-14,MUNIYIELD QUALITY FUND II INC
+0001608742,Nuveen Dow 30sm Dynamic Overwrite Fund,,cef,True,False,True,dead,2026-03-30,C,2024-03-07,3,,2026-03-30,2026-08-20,
+0001298699,Nuveen S&P 500 BuyWrite Income Fund,,cef,True,False,True,dead,2026-03-30,C,2024-03-07,3,,2026-03-30,2026-08-20,Nuveen Equity Premium Income Fund; Nuveen Premium Income Strategy Fund
+0000899782,NUVEEN MISSOURI QUALITY MUNICIPAL INCOME FUND,,cef,True,False,True,dead,2026-04-27,C,2025-08-06,3,,2026-04-27,2026-08-17,NUVEEN MISSOURI PREMIUM INCOME MUNICIPAL FUND
+0000876717,"ABRDN GLOBAL INCOME FUND, INC.",,cef,True,False,True,dead,2026-05-18,M,2025-09-17,5,,2026-05-18,2026-08-21,ABERDEEN GLOBAL INCOME FUND INC; ABERDEEN COMMONWEALTH INCOME FUND INC; FIRST COMMONWEALTH FUND INC
+0000845606,MFS HIGH INCOME MUNICIPAL TRUST,,cef,True,False,True,dead,2026-06-08,C,2024-01-25,3,,2026-06-08,2026-08-26,COLONIAL HIGH INCOME MUNICIPAL TRUST
+0000809844,MFS HIGH YIELD MUNICIPAL TRUST,,cef,True,False,True,dead,2026-06-08,C,2024-01-25,3,,2026-06-08,2026-08-26,COLONIAL MUNICIPAL INCOME TRUST
+0000847411,MFS INVESTMENT GRADE MUNICIPAL TRUST,,cef,True,False,True,dead,2026-06-08,C,2024-01-25,3,,2026-06-08,2026-08-26,COLONIAL INVESTMENT GRADE MUNICIPAL TRUST
+0000851170,MFS CHARTER INCOME TRUST,,cef,True,False,True,dead,2026-06-22,C,2024-01-25,3,,2026-06-22,2026-08-26,
+0000833021,MFS INTERMEDIATE HIGH INCOME FUND,,cef,True,False,True,dead,2026-06-22,C,2024-01-25,3,,2026-06-22,2026-08-26,COLONIAL INTERMEDIATE HIGH INCOME FUND
+0000316762,TRIDAN CORP,,cef,False,False,True,dead,2026-07-08,,,0,2026-07-08,,2025-09-26,
+0000895574,abrdn National Municipal Income Fund,,cef,True,False,True,dead,2026-07-13,M,2026-03-11,6,,2026-07-13,2026-08-28,Delaware Investments National Municipal Income Fund; DELAWARE INVESTMENTS FLORIDA INSURED MUNICIPAL INCOME FUND; VOYAGEUR FLORIDA INSURED MUNICIPAL INCOME FUND
+0001177161,Eaton Vance California Municipal Bond Fund,,cef,True,False,True,dead,2026-08-03,C,2025-08-04,2,,2025-10-27,2026-08-03,EATON VANCE INSURED CALIFORNIA MUNICIPAL BOND FUND
+0001177162,Eaton Vance New York Municipal Bond Fund,,cef,True,False,True,dead,2026-08-03,C,2025-08-04,2,,2025-10-27,2026-08-03,EATON VANCE INSURED NEW YORK MUNICIPAL BOND FUND
+0001282850,FIRST TRUST SENIOR FLOATING RATE INCOME FUND II,FCT,cef,True,False,True,dead,2026-08-10,O,,0,,2026-08-10,2026-08-11,FIRST TRUST FOUR CORNERS SENIOR FLOATING RATE INCOME FUND II
+0000885732,NUVEEN CALIFORNIA SELECT TAX FREE INCOME PORTFOLIO,,cef,True,False,True,dead,2026-08-17,C,2024-05-03,3,,2026-01-12,2026-08-17,NUVEEN INSURED CALIFORNIA SELECT TAX FREE INCOME PORTFOLIO
+0000885731,NUVEEN NEW YORK SELECT TAX -FREE INCOME PORTFOLIO,,cef,True,False,True,dead,2026-08-17,C,2025-05-07,1,,2026-01-12,2026-08-17,NUVEEN INSURED NEW YORK SELECT TAX FREE INCOME PORTFOLIO
+0000866095,"ABRDN JAPAN EQUITY FUND, INC.",,cef,True,False,True,dead,2026-08-21,M,2025-08-01,1,,2025-10-14,2026-08-21,"ABERDEEN JAPAN EQUITY FUND, INC.; JAPAN EQUITY FUND INC"
+0001310192,"Hatteras Core Alternatives Fund, L.P.",,cef,False,False,True,dead,2026-08-25,,,0,,,2026-08-25,"Hatteras Multi-Strategy Fund, L.P.; Hatteras Multi-Strategy Fund I, L.P."
+0001382143,"Hatteras Core Alternatives Institutional Fund, L.P.",,cef,False,False,True,dead,2026-08-25,,,0,,,2026-08-25,"Hatteras Multi-Strategy Institutional Fund, L.P."
+0001307688,"Hatteras Core Alternatives TEI Fund, L.P.",,cef,False,False,True,dead,2026-08-25,,,0,,,2026-08-25,"Hatteras Multi-Strategy TEI Fund, L.P.; Hatteras Multi-Strategy Fund II, L.P.; Hatteras Multi-Strategy Fund, L.P."
+0001382142,"Hatteras Core Alternatives TEI Institutional Fund, L.P.",,cef,False,False,True,dead,2026-08-25,,,0,,,2026-08-25,"Hatteras Multi-Strategy TEI Institutional Fund, L.P."
+0000859765,KAVILCO INC/WA/,,cef,False,False,True,dead,2026-08-26,,,0,,,2026-08-26,
+0001022695,FIDELITY REVERE STREET TRUST,,cef,False,False,True,dead,2026-08-27,,,0,,,2026-08-27,
+0001223026,"PIONEER MUNICIPAL HIGH INCOME FUND, INC.",,cef,True,False,True,dead,2026-09-25,C,2024-07-08,5,,2025-08-27,2026-09-25,PIONEER MUNICIPAL HIGH INCOME TRUST; PIONEER MUNCIPAL HIGH INCOME TRUST
+0001232860,"BlackRock Municipal Credit Alpha Portfolio, Inc.",,cef,True,False,True,dead,2026-10-14,C,2024-05-07,5,,2025-03-24,2026-10-14,"BLACKROCK MUNICIPAL INCOME FUND, INC.; BLACKROCK MUNI INTERMEDIATE DURATION FUND, INC.; BLACKROCK MUNI INTERMEDIATE DURATION FUND INC; MUNI INTERMEDIATE DURATION FUND INC"
+0001547994,Nuveen Preferred Securities & Income Opportunities Fund,,cef,True,False,True,dead,2026-10-14,C,2024-10-04,2,,2025-09-22,2026-10-14,Nuveen Preferred & Income Term Fund
+0000351786,BMC FUND INC,,cef,False,False,True,dead,2026-10-15,,,0,,,2026-10-15,
+0001385632,Voya Asia Pacific High Dividend Equity Income Fund,,cef,True,False,True,dead,2026-10-19,M,2026-08-24,1,,2026-10-19,2026-11-09,ING Asia Pacific High Dividend Equity Income Fund
+0001496292,Voya Emerging Markets High Dividend Equity Fund,,cef,True,False,True,dead,2026-10-19,M,2026-08-24,1,,2026-10-19,2026-11-09,ING Emerging Markets High Dividend Equity Fund
+0001076673,"Advantage Advisers Xanthus Fund, L.L.C.",,cef,False,False,True,dead,2026-11-09,,,0,,,2026-11-09,XANTHUS FUND LLC
+0001087786,NUVEEN NEW JERSEY QUALITY MUNICIPAL INCOME FUND,,cef,True,False,True,dead,2026-11-16,C,2024-11-08,4,,2026-04-27,2026-11-16,NUVEEN NEW JERSEY DIVIDEND ADVANTAGE MUNICIPAL FUND
+0000870780,NUVEEN PENNSYLVANIA QUALITY MUNICIPAL INCOME FUND,,cef,True,False,True,dead,2026-11-16,C,2024-11-08,4,,2026-04-27,2026-11-16,NUVEEN PENNSYLVANIA INVESTMENT QUALITY MUNICIPAL FUND; NUVEEN PENNSYLVANIA INVESTMENT QUALITY MUNICIPAL FUND INC
+0001258943,"PIONEER MUNICIPAL HIGH INCOME ADVANTAGE FUND, INC.",,cef,True,False,True,dead,2026-11-23,C,2024-06-07,7,,2025-08-27,2026-11-23,PIONEER MUNICIPAL HIGH INCOME ADVANTAGE TRUST; PIONEER MUNICIPAL ADVANTAGE TRUST
+0001401097,Fidelity Central Investment Portfolios II LLC,,cef,False,False,True,dead,2026-11-24,,,0,,,2026-11-24,
+0000915092,MASTER INVESTMENT PORTFOLIO,,cef,False,False,True,dead,2026-11-25,,,0,,,2026-11-25,
+0001447247,"Partners Group Private Equity Fund, LLC",,cef,False,False,True,dead,2026-11-25,,,0,,,2026-11-25,"Partners Group Private Equity (Master Fund), LLC"
+0000313180,"KEYCO FUND, INC.",,cef,False,False,True,dead,2026-11-30,,,0,,,2026-11-30,KEYCO BOND FUND INC
+0001181848,SKYBRIDGE OPPORTUNITY FUND,,cef,False,False,True,dead,2026-11-30,,,0,,,2026-11-30,SKYBRIDGE OPPORTUNITY FUND LLC; SKYBRIDGE MULTI-ADVISER HEDGE FUND PORTFOLIOS LLC; CITIGROUP ALTERNATIVE INVESTMENTS MULTI ADV HEDGE FU POR LLC
+0001520568,Skybridge G II Fund,,cef,False,False,True,dead,2026-11-30,,,0,,,2026-11-30,"Skybridge G II Fund, LLC; Skybridge Diversified Hedge Fund Portfolio, LLC"
