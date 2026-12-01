@@ -34,10 +34,10 @@ def main(root):
         print(t, coin, "anchors", len(anc), anc[0][0], "->", anc[-1][0], "| splits", splits, "| flags", len(flags))
         for i in flags:
             print("    ", i)
-    C.save_json(out, "anchors.json")
+    C.save_json(out, "anchors.json", suffix=False)
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 2:
+    if len(sys.argv) not in (2, 3):
         sys.exit(__doc__)
     main(sys.argv[1])

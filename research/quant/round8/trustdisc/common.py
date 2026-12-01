@@ -6,6 +6,7 @@ import io
 import json
 import math
 import os
+import sys
 import zipfile
 from collections import defaultdict
 from zoneinfo import ZoneInfo
@@ -39,6 +40,9 @@ DATA_END = dt.date(2026, 11, 30)
 SEED = 20261201
 ALPHA = 0.01
 MIN_VALUE = 50_000.0
+# Amendment 4 (after the score): "--fix" undoes Yahoo's spin-off scaling of GBTC and ETHE prices; outputs get "_fix"
+FIX = "--fix" in sys.argv
+SUFFIX = "_fix" if FIX else ""
 
 
 def d(s):
@@ -236,8 +240,13 @@ def load_json_here(name):
     return json.load(open(os.path.join(HERE, name)))
 
 
-def save_json(obj, name):
-    with open(os.path.join(HERE, name), "w") as f:
+def out_name(name):
+    """name.json -> name_fix.json under --fix."""
+    return name.replace(".json", SUFFIX + ".json")
+
+
+def save_json(obj, name, suffix=True):
+    with open(os.path.join(HERE, out_name(name) if suffix else name), "w") as f:
         json.dump(obj, f, indent=1, default=str)
         f.write("\n")
 

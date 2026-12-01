@@ -20,7 +20,7 @@ LIQ = 1.9            # 1x short: wiped out if the coin reaches 1.9x the entry pr
 
 
 def load_panel(root):
-    with open(os.path.join(root, "work", "panel.pkl"), "rb") as f:
+    with open(os.path.join(root, "work", f"panel{C.SUFFIX}.pkl"), "rb") as f:
         return pickle.load(f)
 
 

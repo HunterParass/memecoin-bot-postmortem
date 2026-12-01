@@ -49,6 +49,36 @@ def main(root):
                               if x in p["rows"] and p["rows"][x]["ratio"]
                               and (p["listed"] is None or x < p["listed"])}
                           for t, p in data["panel"].items()}
+    # did wide discounts narrow? month-end discount vs 6 and 12 months later (trust still OTC then)
+    narrow = {}
+    # closer to NAV = |D| smaller later; the change is |D now| - |D later| in points (positive = closer)
+    for label, lo in (("all", None), ("D<=-10%", -0.10), ("D<=-15%", -0.15), ("D<=-30%", -0.30)):
+        for h in (6, 12):
+            for ex in (False, True):
+                diffs, listed_n = [], 0
+                for t, ser in out["month_end_D"].items():
+                    keys = sorted(ser)
+                    fl = E.first_label_month(t)
+                    for k in keys:
+                        if lo is not None and ser[k] > lo:
+                            continue
+                        kd = C.d(k)
+                        if ex and fl is not None and C.month_add((kd.year, kd.month), 1) >= fl:
+                            continue
+                        target = C.month_add((kd.year, kd.month), h)
+                        later = [x for x in keys if (int(x[:4]), int(x[5:7])) == target]
+                        if later:
+                            diffs.append((abs(ser[k]) - abs(ser[later[0]]), ser[later[0]] - ser[k]))
+                        elif data["panel"][t]["listed"] and C.d(k) < data["panel"][t]["listed"] <= \
+                                dt.date(*target, 28):
+                            listed_n += 1
+                key = f"{label}_{h}m_{'without_conv' if ex else 'with_conv'}"
+                a = np.array(diffs) if diffs else np.zeros((0, 2))
+                narrow[key] = {"n": len(diffs), "share_closer_to_nav": float((a[:, 0] > 0).mean()) if diffs else None,
+                               "share_price_up_vs_nav": float((a[:, 1] > 0).mean()) if diffs else None,
+                               "median_change_in_D": float(np.median(a[:, 1])) if diffs else None,
+                               "listed_before": listed_n}
+    out["narrowing"] = narrow
     # benchmarks over the test months (Jan 31, 2024 close to Nov 30, 2026 close)
     a, b = C.TEST_FIRST, C.DATA_END
     yrs = (b - a).days / 365.25
@@ -86,6 +116,6 @@ def main(root):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 2:
+    if len(sys.argv) not in (2, 3):
         sys.exit(__doc__)
     main(sys.argv[1])

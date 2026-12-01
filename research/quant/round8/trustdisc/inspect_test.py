@@ -19,7 +19,7 @@ import fit as F  # noqa: E402
 
 
 def main(root):
-    fr = json.load(open(os.path.join(C.HERE, "frozen.json")))
+    fr = json.load(open(os.path.join(C.HERE, C.out_name("frozen.json"))))
     n = fr["N"]
     data = E.load_panel(root)
     months = E.build_months(data, first=C.TEST_FIRST)
@@ -74,6 +74,6 @@ def main(root):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 2:
+    if len(sys.argv) not in (2, 3):
         sys.exit(__doc__)
     main(sys.argv[1])

@@ -12,6 +12,10 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import common as C  # noqa: E402
 
+# Amendment 4: first date Yahoo shows unscaled, and the ex-distribution day (ETHE kept the mini shares' value)
+SPINOFF = {"GBTC": (dt.date(2024, 7, 30), None), "ETHE": (dt.date(2024, 7, 23), dt.date(2024, 7, 18))}
+SPINOFF_FIX = C.FIX
+
 
 def main(root):
     checks = {}
@@ -59,6 +63,7 @@ def main(root):
             if funding[coin] else None}
 
     panel = {}
+    spin = {}
     calset = set(cal)
     for t, (ysym, cik, coin, a12, s1) in C.TRUSTS.items():
         rows, divs, splits = C.load_yahoo(os.path.join(root, "yahoo", ysym + ".json"))
@@ -78,6 +83,31 @@ def main(root):
             if before and after:
                 cont.append((sd, ratio, round(rows[after[0]]["close"] / rows[before[-1]]["close"], 3)))
         ck["split_day_close_ratio"] = cont
+        if SPINOFF_FIX and t in SPINOFF:
+            # Amendment 4: Yahoo scales prices before the Jul 2024 mini-trust spin-offs down by a factor f
+            unadj_from, ex_day = SPINOFF[t]
+            if t == "GBTC":
+                # GBTC traded as an ETF at NAV from Feb to Jul 2024: its measured P/NAV there is f
+                h_all = C.interp_h(anc, a["first_stated_fee"])
+                w = [rows[x]["close"] / (h_all(x) * coin_px[coin][x]) for x in days
+                     if dt.date(2024, 2, 1) <= x <= dt.date(2024, 7, 29) and coin_px[coin].get(x)]
+                spin["f"] = sorted(w)[len(w) // 2]
+                spin["f_window_days"] = len(w)
+            f = spin["f"]
+            rows = {x: ({**v, "close": v["close"] / f, "high": v["high"] / f, "low": v["low"] / f}
+                        if x < unadj_from else v) for x, v in rows.items()}
+            if ex_day is not None:
+                # the spun-off share of coins (from the anchors around the spin-off, net of the fee)
+                (e0, h0), (e1, h1) = [(e, h) for e, h in anc if e in (dt.date(2024, 6, 30), dt.date(2024, 9, 30))]
+                share = 1 - (h1 / h0) / (1 - a["first_stated_fee"] / 365) ** (e1 - e0).days
+                spin[t + "_share"] = share
+                h_ex = hfun(ex_day) * coin_px[coin][ex_day]
+                divs = sorted(divs + [(ex_day, share * h_ex)])
+                hfun0 = hfun
+
+                def hfun(x, hfun0=hfun0, ex_day=ex_day, share=share):
+                    return hfun0(x) * (1 - share if x >= ex_day else 1.0)
+            ck["spinoff_fix"] = {"f": f, "unadjusted_from": unadj_from, "ex_day": ex_day, "divs": divs}
         out = {}
         for day in days:
             if day not in calset:
@@ -110,12 +140,12 @@ def main(root):
             "funding": funding, "tbill": tb, "spy": {k: v["close"] for k, v in spy.items()},
             "spy_adj": C.load_yahoo_adj(os.path.join(root, "yahoo_spy", "SPY.json"))}
     os.makedirs(os.path.join(root, "work"), exist_ok=True)
-    with open(os.path.join(root, "work", "panel.pkl"), "wb") as f:
+    with open(os.path.join(root, "work", f"panel{C.SUFFIX}.pkl"), "wb") as f:
         pickle.dump(data, f)
     C.save_json(checks, "checks.json")
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 2:
+    if len(sys.argv) not in (2, 3):
         sys.exit(__doc__)
     main(sys.argv[1])
