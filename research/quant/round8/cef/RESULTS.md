@@ -16,8 +16,9 @@
 4. **The extra gain came in bursts.** Pipeline (energy) funds bought 20-30% below NAV in the 2020 crash, the
    2021-22 energy boom and the Korea Fund in 2025-26: 5 funds gave half of it. 2018, 2019, 2023 and 2024 were about
    even with the basket. Leaving energy funds out still beat the basket by 5.6% a year (checked after scoring).
-5. **Big warning: the fund list is today's survivors.** About half of the roughly 530 funds alive in 2016 have since
-   merged or closed and are missing. That could move the result either way. So this is a "maybe", not money yet.
+5. **Big warning: the fund list is today's survivors.** Industry counts put US closed-end funds at roughly 530 in
+   2016; our data has 274 of them. Most of the rest merged or closed since. That could move the result either way.
+   So this is a "maybe", not money yet.
 
 **What it means for the owner.** For the first time in about 30 tests, a rule beat its fair comparison by a wide,
 non-luck margin on years it was not tuned on. But in money terms it only roughly matched SPY, with more work (about
