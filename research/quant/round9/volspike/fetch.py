@@ -64,7 +64,8 @@ def klines():
         while t < T1:
             end = T_BLIND - 1 if first else T1 - 1
             p = d / f'{sym}.part.json'
-            url = f'{API}/klines?symbol={sym}&interval=1d&startTime={t}&endTime={end}&limit=1000'
+            url = (f'{API}/klines?symbol={urllib.parse.quote(sym)}&interval=1d&startTime={t}&endTime={end}'
+                   '&limit=1000')
             code = common.get(url, p, gap=0.7)
             if code != 200:
                 print('klines', sym, code, flush=True)
