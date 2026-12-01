@@ -1,0 +1,96 @@
+{
+ "calendar": [
+  "2003-01-02",
+  "2026-11-27",
+  6015
+ ],
+ "companies_with_prices": 615,
+ "companies_without_prices": 6,
+ "companies_without_prices_list": [
+  [
+   "0000014693",
+   "BF.B",
+   6015
+  ],
+  [
+   "0000028917",
+   "DDS",
+   1462
+  ],
+  [
+   "0000310522",
+   "FNMA",
+   1433
+  ],
+  [
+   "0001013462",
+   "ANSS",
+   2031
+  ],
+  [
+   "0001026214",
+   "FMCC",
+   1433
+  ],
+  [
+   "0001067983",
+   "BRK.B",
+   4223
+  ]
+ ],
+ "member_days_without_prices_share": 0.0071,
+ "companies_with_nasdaq_dividend_history": 124,
+ "stitch_cuts": [
+  [
+   "SIG",
+   "2008-09-11"
+  ],
+  [
+   "CZR",
+   "2014-09-22"
+  ]
+ ],
+ "amendment5_fixes": [
+  [
+   "zero",
+   "ABT",
+   "2013-01-02",
+   -0.511
+  ],
+  [
+   "bad_print",
+   "GIS",
+   "2010-06-08",
+   -0.495
+  ],
+  [
+   "zero",
+   "WY",
+   "2010-07-20",
+   -0.619
+  ],
+  [
+   "zero",
+   "HON",
+   "2026-06-29",
+   -0.509
+  ],
+  [
+   "zero",
+   "JCI",
+   "2007-06-29",
+   -0.751
+  ],
+  [
+   "zero",
+   "EXPE",
+   "2011-12-21",
+   -0.502
+  ]
+ ],
+ "tbill_days_filled": 45,
+ "filings_8k_item_202_or_12": 54156,
+ "filings_used": 53612,
+ "announcements": 52004,
+ "companies_with_announcements": 615
+}
