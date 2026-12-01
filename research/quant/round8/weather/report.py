@@ -98,9 +98,10 @@ def main():
                 L.append(f"\n{n} capacity: contracts traded in the chosen bracket in the decision hour, median "
                          f"{s['decision_hour_volume_contracts']['median']:.0f}; the bracket's whole-life volume, "
                          f"median {s['market_volume_contracts']['median']:.0f} contracts.")
-    cp = os.path.join(a.dir, "capacity.json")
+    cp = os.path.join(a.dir, "describe.json")
     if os.path.exists(cp):
-        L += ["", "## Today's Kalshi books (capacity)", "", "```", json.dumps(json.load(open(cp)), indent=1), "```"]
+        L += ["", "## Spreads, fees, today's Kalshi books, Polymarket Brier (describe.py)", "", "```",
+              json.dumps(json.load(open(cp)), indent=1), "```"]
     bp = os.path.join(a.dir, "benchmarks.json")
     if os.path.exists(bp):
         L += ["", "## Holding over the test window", "", "```", json.dumps(json.load(open(bp)), indent=1), "```"]
