@@ -5,8 +5,19 @@ import sys
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # -I drops the script's folder
-from core import (COST_FUND, HOLDS, add_months, boot_launch_months, boot_series, calendar_series,  # noqa: E402
-                  group_members, launches, month_range, null_draws, null_mean_gaps, runup)
+from core import (  # noqa: E402
+    COST_FUND,
+    add_months,
+    boot_launch_months,
+    boot_series,
+    calendar_series,
+    group_members,
+    launches,
+    month_range,
+    null_draws,
+    null_mean_gaps,
+    runup,
+)
 
 K = 4
 ALPHA = 0.05 / K
@@ -68,7 +79,7 @@ def short_rule(P, spec, broad, mlo, mhi, borrow=BORROW, n=10000, seed=20261201, 
     pools = null_draws(spec, bym)
     pos_m = {m: i for i, m in enumerate(months)}
     C = np.zeros((len(broad), len(months)))
-    O = np.zeros((len(broad), len(months)))
+    Opn = np.zeros((len(broad), len(months)))
     for i, r in enumerate(broad):
         ms, fr, sr = P.month_rets(r["j"])
         ms, fr, sr = ms[:36], fr[:36], sr[:36]
@@ -76,7 +87,7 @@ def short_rule(P, spec, broad, mlo, mhi, borrow=BORROW, n=10000, seed=20261201, 
             if m in pos_m:
                 c = (cost if k == 0 else 0.0) + (cost if k == len(ms) - 1 else 0.0)
                 C[i, pos_m[m]] += (s - f) - c
-                O[i, pos_m[m]] += 1
+                Opn[i, pos_m[m]] += 1
     rng = np.random.default_rng(seed)
     use = [p for p in pools if p]
     nm = np.zeros(n)
@@ -86,7 +97,7 @@ def short_rule(P, spec, broad, mlo, mhi, borrow=BORROW, n=10000, seed=20261201, 
         for p in use:
             pick = np.array(p)[rng.integers(0, len(p), size=m_)]
             np.add.at(cnt_draw, (np.arange(m_), pick), 1)
-        tot, oc = cnt_draw @ C, cnt_draw @ O
+        tot, oc = cnt_draw @ C, cnt_draw @ Opn
         xx = np.where(oc > 0, tot / np.maximum(oc, 1) - borrow / 12, 0.0)
         nm[start:start + m_] = xx.mean(1)
     pos = float(np.mean(nm >= x.mean()))

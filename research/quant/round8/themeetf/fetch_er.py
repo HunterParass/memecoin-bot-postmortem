@@ -1,4 +1,5 @@
-"""Today's expense ratios from stockanalysis.com fund pages (descriptive only; Nasdaq's summary shows "N/A"): every specialized launch 2008-2025, a random
+"""Today's expense ratios from stockanalysis.com fund pages (descriptive only; Nasdaq's summary shows "N/A"):
+every specialized launch 2008-2025, a random
 250 broad launches (seed 20261201) and the famous examples. One request every 2.5 s.
 
 Usage: R8THEME_RAW=<scratch> python -I fetch_er.py   -> $R8THEME_RAW/expense/meta.jsonl

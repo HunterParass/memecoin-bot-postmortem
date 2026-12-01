@@ -16,7 +16,8 @@ LEVERAGED = [r"\b-?\d(\.\d+)?x\b", r"\bultra", r"\bshort\b", r"\binverse\b", r"\
              r"\bleveraged?\b", r"\bdaily\b", r"\bmax\b", r"\bmicrosectors\b", r"\bstkd\b"]
 OPTIONS = [r"\boptions?\b", r"covered call", r"buy-?write", r"premium income", r"\bbuffer", r"defined outcome",
            r"\bfloor\b", r"\baccelerated\b", r"\bbarrier\b", r"autocall", r"\bhedged?\b", r"tail risk",
-           r"\bprotect", r"hedged\b", r"\benhanced income\b", r"income advantage", r"income edge", r"\bblast\b", r"\bweeklypay\b", r"\bcollar\b", r"\bboosted\b", r"\byieldmax\b", r"\bput ?write\b",
+           r"\bprotect", r"hedged\b", r"\benhanced income\b", r"income advantage", r"income edge", r"\bblast\b",
+           r"\bweeklypay\b", r"\bcollar\b", r"\bboosted\b", r"\byieldmax\b", r"\bput ?write\b",
            r"\bdefined\b", r"\bstructured\b", r"\bincome strategy\b", r"\b0dte\b", r"\bweekly distribution\b"]
 NONEQUITY = [r"\bbonds?\b", r"\btreasur(y|ies)\b", r"\bt-bills?\b", r"\bmunicipal\b", r"\bmuni\b",
              r"fixed income", r"\bcredit\b", r"\bloans?\b", r"\bmbs\b", r"mortgage-backed", r"\btips\b",
@@ -28,7 +29,8 @@ NONEQUITY = [r"\bbonds?\b", r"\btreasur(y|ies)\b", r"\bt-bills?\b", r"\bmunicipa
              r"\baggressive\b", r"target date", r"\bretirement\b", r"multi-?asset", r"risk parity", r"\btactical\b",
              r"\betns?\b", r"exchange traded notes?", r"\bnotes?\b", r"\bipath\b", r"\belements\b", r"\btracers\b",
              r"\blinked\b", r"\bphysical\b", r"\bbullion\b", r"\bminishares\b", r"\bcorporate\b", r"\bsenior\b",
-             r"\bincome opportunit", r"\bclo\b", r"\babs\b", r"\bsecuritized\b", r"\bsovereign\b(?!')", r"\bgovernment\b",
+             r"\bincome opportunit", r"\bclo\b", r"\babs\b", r"\bsecuritized\b", r"\bsovereign\b(?!')",
+             r"\bgovernment\b",
              r"(?<!equity )(?<!dividend )(?<!dividend & )\bincome\b", r"tax-exempt", r"\bladder\b", r"\b20[2-6]\d\b",
              r"inflation expectations", r"breakeven", r"inflation-linked", r"(?<!dividend )(?<!shareholder )\byield\b",
              r"yield(max|boost|shares)", r"nestyield", r"\bbdcs?\b", r"carbon (allowances?|credits?|strategy)",
@@ -37,7 +39,8 @@ VOL = r"\bvolatility\b"
 VOL_OK = r"(low|minimum|min|lower)[ -]vol"
 HIGH_YIELD = r"high[- ]yield"
 CRYPTO_ASSET = r"\b(bitcoin|ether|ethereum|crypto|cryptocurrency|solana|xrp|litecoin|avalanche|cardano|polkadot|" \
-               r"chainlink|sui|hbar|hedera|tron|stellar|aptos|digital assets?|staking|staked|hyperliquid|avax|injective|"\
+               r"chainlink|sui|hbar|hedera|tron|stellar|aptos|digital assets?|staking|staked|hyperliquid|avax|" \
+               r"injective|"\
                r"bittensor|ondo|near|polygon|altcoins?|zcash)\b"
 CRYPTO_BRAND = r"\b(grayscale|canary|21shares|coinshares|osprey|hashdex|bitwise)\b"
 CRYPTO_EQUITY = r"\b(miners?|mining|equit(y|ies)|industry|companies|blockchain|economy|innovators?|innovation|" \
@@ -66,8 +69,9 @@ FOREIGN = [r"\binternational\b", r"\bintl\b", r"\bglobal\b", r"\bworld\b", r"\bw
            r"\bperu\w*", r"\bsaudi\b", r"\bqatar\b", r"\buae\b", r"\begypt\w*", r"\bnigeria\w*", r"\bkenya\w*",
            r"\bpakistan\w*", r"\bportugal\b", r"\bhungar\w*", r"\bczech\b", r"\bkuwait\w*", r"\bbric\b",
            r"\bem\b", r"\bdm\b", r"\bkweb\b", r"\bcsi\b", r"\bmsci (all|emerging|eafe|world|acwi)",
-           r"\bglobalization\b", r"\bint'l\b", r"chindia", r"\bnikkei\b", r"\bstoxx\b", r"\btopix\b", r"hang seng", r"\bdax\b",
-           r"\bkospi\b", r"\bnifty\b", r"\bsensex\b", r"\bbovespa\b", r"\bnon-domestic\b", r"\boverseas\b", r"\babroad\b"]
+           r"\bglobalization\b", r"\bint'l\b", r"chindia", r"\bnikkei\b", r"\bstoxx\b", r"\btopix\b", r"hang seng",
+           r"\bdax\b", r"\bkospi\b", r"\bnifty\b", r"\bsensex\b", r"\bbovespa\b", r"\bnon-domestic\b", r"\boverseas\b",
+           r"\babroad\b"]
 EXCLUSION = [r"\bex[- ](energy|financials?|technology|tech|health|utilities|real estate|reits?|fossil|tobacco|"
              r"weapons?|china|sector)", r"fossil[- ]fuel[- ]free", r"fossil fuel reserves free", r"\bfossil free\b"]
 
