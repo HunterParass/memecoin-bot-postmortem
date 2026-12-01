@@ -1,0 +1,103 @@
+{
+ "period": "test",
+ "sens": "none",
+ "variants": {
+  "V1": {
+   "market_days": 400,
+   "capital_sum": 140000.0,
+   "net_total": -970.8370956969119,
+   "trading_total": -1406.7898858730011,
+   "reward_total": 435.95279017608925,
+   "spread_captured": 2241.1523739105005,
+   "adverse_and_inventory": -3647.942259783502,
+   "fills": 2285,
+   "fills_per_market_day": 5.7125,
+   "quoted_share_of_minutes": 0.28932291666666665,
+   "R_per_dollar_day": -0.006934550683549371,
+   "T_per_dollar_day": 0.00011413698630136987,
+   "E_per_dollar_day": -0.0070486876698507405,
+   "E_a_year": -2.5727709994955203,
+   "R_a_year": -2.5311109994955205,
+   "E_90": [
+    -0.011888033741192693,
+    -0.002613687863229517
+   ],
+   "P": 0.9979,
+   "reward_per_dollar_day": 0.0031139485012577806,
+   "trading_per_dollar_day": -0.010048499184807151,
+   "null_mean_total": 432.19074104495525,
+   "null_uncentred_position": 0.999,
+   "null_90": [
+    -149.47923399821133,
+    1036.3153855810392
+   ],
+   "passes": false
+  },
+  "V2": {
+   "market_days": 400,
+   "capital_sum": 140000.0,
+   "net_total": -294.767571775379,
+   "trading_total": -491.56218658099976,
+   "reward_total": 196.79461480562063,
+   "spread_captured": 1786.0160595415002,
+   "adverse_and_inventory": -2277.5782461225,
+   "fills": 838,
+   "fills_per_market_day": 2.095,
+   "quoted_share_of_minutes": 0.3173020833333334,
+   "R_per_dollar_day": -0.0021054826555384214,
+   "T_per_dollar_day": 0.00011413698630136987,
+   "E_per_dollar_day": -0.0022196196418397913,
+   "E_a_year": -0.8101611692715238,
+   "R_a_year": -0.7685011692715238,
+   "E_90": [
+    -0.006525403319528355,
+    0.0015542419754126261
+   ],
+   "P": 0.8112,
+   "reward_per_dollar_day": 0.0014056758200401472,
+   "trading_per_dollar_day": -0.00351115847557857,
+   "null_mean_total": 195.9172660077057,
+   "null_uncentred_position": 0.929,
+   "null_90": [
+    -356.6366133921788,
+    698.4263066517207
+   ],
+   "passes": false
+  },
+  "V3": {
+   "market_days": 400,
+   "capital_sum": 140000.0,
+   "net_total": -176.09871637625236,
+   "trading_total": -221.6063032690008,
+   "reward_total": 45.50758689274839,
+   "spread_captured": 1210.9228894585,
+   "adverse_and_inventory": -1432.529192727501,
+   "fills": 375,
+   "fills_per_market_day": 0.9375,
+   "quoted_share_of_minutes": 0.3145729166666667,
+   "R_per_dollar_day": -0.0012578479741160882,
+   "T_per_dollar_day": 0.00011413698630136987,
+   "E_per_dollar_day": -0.0013719849604174582,
+   "E_a_year": -0.5007745105523722,
+   "R_a_year": -0.4591145105523722,
+   "E_90": [
+    -0.004960567280040877,
+    0.0018822310487434687
+   ],
+   "P": 0.7431,
+   "reward_per_dollar_day": 0.00032505419209105993,
+   "trading_per_dollar_day": -0.0015829021662071485,
+   "null_mean_total": 49.13449764558238,
+   "null_uncentred_position": 0.755,
+   "null_90": [
+    -408.43437689825214,
+    523.3780994472485
+   ],
+   "passes": false
+  }
+ },
+ "markets": 40,
+ "markets_capped": 0,
+ "markets_without_competition_read": 0,
+ "prints_total": 121125
+}
