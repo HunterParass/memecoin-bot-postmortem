@@ -28,6 +28,12 @@ def p3(x):
     return '' if x is None else (f'{x:.4f}' if x < 0.001 else f'{x:.3f}')
 
 
+def verdict(k, s):
+    if s.get('passes'):
+        return 'yes'
+    return 'no' if k in ('V1', 'V2', 'V3', 'V4', 'V5') and 'uncentred_share' in s else ''
+
+
 def rules_table(res, title):
     out = [f'### {title}', '',
            '| Rule | Trades | a year | Open at once (mean) | Mean net / trade | SPY same days | Null same days | '
@@ -43,11 +49,12 @@ def rules_table(res, title):
             f"{pct(s['mean_spy'])} | {pct(s['mean_null'])} | {100 * s['share_beat_spy']:.0f}% | "
             f"{pct(s['month_excess_spy'], 2)} ({p3(s['P_spy'])}) | {pct(s['month_excess_spy_tr'], 2)} "
             f"({p3(s['P_spy_tr'])}) | {pct(s['month_excess_null'], 2)} ({p3(s['P_null'])}) | "
-            f"{p3(s.get('uncentred_share'))} | {'yes' if s.get('passes') else ('no' if k in ('V1', 'V2', 'V3', 'V4', 'V5') and 'uncentred_share' in s else '')} |")
+            f"{p3(s.get('uncentred_share'))} | {verdict(k, s)} |")
     out.append('')
     out.append('Per trade (context; overlapping holds make these P values optimistic):')
     out.append('')
-    out.append('| Rule | Median net | Excess vs SPY / trade (P) | Excess vs null / trade (P) | Growth a year: rule / SPY / null '
+    out.append('| Rule | Median net | Excess vs SPY / trade (P) | Excess vs null / trade (P) | '
+               'Growth a year: rule / SPY / null '
                '| Cost x2: month vs SPY (P), vs null (P) |')
     out.append('|---|---|---|---|---|---|')
     for k, nm in NAMES.items():
@@ -67,7 +74,8 @@ def rules_table(res, title):
 
 def paths_table(res, title):
     out = [f'### {title}', '', '| Universe | Trades | Filing-day jump vs SPY (mean / median) | Day -10 | Day -5 | '
-           'Day -1 | Day 0 | Day +5 | +1 month vs SPY (net) | +3 months | +6 months | +12 months | +12 months vs null (net) |',
+           'Day -1 | Day 0 | Day +5 | +1 month vs SPY (net) | +3 months | +6 months | +12 months | '
+           '+12 months vs null (net) |',
            '|---|---|---|---|---|---|---|---|---|---|---|---|---|']
     for k, nm in (('V1', 'ACT'), ('V3', 'ALL')):
         s = (res.get(k) or {}).get('paths')
@@ -76,10 +84,12 @@ def paths_table(res, title):
         out.append(f"| {nm} | {res[k]['trades']} | {pct(s['filing_jump_vs_spy_mean'])} / "
                    f"{pct(s['filing_jump_vs_spy_median'])} | {pct(s['day-10'])} | {pct(s['day-5'])} | "
                    f"{pct(s['day-1'])} | {pct(s['day+0'])} | {pct(s['day+5'])} | {pct(s.get('+21_net_vs_spy'))} | "
-                   f"{pct(s.get('+63_net_vs_spy'))} | {pct(s.get('+126_net_vs_spy'))} | {pct(s.get('+252_net_vs_spy'))} | "
+                   f"{pct(s.get('+63_net_vs_spy'))} | {pct(s.get('+126_net_vs_spy'))} | "
+                   f"{pct(s.get('+252_net_vs_spy'))} | "
                    f"{pct(s.get('+252_net_vs_null'))} |")
     out.append('')
-    out.append('Days -10 to +5: the gross move above SPY from the close 11 trading days before day 0 (day 0 = the entry '
+    out.append('Days -10 to +5: the gross move above SPY from the close 11 trading days before day 0 '
+               '(day 0 = the entry '
                'close). Months: from the entry close, after costs.')
     out.append('')
     return out
@@ -125,7 +135,8 @@ def main():
          '"month" (the mean monthly excess of the calendar-time portfolio, the bar\'s statistic).', '']
     if st:
         L += ['## 1. Filings and events by year', '',
-              '| Year | Initial 13Ds | Filer = subject | Fund/shell target | ALL events | ... with a ticker | ALL priced '
+              '| Year | Initial 13Ds | Filer = subject | Fund/shell target | ALL events | ... with a ticker | '
+              'ALL priced '
               '& eligible | ACT filings | ACT events | ... with a ticker | ACT priced & eligible |',
               '|---|---|---|---|---|---|---|---|---|---|---|']
         cov = (fit or {}).get('coverage') or {}
@@ -150,7 +161,8 @@ def main():
             L.append('')
     if fates:
         L += ['## 2. What happened to targets without prices (EDGAR filings after the 13D)', '',
-              '| Group | Subjects | Acquired | Bankrupt | Other delisting / deregistration | Still filing in 2026 | Unknown |',
+              '| Group | Subjects | Acquired | Bankrupt | Other delisting / deregistration | Still filing in 2026 | '
+              'Unknown |',
               '|---|---|---|---|---|---|---|']
         for g, d in fates.items():
             L.append(f"| {g} | {d['n']} | {d['acquired']} | {d['bankrupt']} | {d['delisted']} | {d['still_filing']} | "

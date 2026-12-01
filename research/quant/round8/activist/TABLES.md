@@ -46,6 +46,13 @@ Why events were not traded (all years):
 | ACT | priced eligible | 243 |
 | ACT | series misses day0 | 26 |
 
+## 2. What happened to targets without prices (EDGAR filings after the 13D)
+
+| Group | Subjects | Acquired | Bankrupt | Other delisting / deregistration | Still filing in 2026 | Unknown |
+|---|---|---|---|---|---|---|
+| ACT, all unpriced | 472 | 363 | 39 | 55 | 5 | 10 |
+| ALL, 300 random unpriced | 300 | 98 | 13 | 46 | 16 | 127 |
+
 ## 3. Fitting events (day 0 in 2005-2016)
 
 ### The jump and the drift, fitting events
@@ -87,6 +94,47 @@ Per trade (context; overlapping holds make these P values optimistic):
 | ACT, 3 months (context) | -1.5% | -1.2% (0.713) | -0.2% (0.527) | -1.9% / +0.9% / -1.1% |  |
 | ALL, 3 months (context) | -0.3% | -0.5% (0.692) | -0.3% (0.675) | +4.5% / +5.4% / +5.3% |  |
 
+## 4. Scored events (day 0 from Jan 3, 2017), scored once
+
+### The rules on scored events
+
+| Rule | Trades | a year | Open at once (mean) | Mean net / trade | SPY same days | Null same days | Beat SPY | Month vs SPY (P) | vs SPY+div (P) | Month vs null (P) | Uncentred | Passes |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| V1 ACT, 12 months | 114 | 12.7 | 11.7 | +10.3% | +15.2% | +15.9% | 37% | -0.37% (0.864) | -0.50% (0.916) | -0.15% (0.801) | 0.681 | no |
+| V2 ACT, 6 months | 115 | 11.5 | 6.0 | +5.7% | +7.6% | +5.9% | 41% | -0.57% (0.852) | -0.69% (0.901) | -0.11% (0.570) | 0.740 | no |
+| V3 ALL, 12 months | 1142 | 126.9 | 116.1 | +9.2% | +12.7% | +8.5% | 32% | -0.35% (0.777) | -0.48% (0.849) | +0.11% (0.428) | 0.401 | no |
+| V4 ACT small (DV < $10M), 12 months | 21 | 2.3 | 2.4 | +7.9% | +17.8% | +23.8% | 38% | -1.00% (0.793) | -1.13% (0.825) | -1.28% (0.900) | 0.870 | no |
+| V5 ACT, entry 5 days later, 12 months | 114 | 12.7 | 11.7 | +9.8% | +14.9% | +15.0% | 37% | -0.38% (0.856) | -0.51% (0.915) | -0.18% (0.814) | 0.596 | no |
+| ALL, 6 months (context) | 1252 | 125.2 | 64.0 | +1.5% | +6.9% | +3.1% | 37% | -0.80% (0.875) | -0.93% (0.916) | -0.18% (0.670) |  |  |
+| ACT large (DV >= $10M), 12 months (context) | 93 | 10.3 | 9.5 | +10.9% | +14.7% | +12.7% | 37% | -0.24% (0.816) | -0.37% (0.888) | +0.12% (0.527) |  |  |
+| ACT group A only, 12 months (context) | 22 | 2.4 | 2.6 | +12.2% | +17.2% | +19.5% | 23% | -0.68% (0.690) | -0.79% (0.739) | -0.61% (0.661) |  |  |
+| ACT, 3 months (context) | 115 | 11.5 | 3.2 | +3.4% | +3.9% | +3.7% | 50% | -0.43% (0.739) | -0.56% (0.791) | -0.27% (0.636) |  |  |
+| ALL, 3 months (context) | 1290 | 129.0 | 33.2 | +1.3% | +3.3% | +0.7% | 41% | -0.58% (0.802) | -0.71% (0.852) | +0.14% (0.335) |  |  |
+
+Per trade (context; overlapping holds make these P values optimistic):
+
+| Rule | Median net | Excess vs SPY / trade (P) | Excess vs null / trade (P) | Growth a year: rule / SPY / null | Cost x2: month vs SPY (P), vs null (P) |
+|---|---|---|---|---|---|
+| V1 ACT, 12 months | -0.1% | -4.9% (0.817) | -5.5% (0.936) | +5.0% / +12.7% / +8.5% | -0.44% (0.888), -0.16% (0.811) |
+| V2 ACT, 6 months | +1.2% | -2.0% (0.774) | -0.2% (0.620) | +2.1% / +13.4% / +6.5% | -0.68% (0.895), -0.25% (0.722) |
+| V3 ALL, 12 months | -7.3% | -3.5% (0.736) | +0.7% (0.468) | +5.4% / +12.5% / +5.4% | -0.47% (0.830), +0.01% (0.599) |
+| V4 ACT small (DV < $10M), 12 months | -0.4% | -9.9% (0.753) | -15.9% (0.965) | -6.2% / +15.6% / +18.0% | -1.13% (0.824), -1.37% (0.907) |
+| V5 ACT, entry 5 days later, 12 months | -1.9% | -5.1% (0.804) | -5.2% (0.905) | +4.6% / +12.2% / +8.5% | -0.43% (0.881), -0.15% (0.760) |
+| ALL, 6 months (context) | -3.0% | -5.4% (0.930) | -1.6% (0.776) | -0.8% / +12.3% / +3.3% |  |
+| ACT large (DV >= $10M), 12 months (context) | +0.3% | -3.8% (0.814) | -1.9% (0.744) | +6.9% / +12.7% / +7.2% |  |
+| ACT group A only, 12 months (context) | -0.5% | -5.1% (0.490) | -7.3% (0.582) | -0.9% / +14.0% / +12.5% |  |
+| ACT, 3 months (context) | +3.7% | -0.6% (0.727) | -0.3% (0.645) | +1.7% / +13.3% / +9.9% |  |
+| ALL, 3 months (context) | -2.2% | -2.0% (0.806) | +0.6% (0.364) | +1.5% / +12.3% / +2.1% |  |
+
+### The jump and the drift, scored events
+
+| Universe | Trades | Filing-day jump vs SPY (mean / median) | Day -10 | Day -5 | Day -1 | Day 0 | Day +5 | +1 month vs SPY (net) | +3 months | +6 months | +12 months | +12 months vs null (net) |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| ACT | 114 | +4.5% / +2.5% | -0.6% | +0.4% | +2.0% | +6.3% | +6.3% | +1.0% | -0.2% | -1.4% | -4.9% | -5.5% |
+| ALL | 1142 | +1.5% / +0.5% | +0.2% | +0.9% | +1.1% | +2.6% | +3.3% | -0.9% | -0.6% | -4.1% | -3.5% | +0.7% |
+
+Days -10 to +5: the gross move above SPY from the close 11 trading days before day 0 (day 0 = the entry close). Months: from the entry close, after costs.
+
 ### Per trade by era of entry (context; 12-month holds, after costs)
 
 | Rule | Era | Trades | Mean net | vs SPY | vs null | Share beating SPY |
@@ -94,7 +142,35 @@ Per trade (context; overlapping holds make these P values optimistic):
 | V1 ACT, 12 months | 2005-2008 | 32 | -28.9% | -12.2% | -12.5% | 44% |
 | V1 ACT, 12 months | 2009-2012 | 41 | +33.5% | +18.5% | +15.4% | 66% |
 | V1 ACT, 12 months | 2013-2016 | 52 | -0.1% | -8.5% | -6.5% | 42% |
+| V1 ACT, 12 months | 2017-2020 | 58 | +21.3% | +3.7% | -6.9% | 50% |
+| V1 ACT, 12 months | 2021-2025 | 56 | -1.1% | -13.9% | -4.1% | 23% |
 | V3 ALL, 12 months | 2005-2008 | 231 | -9.6% | -2.8% | -5.7% | 44% |
 | V3 ALL, 12 months | 2009-2012 | 191 | +23.0% | +7.7% | +3.5% | 54% |
 | V3 ALL, 12 months | 2013-2016 | 281 | +4.1% | -5.5% | -4.6% | 38% |
+| V3 ALL, 12 months | 2017-2020 | 418 | +27.0% | +9.7% | +6.3% | 38% |
+| V3 ALL, 12 months | 2021-2025 | 724 | -1.1% | -11.1% | -2.5% | 29% |
+
+## 5. Money: $2,000 from Jan 3, 2017
+
+| Holding | End value | a year | Worst fall |
+|---|---|---|---|
+| SPY price only | $6,508 | +12.7% | -34.1% |
+| SPY with dividends | $7,573 | +14.4% | -34.0% |
+| T bills | $2,582 | +2.6% |  |
+| V1 ACT, 12 months: 10 slots, idle cash in T-bills | $3,570 | +6.0% | -54.2% |
+| V2 ACT, 6 months: 10 slots, idle cash in T-bills | $3,991 | +7.2% | -37.5% |
+| V3 ALL, 12 months: 10 slots, idle cash in T-bills | $2,461 | +2.1% | -56.0% |
+| V4 ACT small (DV < $10M), 12 months: 10 slots, idle cash in T-bills | $2,732 | +3.2% | -25.6% |
+| V5 ACT, entry 5 days later, 12 months: 10 slots, idle cash in T-bills | $3,379 | +5.5% | -54.3% |
+| BTC-USD bought once (from 20170103) | $116,667 | | |
+| SOL-USD bought once (from 20210617) | $3,693 | | |
+| SOL staked at ~5% a year (assumed) | $4,819 | | |
+
+| Rule | All signals, equal $: growth a year | Worst monthly fall | 10-slot account: signals taken | skipped (slots full) |
+|---|---|---|---|---|
+| V1 ACT, 12 months | +5.0% | -41.2% | 80 | 34 |
+| V2 ACT, 6 months | +2.1% | -43.4% | 111 | 4 |
+| V3 ALL, 12 months | +5.4% | -49.3% | 90 | 1052 |
+| V4 ACT small (DV < $10M), 12 months | -6.2% | -79.4% | 21 | 0 |
+| V5 ACT, entry 5 days later, 12 months | +4.6% | -38.6% | 80 | 34 |
 
