@@ -1,0 +1,42 @@
+{
+ "V1": {
+  "equal_weight_end": 1162.0,
+  "random_equal_weight_median": 2325.0,
+  "share_random_equal_weight_at_least_as_high": 0.85,
+  "slots_end": 2410.0,
+  "random_slots_median": 2674.0,
+  "share_random_slots_at_least_as_high": 0.844
+ },
+ "V2": {
+  "equal_weight_end": 5082.0,
+  "random_equal_weight_median": 5484.0,
+  "share_random_equal_weight_at_least_as_high": 0.578,
+  "slots_end": 2620.0,
+  "random_slots_median": 3644.0,
+  "share_random_slots_at_least_as_high": 0.942
+ },
+ "V3": {
+  "equal_weight_end": 10160.0,
+  "random_equal_weight_median": 8644.0,
+  "share_random_equal_weight_at_least_as_high": 0.206,
+  "slots_end": 9619.0,
+  "random_slots_median": 6029.0,
+  "share_random_slots_at_least_as_high": 0.058
+ },
+ "V4": {
+  "equal_weight_end": 7414.0,
+  "random_equal_weight_median": 5982.0,
+  "share_random_equal_weight_at_least_as_high": 0.132,
+  "slots_end": 5449.0,
+  "random_slots_median": 5838.0,
+  "share_random_slots_at_least_as_high": 0.606
+ },
+ "V5": {
+  "equal_weight_end": 7918.0,
+  "random_equal_weight_median": 8031.0,
+  "share_random_equal_weight_at_least_as_high": 0.536,
+  "slots_end": 7348.0,
+  "random_slots_median": 5948.0,
+  "share_random_slots_at_least_as_high": 0.222
+ }
+}
