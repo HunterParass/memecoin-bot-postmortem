@@ -2,7 +2,6 @@
 
   python -I report.py        # writes TABLES.md and summary.json (repo)
 """
-import csv
 import gzip
 import json
 import os
@@ -67,8 +66,8 @@ def pct(x, d=2):
 
 def main():
     fit, score = load('fit'), load('score')
-    st = np.load(raw_dir('panel') + 'stocks.npz')
-    cr = np.load(raw_dir('panel') + 'crypto.npz')
+    st = dict(np.load(raw_dir('panel') + 'stocks.npz'))
+    cr = dict(np.load(raw_dir('panel') + 'crypto.npz'))
     spy_m = monthly_from_daily(st['dates'], st['spy'])
     irx = pd.Series(st['irx'], index=pd.DatetimeIndex(st['dates']))
     tb_m = (irx.groupby(irx.index.to_period('M')).mean() / 100 / 12)

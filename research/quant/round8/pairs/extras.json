@@ -1,0 +1,98 @@
+{
+ "V1_score_no_borrow_fee": -0.0005549203864883519,
+ "V3_score_no_funding": -0.004767732941347152,
+ "V3_fit_no_funding": -0.0003548759931684532,
+ "V1_top_pairs_score": {
+  "UDR/VMRK": 39,
+  "AEP/XEL": 36,
+  "CMS/DTE": 33,
+  "XEL/WEC": 31,
+  "VMRK/ESS": 28,
+  "SPGI/MCO": 28,
+  "XEL/CMS": 27,
+  "CMS/DUK": 24,
+  "LNT/AEE": 23,
+  "LNT/CMS": 22
+ },
+ "V3_top_pairs_score": {
+  "DOTUSDT/FILUSDT": 17,
+  "ADAUSDT/DOTUSDT": 16,
+  "AVAXUSDT/DOTUSDT": 13,
+  "LTCUSDT/XRPUSDT": 12,
+  "BTCUSDT/ETHUSDT": 9,
+  "ADAUSDT/AVAXUSDT": 9,
+  "AVAXUSDT/FILUSDT": 8,
+  "ETHUSDT/TRXUSDT": 7,
+  "NEARUSDT/OPUSDT": 6,
+  "APTUSDT/FILUSDT": 6
+ },
+ "V3_worst_trades_score": [
+  {
+   "a": "AVAXUSDT",
+   "b": "NEARUSDT",
+   "long": "AVAXUSDT",
+   "open": "2026-05-19",
+   "close": "2026-09-17",
+   "ret": -1.0
+  },
+  {
+   "a": "MASKUSDT",
+   "b": "SUSHIUSDT",
+   "long": "SUSHIUSDT",
+   "open": "2023-01-23",
+   "close": "2023-03-23",
+   "ret": -1.0
+  },
+  {
+   "a": "DOTUSDT",
+   "b": "NEARUSDT",
+   "long": "DOTUSDT",
+   "open": "2026-03-03",
+   "close": "2026-05-25",
+   "ret": -1.0
+  },
+  {
+   "a": "DOTUSDT",
+   "b": "LUNCUSDT",
+   "long": "DOTUSDT",
+   "open": "2026-04-22",
+   "close": "2026-05-02",
+   "ret": -1.0
+  },
+  {
+   "a": "DOTUSDT",
+   "b": "NEARUSDT",
+   "long": "DOTUSDT",
+   "open": "2026-03-03",
+   "close": "2026-05-25",
+   "ret": -1.0
+  },
+  {
+   "a": "HBARUSDT",
+   "b": "NEARUSDT",
+   "long": "HBARUSDT",
+   "open": "2026-03-04",
+   "close": "2026-05-25",
+   "ret": -1.0
+  },
+  {
+   "a": "ICPUSDT",
+   "b": "NEARUSDT",
+   "long": "ICPUSDT",
+   "open": "2026-05-20",
+   "close": "2026-09-18",
+   "ret": -1.0
+  },
+  {
+   "a": "LINKUSDT",
+   "b": "XRPUSDT",
+   "long": "LINKUSDT",
+   "open": "2023-03-09",
+   "close": "2023-07-13",
+   "ret": -1.0
+  }
+ ],
+ "V3_wiped_slots_score": 55,
+ "V1_score_converged_mean_ret": 0.05219718577981651,
+ "V1_score_not_converged_mean_ret": -0.04636986088888889
+}
