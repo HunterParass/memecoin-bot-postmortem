@@ -66,3 +66,138 @@ Funding received by the short (7-day hold, per unit of entry notional): mean -0.
 
 Funding received by the short (30-day hold, per unit of entry notional): mean +0.12%, median +0.07%, worst -7.6%; 46% of trades paid funding on balance.
 
+## Scored listings (Dec 2023 - Oct 2026)
+
+Tradable listings: 168.
+
+| Option | Trades | A month | Mean | Median | Win | Mean - T-bills | P vs T-bills | Null mean | Mean - null | P vs null | Uncentred | Liquidated | Stops | Funding (mean) | Paid funding | $2,000 one at a time (trades) |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| h7_x1_nostop | 168 | 4.8 | +7.2% | +13.8% | 74% | +7.1% | 0.0085 | +0.8% | +6.4% | 0.0026 | 0.0000 | 9 | 0 | -1.20% | 50% | $0 (77) |
+| unlock_h7 | 43 | 1.2 | +5.6% | +10.8% | 72% | +5.5% | 0.1542 | -0.1% | +5.7% | 0.1163 | 0.0000 | 1 | 0 | -1.08% | 45% | $0 (32) |
+| h7_nofunding | 168 | 4.8 | +8.3% | +15.7% | 75% | +8.2% | 0.0025 | - | - | - | - | 9 | 0 | +0.00% | 0% | $0 (77) |
+| h7_doublecost | 168 | 4.8 | +7.0% | +13.6% | 74% | +6.9% | 0.0100 | - | - | - | - | 9 | 0 | -1.20% | 50% | $0 (77) |
+| h7_perp_at_spot_day2 | 158 | 4.5 | +7.7% | +14.6% | 75% | +7.6% | 0.0080 | +1.0% | +6.6% | 0.0041 | 0.0000 | 9 | 0 | -1.27% | 52% | $0 (73) |
+| h7_perp_later | 10 | 0.3 | -0.0% | +2.2% | 50% | -0.1% | 0.5312 | -3.0% | +3.0% | 0.2981 | 0.0555 | 0 | 0 | -0.15% | 20% | $1,717 (9) |
+| h7_x1_stop | 168 | 4.8 | +8.0% | +13.5% | 73% | +8.0% | 0.0029 | +0.7% | +7.3% | 0.0006 | 0.0000 | 0 | 21 | -1.19% | 51% | $17,587 (78) |
+| h7_x2_nostop | 168 | 4.8 | +15.1% | +26.7% | 72% | +15.0% | 0.0038 | +0.9% | +14.1% | 0.0007 | 0.0000 | 24 | 0 | -1.07% | 50% | $0 (79) |
+| h7_x2_stop | 168 | 4.8 | +15.1% | +26.7% | 72% | +15.0% | 0.0038 | +0.9% | +14.1% | 0.0007 | 0.0000 | 24 | 0 | -1.07% | 50% | $0 (79) |
+| h30_x1_nostop | 168 | 4.8 | +11.8% | +26.1% | 74% | +11.5% | 0.0036 | +4.1% | +7.7% | 0.0233 | 0.0000 | 21 | 0 | -2.07% | 51% | $0 (29) |
+| unlock_h30 | 43 | 1.2 | +8.4% | +16.4% | 67% | +8.0% | 0.1692 | -1.6% | +10.0% | 0.0445 | 0.0003 | 3 | 0 | -2.01% | 52% | $0 (19) |
+| h30_nofunding | 168 | 4.8 | +15.2% | +29.0% | 76% | +14.8% | 0.0001 | - | - | - | - | 19 | 0 | +0.00% | 0% | $0 (29) |
+| h30_doublecost | 168 | 4.8 | +11.6% | +25.9% | 74% | +11.3% | 0.0042 | - | - | - | - | 21 | 0 | -2.07% | 51% | $0 (29) |
+| h30_perp_at_spot_day2 | 158 | 4.5 | +11.7% | +26.4% | 74% | +11.3% | 0.0060 | +4.9% | +6.8% | 0.0479 | 0.0000 | 20 | 0 | -2.24% | 53% | $0 (29) |
+| h30_perp_later | 10 | 0.3 | +13.5% | +22.7% | 80% | +13.1% | 0.1991 | -8.2% | +21.7% | 0.0322 | 0.0000 | 1 | 0 | +0.50% | 22% | $0 (9) |
+| h30_x1_stop | 168 | 4.8 | +12.7% | +25.3% | 70% | +12.4% | 0.0016 | +4.8% | +7.8% | 0.0134 | 0.0000 | 0 | 41 | -1.94% | 52% | $91,910 (30) |
+| h30_x2_nostop | 168 | 4.8 | +22.8% | +48.2% | 68% | +22.5% | 0.0026 | +7.5% | +15.3% | 0.0200 | 0.0000 | 45 | 0 | -1.70% | 50% | $0 (30) |
+| h30_x2_stop | 168 | 4.8 | +22.8% | +48.2% | 68% | +22.5% | 0.0026 | +7.5% | +15.3% | 0.0200 | 0.0000 | 45 | 0 | -1.70% | 50% | $0 (30) |
+
+| Basket | Weeks (with members) | Members (mean) | Mean a week | Mean - T-bills | P vs T-bills | Null mean | Mean - null | P vs null | Uncentred | $2,000 becomes | A year | Worst drop | Worst week |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| basket_H7 | 151 (91) | 1.8 | -0.23% | -0.32% | 0.6628 | +0.64% | -0.88% | 0.7985 | 1.0000 | $0 | -100.0% | -100% | -100.0% |
+| basket_H30 | 151 (142) | 4.9 | +1.42% | +1.34% | 0.1492 | +0.05% | +1.38% | 0.1055 | 1.0000 | $0 | -100.0% | -100% | -100.0% |
+
+### The five frozen tests
+
+| Test | Passes? |
+|---|---|
+| 1_short_7d | yes |
+| 2_short_30d | no |
+| 3_unlocks_or_low_float | no |
+| 4_stop_50pct | no |
+| 5_basket | no |
+
+### Worst squeezes, 7-day hold (highest intraday price against the short)
+
+| Coin | Entry (close of) | Peak / entry | Ended | Return | Funding |
+|---|---|---|---|---|---|
+| SOMIUSDT | 2025-09-03 | 2.57x | liquidated | -100% | -1.4% |
+| AVNTUSDT | 2025-09-16 | 2.44x | liquidated | -100% | -0.1% |
+| 币安人生USDT | 2026-01-08 | 2.17x | liquidated | -100% | +0.6% |
+| NEIROUSDT | 2024-09-17 | 2.00x | liquidated | -100% | +0.4% |
+| KAITOUSDT | 2025-02-21 | 1.99x | liquidated | -100% | -9.6% |
+| A2ZUSDT | 2025-07-31 | 1.97x | liquidated | -100% | -0.1% |
+| KITEUSDT | 2025-11-04 | 1.95x | liquidated | -100% | -0.0% |
+| AIXBTUSDT | 2025-01-11 | 1.94x | liquidated | -100% | -0.0% |
+| XAIUSDT | 2024-01-10 | 1.91x | liquidated | -100% | +0.3% |
+| KATUSDT | 2026-03-19 | 1.85x | time | -35% | -3.5% |
+
+Funding received by the short (7-day hold, per unit of entry notional): mean -1.20%, median +0.02%, worst -22.5%; 50% of trades paid funding on balance.
+
+### Worst squeezes, 30-day hold (highest intraday price against the short)
+
+| Coin | Entry (close of) | Peak / entry | Ended | Return | Funding |
+|---|---|---|---|---|---|
+| ETHFIUSDT | 2024-03-19 | 2.88x | liquidated | -100% | +0.9% |
+| SOMIUSDT | 2025-09-03 | 2.57x | liquidated | -100% | -1.4% |
+| AVNTUSDT | 2025-09-16 | 2.44x | liquidated | -100% | -0.1% |
+| TURBOUSDT | 2024-09-17 | 2.37x | liquidated | -100% | +0.9% |
+| 币安人生USDT | 2026-01-08 | 2.17x | liquidated | -100% | +0.6% |
+| WIFUSDT | 2024-03-06 | 2.16x | liquidated | -100% | +7.2% |
+| PIXELUSDT | 2024-02-20 | 2.01x | liquidated | -100% | +6.1% |
+| NEIROUSDT | 2024-09-17 | 2.00x | liquidated | -100% | +0.4% |
+| BBUSDT | 2024-05-14 | 2.00x | liquidated | -100% | +0.3% |
+| KAITOUSDT | 2025-02-21 | 1.99x | liquidated | -100% | -9.6% |
+
+Funding received by the short (30-day hold, per unit of entry notional): mean -2.07%, median -0.05%, worst -33.6%; 51% of trades paid funding on balance.
+
+## The average path of new listings (context)
+
+Spot: close of day D+1+k over the close of D+1 (the day-2 close), k = -1 is the first day's close. Perp: close k days after the entry over the entry close.
+
+**fit, spot_from_day2_close** (202 listings)
+
+| Day | n | Mean | Median | Below the start |
+|---|---|---|---|---|
+| -1 | 202 | +9.7% | +8.5% | 23% |
+| 0 | 202 | +0.0% | +0.0% | 0% |
+| 1 | 202 | -3.9% | -4.7% | 71% |
+| 3 | 202 | -5.1% | -8.8% | 76% |
+| 7 | 202 | -4.3% | -13.4% | 70% |
+| 14 | 202 | -6.8% | -18.1% | 69% |
+| 30 | 202 | +5.8% | -23.7% | 67% |
+| 60 | 202 | +6.8% | -31.8% | 69% |
+
+**fit, perp_from_entry** (56 listings)
+
+| Day | n | Mean | Median | Below the start |
+|---|---|---|---|---|
+| 0 | 56 | +0.0% | +0.0% | 0% |
+| 1 | 56 | -2.5% | -4.2% | 70% |
+| 3 | 56 | -8.3% | -9.1% | 79% |
+| 7 | 56 | -8.6% | -11.3% | 73% |
+| 14 | 56 | -6.8% | -14.6% | 73% |
+| 30 | 56 | -5.6% | -26.7% | 70% |
+| 60 | 51 | +5.3% | -20.5% | 62% |
+
+**score, spot_from_day2_close** (170 listings)
+
+| Day | n | Mean | Median | Below the start |
+|---|---|---|---|---|
+| -1 | 170 | +7.5% | +6.9% | 29% |
+| 0 | 170 | +0.0% | +0.0% | 0% |
+| 1 | 170 | -1.6% | -1.7% | 57% |
+| 3 | 170 | -5.8% | -7.4% | 69% |
+| 7 | 170 | -10.1% | -16.2% | 76% |
+| 14 | 170 | -14.3% | -20.6% | 73% |
+| 30 | 170 | -17.5% | -31.4% | 78% |
+| 60 | 170 | -25.5% | -39.4% | 81% |
+
+**score, perp_from_entry** (168 listings)
+
+| Day | n | Mean | Median | Below the start |
+|---|---|---|---|---|
+| 0 | 168 | +0.0% | +0.0% | 0% |
+| 1 | 168 | -1.9% | -1.6% | 58% |
+| 3 | 168 | -6.4% | -8.0% | 70% |
+| 7 | 168 | -10.3% | -15.9% | 75% |
+| 14 | 168 | -14.6% | -20.4% | 74% |
+| 30 | 168 | -20.4% | -31.4% | 79% |
+| 60 | 163 | -24.6% | -39.2% | 78% |
+
+## Benchmarks over the same spans ($2,000)
+
+| Span | BTC | SOL | SOL + ~5% a year staking | T-bills |
+|---|---|---|---|---|
+| fit: 2020-01-01 to 2023-11-30 | $10,486 | $35,956 (from 2020-08-11) | $42,241 | $2,150 |
+| score: 2023-12-01 to 2026-10-31 | $4,113 | $3,222 (from 2023-11-30) | $3,715 | $2,275 |
+
