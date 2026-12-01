@@ -600,6 +600,10 @@ Round 7+ queue (the owner's Nov 30 "don't stop": launch the top one whenever an 
 66. (LAUNCHED Dec 1 as round8/wikiattn/) Attention spikes: Wikipedia page views of the big coins (Wikimedia's keyless
     pageviews API, from mid-2015) as a signal for next-week returns (Kristoufek 2013; Da, Engelberg & Gao 2011 for
     Google searches), with Binance prices.
+67. (LAUNCHED Dec 1 as round8/shortxv/) The faster check of shortnew: its frozen rule 1 on other exchanges' new perp
+    listings (Bybit, OKX, Hyperliquid; coins not on Binance within 60 days), 2023 - Oct 16, 2026.
+68. (LAUNCHED Dec 1 as round8/deadcef/) round8/cef's survivorship gap: find keyless price and NAV history for the
+    closed-end funds that died in 2017-2026 (the ~22 pipeline funds first) and re-run rule 3 with them, post-hoc.
 37. (LAUNCHED Dec 1 as round8/splits/) Stock-split and buyback announcement drift (Ikenberry et al.), after publication; Yahoo-heavy, run when it's free.
 
 Strategy and research
