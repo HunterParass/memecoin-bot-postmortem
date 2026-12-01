@@ -1,6 +1,6 @@
 # Forward (paper) tests: how to run each read
 
-Registered Dec 1, 2026. The rules, bars, power and what each result means: [REGISTER.md](REGISTER.md). No money,
+Registered Dec 1, 2026 in commit 5da909e (scripts unchanged since: compare with the hashes at the end). The rules, bars, power and what each result means: [REGISTER.md](REGISTER.md). No money,
 no accounts: each read downloads public data for its window only and prints a verdict. A read refuses to run before
 its date; interim reads are monitoring only (a pass can be claimed early only at P < 0.001). Run reads with the
 repository's Python (from a test's folder in the main checkout: `PY=../../../.venv/bin/python`; numpy, pandas,
