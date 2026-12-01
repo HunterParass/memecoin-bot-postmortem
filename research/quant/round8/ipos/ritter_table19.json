@@ -1,0 +1,122 @@
+{
+ "2010": {
+  "first_day": 0.094,
+  "ipos": 91,
+  "one_year": 0.157,
+  "three_year": 0.364,
+  "three_year_market_adj": -0.096,
+  "three_year_style_adj": -0.185
+ },
+ "2011": {
+  "first_day": 0.139,
+  "ipos": 81,
+  "one_year": -0.122,
+  "three_year": 0.386,
+  "three_year_market_adj": -0.087,
+  "three_year_style_adj": -0.11599999999999999
+ },
+ "2012": {
+  "first_day": 0.177,
+  "ipos": 93,
+  "one_year": 0.35700000000000004,
+  "three_year": 0.8190000000000001,
+  "three_year_market_adj": 0.318,
+  "three_year_style_adj": 0.33399999999999996
+ },
+ "2013": {
+  "first_day": 0.209,
+  "ipos": 158,
+  "one_year": 0.128,
+  "three_year": 0.121,
+  "three_year_market_adj": -0.14400000000000002,
+  "three_year_style_adj": -0.161
+ },
+ "2014": {
+  "first_day": 0.155,
+  "ipos": 206,
+  "one_year": 0.201,
+  "three_year": 0.171,
+  "three_year_market_adj": -0.09699999999999999,
+  "three_year_style_adj": -0.125
+ },
+ "2015": {
+  "first_day": 0.192,
+  "ipos": 118,
+  "one_year": -0.23800000000000002,
+  "three_year": 0.245,
+  "three_year_market_adj": -0.099,
+  "three_year_style_adj": -0.273
+ },
+ "2016": {
+  "first_day": 0.145,
+  "ipos": 75,
+  "one_year": 0.233,
+  "three_year": 0.705,
+  "three_year_market_adj": 0.295,
+  "three_year_style_adj": 0.27
+ },
+ "2017": {
+  "first_day": 0.129,
+  "ipos": 106,
+  "one_year": 0.324,
+  "three_year": 0.528,
+  "three_year_market_adj": 0.226,
+  "three_year_style_adj": 0.35600000000000004
+ },
+ "2018": {
+  "first_day": 0.18600000000000003,
+  "ipos": 134,
+  "one_year": -0.068,
+  "three_year": 0.7909999999999999,
+  "three_year_market_adj": 0.23399999999999999,
+  "three_year_style_adj": 0.5579999999999999
+ },
+ "2019": {
+  "first_day": 0.235,
+  "ipos": 113,
+  "one_year": 0.33,
+  "three_year": 0.125,
+  "three_year_market_adj": -0.251,
+  "three_year_style_adj": -0.08800000000000001
+ },
+ "2020": {
+  "first_day": 0.41600000000000004,
+  "ipos": 165,
+  "one_year": 0.099,
+  "three_year": -0.48100000000000004,
+  "three_year_market_adj": -0.7859999999999999,
+  "three_year_style_adj": -0.757
+ },
+ "2021": {
+  "first_day": 0.321,
+  "ipos": 311,
+  "one_year": -0.491,
+  "three_year": -0.491,
+  "three_year_market_adj": -0.6859999999999999,
+  "three_year_style_adj": -0.423
+ },
+ "2022": {
+  "first_day": 0.489,
+  "ipos": 38,
+  "one_year": -0.27699999999999997,
+  "three_year": -0.295,
+  "three_year_market_adj": -0.722,
+  "three_year_style_adj": -0.6990000000000001
+ },
+ "2023": {
+  "first_day": 0.11900000000000001,
+  "ipos": 54,
+  "one_year": -0.11599999999999999,
+  "three_year": -0.309,
+  "three_year_market_adj": -0.883,
+  "three_year_style_adj": -0.847
+ },
+ "2024": {
+  "first_day": 0.154,
+  "ipos": 72,
+  "one_year": -0.174,
+  "three_year": -0.047,
+  "three_year_market_adj": -0.332,
+  "three_year_style_adj": -0.12300000000000001
+ }
+}

@@ -47,7 +47,8 @@ def main():
         g_y = ya[good][-1] / ya[good][0]
         out[s] = {"days": int(good.sum()), "median_close_gap": float(np.median(rel)), "max_close_gap": float(rel.max()),
                   "days_gap_over_1pct": int((rel > 0.01).sum()), "growth_nasdaq_with_divs": float(g_n),
-                  "growth_yahoo_adjclose": float(g_y), "first": int(P.cal[ii[good][0]]), "last": int(P.cal[ii[good][-1]])}
+                  "growth_yahoo_adjclose": float(g_y), "first": int(P.cal[ii[good][0]]),
+                  "last": int(P.cal[ii[good][-1]])}
     dump_json(out, os.path.join(HERE, "crosscheck.json"))
     print(json.dumps(out, indent=1))
 

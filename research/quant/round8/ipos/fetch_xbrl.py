@@ -31,7 +31,8 @@ def main():
             if c in done:
                 continue
             rec = {"cik": c, "symbol": sym, "points": []}
-            for tax, tag in (("dei", "EntityCommonStockSharesOutstanding"), ("us-gaap", "CommonStockSharesOutstanding")):
+            for tax, tag in (("dei", "EntityCommonStockSharesOutstanding"),
+                             ("us-gaap", "CommonStockSharesOutstanding")):
                 t0 = time.time()
                 code, body = get(URL.format(c=c, tax=tax, tag=tag), tries=2)
                 rec[tag] = code

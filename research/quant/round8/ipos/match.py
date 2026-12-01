@@ -66,6 +66,9 @@ def match():
         cands = []
         for s in [r["symbol"]] + r["edgar_tickers"].split():
             s = s.strip().upper()
+            # amendment 10: EDGAR also lists warrants, units and rights (5 letters ending W, U or R): not the stock
+            if s != r["symbol"].upper() and len(s) == 5 and s[-1] in "WUR":
+                continue
             if s and s not in cands:
                 cands.append(s)
         status, msym, day1 = "no-data", "", ""

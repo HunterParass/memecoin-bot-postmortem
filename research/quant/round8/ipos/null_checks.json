@@ -1,9 +1,9 @@
 {
- "div_symbols": 2888,
- "ipos": 1256,
+ "div_symbols": 2887,
+ "ipos": 1255,
  "ipos_without_sector": 2,
  "null_match_how": {
-  "sector": 5016,
+  "sector": 5012,
   "whole-pool": 8
  }
 }

@@ -103,6 +103,29 @@ def splits(listfile):
             time.sleep(8.0)
 
 
+def ritter(longrun=False):
+    """Ritter's public files: the deal list, monthly counts, direct listings; the long-run file only after scoring.
+    PDFs are turned into text with `pdftotext -layout` (dl.txt, longrun.txt) in the same folder."""
+    base = "https://site.warrington.ufl.edu/ritter/files/"
+    names = ["IPO-age.xlsx", "IPOALL.xlsx", "Direct-Listings.pdf"] + (["IPOs-long-run-returns-on-IPOs.pdf"]
+                                                                      if longrun else [])
+    for n in names:
+        code, body = get(base + n, accept="*/*")
+        print(n, code, len(body))
+        if code == 200:
+            open(raw("ritter", n), "wb").write(body)
+        time.sleep(1.0)
+
+
+def screener_nasdaq():
+    """Today's Nasdaq-listed stocks only (amendment 9: the only symbols with Nasdaq dividend histories)."""
+    code, body = get("https://api.nasdaq.com/api/screener/stocks?tableonly=true&download=true&exchange=nasdaq")
+    print("screener_nasdaq", code, len(body))
+    if code == 200:
+        open(raw("screener_nasdaq", "screener.json"), "wb").write(body)
+
+
 if __name__ == "__main__":
     {"fred": lambda: fred(), "coinbase": lambda: coinbase(), "yahoo": lambda: yahoo(sys.argv[2:]),
-     "tbills": lambda: tbills(), "splits": lambda: splits(sys.argv[2])}[sys.argv[1]]()
+     "tbills": lambda: tbills(), "splits": lambda: splits(sys.argv[2]), "ritter": lambda: ritter(),
+     "ritter_longrun": lambda: ritter(True), "screener_nasdaq": lambda: screener_nasdaq()}[sys.argv[1]]()

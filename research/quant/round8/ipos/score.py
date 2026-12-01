@@ -66,6 +66,50 @@ def calendar_portfolio(S, items, tb, s0, s1):
     return ret[s0 + 1:s1 + 1], cnt[s0 + 1:s1 + 1]
 
 
+def bh_portfolio(S, items, tb, s0, s1):
+    """A $2,000 account that puts an equal slice of its value into each new IPO at its entry close and leaves each
+    position alone until its exit (no daily rebalancing); exits go to cash (T-bills), which funds the next entries
+    first. Costs on entry and exit. Returns the daily account values from s0 to s1 (start = 1)."""
+    P = S.P
+    by_e = defaultdict(list)
+    for rec, e, x in items:
+        if s0 <= e < s1:
+            by_e[e].append((rec, x))
+    cash, pos = 1.0, []  # pos: [value, sym, exit day, rec]
+    out = np.ones(s1 - s0 + 1)
+    for t in range(s0, s1 + 1):
+        if t > s0:
+            cash *= 1 + tb[t]
+            for p in pos:
+                tr = P.total_return(p[1])
+                g = tr[t] / tr[t - 1]
+                p[0] *= g if np.isfinite(g) else 1.0
+        keep = []
+        for p in pos:  # exits at today's close
+            if p[2] == t:
+                cash += p[0] * (1 - float(side_cost(S.ipo_cap(p[3], t), P.move(p[1], t))))
+            else:
+                keep.append(p)
+        pos = keep
+        for k, (rec, x) in enumerate(by_e.get(t, [])):  # entries at today's close
+            wealth = cash + sum(p[0] for p in pos)
+            amt = wealth / (len(pos) + 1)
+            if amt > cash:  # sell the others pro rata for the rest
+                need = amt - cash
+                tot = sum(p[0] for p in pos)
+                for p in pos:
+                    p[0] -= need * p[0] / tot
+                cash = amt
+            cash -= amt
+            me = None
+            if t == rec["d1"] and np.isfinite(rec["open1"]) and rec["open1"] > 0:
+                me = float(P.close[t, rec["j"]]) / rec["open1"] - 1
+            ce = float(side_cost(rec["cap1"], P.move(rec["sym"], t) if me is None else me))
+            pos.append([amt * (1 - ce), rec["sym"], x, rec])
+        out[t - s0] = cash + sum(p[0] for p in pos)
+    return out
+
+
 def coinbase_close(pair, P):
     rows = json.load(open(raw("coinbase", f"{pair}.json")))
     m = {}
@@ -184,10 +228,32 @@ def main():
                    ("portfolio_V3", [x for x in sc if np.isfinite(x["pop"]) and x["pop"] >= X])):
         p2, c2 = calendar_portfolio(S, S.entries_day1(sel, 252), tb, s0, s1)
         out[k] = {**path_stats(p2), "positions_mean": float(c2.mean())}
+    # the same accounts without daily rebalancing (added after the first scoring run: the plan's daily equal
+    # weights sell every one-day spike of a tiny IPO at the close, a gain a buy-and-hold buyer never gets)
+    for k, sel in (("bh_V1", sc), ("bh_V2", [x for x in sc if x["big"]]),
+                   ("bh_V3", [x for x in sc if np.isfinite(x["pop"]) and x["pop"] >= X])):
+        v = bh_portfolio(S, S.entries_day1(sel, 252), tb, s0, s1)
+        d = v[1:] / v[:-1] - 1
+        out[k] = path_stats(d)
+        if k == "bh_V1":
+            yr = defaultdict(lambda: 1.0)
+            for t in range(len(d)):
+                yr[int(P.cal[s0 + 1 + t]) // 10000] *= 1 + d[t]
+            out[k]["by_year"] = {y: g - 1 for y, g in sorted(yr.items())}
     st = out["holds"]["12m"]
     out["per_ipo_2000"] = {"ipo": 2000 * (1 + st["mean_net"]), "spy": 2000 * (1 + st["mean_spy"]),
                            "null": 2000 * (1 + st["mean_null"]), "median_ipo": 2000 * (1 + st["median_net"])}
     out["compare"] = compare(S, s0, s1)
+    # amendment 9 sizing: the dividend part of Nasdaq-listed IPOs' 12-month returns (NYSE IPOs have none recorded)
+    dp = [float(P.total_return(rec["sym"])[x] / P.total_return(rec["sym"])[e]
+                - P.close[x, rec["j"]] / P.close[e, rec["j"]]) for rec, e, x in items12 if rec["sym"] in S.nasdaq]
+    out["ipo_dividend_part_12m"] = {"nasdaq_listed_ipos": len(dp), "mean": float(np.mean(dp)),
+                                    "share_with_any": float(np.mean(np.array(dp) > 1e-9)),
+                                    "nyse_or_other_ipos": len(items12) - len(dp)}
+    # sensitivity: the null drawn from the full pool (NYSE stocks price only)
+    S2 = Study(pool="all")
+    sc2 = [x for x in S2.ipos if LO <= x["priced"] <= HI]
+    out["sensitivity_full_pool_V1"] = stats(S2.evaluate(S2.entries_day1(sc2, 252)), lo, hi, 12, B=2000)
     out["fitting"] = load_json(os.path.join(HERE, "fit_results.json"))
     out["div_stats"] = {k: v for k, v in P.div_stats.items() if k != "dropped_list"}
     out["coverage"] = coverage(S)
