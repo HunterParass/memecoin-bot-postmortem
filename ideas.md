@@ -613,6 +613,12 @@ Round 7+ queue (the owner's Nov 30 "don't stop": launch the top one whenever an 
 70. (LAUNCHED Dec 1 as round8/trustdisc/) Crypto trusts at a discount (Grayscale's GBTC, ETHE, ETCG, GDLC, BCHG, LTCN
     and others before and after ETF conversions): "buy the widest discount" as an independent check of round8/cef's
     mechanism in another asset class; holdings per share from SEC filings, coin prices from Binance.
+71. (LAUNCHED Dec 1 as round8/fxcarry/) Currency carry and momentum (G10 vs USD; ECB reference rates, OECD/BIS rates,
+    keyless), long-only via currency ETFs and long-short, after costs vs T-bills.
+72. Net share issuance (Pontiff & Woodgate 2008; Daniel & Titman 2006): avoid S&P 500 firms whose share count grew most;
+    shares outstanding from data.sec.gov XBRL frames (keyless). Needs Yahoo for delisted prices: run when Yahoo is free.
+73. Thematic ETF launches underperform (Ben-David, Franzoni, Kim & Moussawi 2023): new specialised ETFs vs SPY after
+    launch; a "don't buy the hot theme fund" check.
 37. (DONE Dec 1, failed; round8/splits/) Stock-split and buyback announcement drift (Ikenberry et al.), after publication; Yahoo-heavy, run when it's free.
 
 Strategy and research
