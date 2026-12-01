@@ -1,0 +1,431 @@
+{
+ "note": "POST-HOC sensitivities of round8/shortnew test 1; not part of its bar (see RESULTS.md)",
+ "act_pnut": {
+  "ACTUSDT": {
+   "listing_day": "2024-11-11",
+   "perp_first_day": "2024-11-11",
+   "when": "same day",
+   "entry_day": "2024-11-12",
+   "perp_over_spot_at_entry": 1.0003,
+   "status": "ok",
+   "spot_first_day": "2024-11-11",
+   "perp_candles": [
+    "2024-11-11",
+    "2024-11-30"
+   ]
+  },
+  "PNUTUSDT": {
+   "listing_day": "2024-11-11",
+   "perp_first_day": "2024-11-11",
+   "when": "same day",
+   "entry_day": "2024-11-12",
+   "perp_over_spot_at_entry": 1.0018,
+   "status": "ok",
+   "spot_first_day": "2024-11-11",
+   "perp_candles": [
+    "2024-11-11",
+    "2024-11-30"
+   ]
+  }
+ },
+ "reproduction": {
+  "trades": 168,
+  "in_shortnew": 168,
+  "max_abs_diff_ret": 4.935194866870218e-07,
+  "n_diff_over_1e-5": 0
+ },
+ "act_pnut_trades": [
+  {
+   "ret": -0.03437372553238016,
+   "funding": 0.008854149606493925,
+   "max_x": 1.7084184496290722,
+   "reason": "time",
+   "liquidated": false,
+   "exit_day": "2024-11-19",
+   "symbol": "ACTUSDT",
+   "entry_day": "2024-11-12",
+   "tbill": 0.0008673972602739726
+  },
+  {
+   "ret": -1.0,
+   "funding": 0.00220695,
+   "max_x": 4.21346284165349,
+   "reason": "liquidated",
+   "liquidated": true,
+   "exit_day": "2024-11-13",
+   "symbol": "PNUTUSDT",
+   "entry_day": "2024-11-12",
+   "tbill": 0.00012438356164383562
+  }
+ ],
+ "variants": {
+  "base": {
+   "without_act_pnut": {
+    "trades": 168,
+    "mean": 0.07195652088948494,
+    "median": 0.13829455461001766,
+    "mean_minus_tbill": 0.0711207478953558,
+    "sd": 0.3390529918196138,
+    "wiped_out": 9,
+    "win_rate": 0.7380952380952381,
+    "P_study_seed": 0.0085,
+    "P_seeds_1_10": [
+     0.0086,
+     0.0087,
+     0.0081,
+     0.0079,
+     0.0087,
+     0.0081,
+     0.01,
+     0.0091,
+     0.0074,
+     0.0079
+    ],
+    "P_200_seed_mean": 0.008765,
+    "share_of_200_seeds_at_or_above_0.01": 0.115,
+    "P_2month_blocks_study_seed": 0.0103,
+    "P_2month_blocks_200_seed_mean": 0.0109665
+   },
+   "with_act_pnut": {
+    "trades": 170,
+    "mean": 0.06502542225824172,
+    "median": 0.13684562074387263,
+    "mean_minus_tbill": 0.0641936478827381,
+    "sd": 0.3470078150212787,
+    "wiped_out": 10,
+    "win_rate": 0.7294117647058823,
+    "P_study_seed": 0.0164,
+    "P_seeds_1_10": [
+     0.0164,
+     0.0152,
+     0.0152,
+     0.0137,
+     0.0165,
+     0.0149,
+     0.0173,
+     0.018,
+     0.0148,
+     0.0154
+    ],
+    "P_200_seed_mean": 0.016449000000000002,
+    "share_of_200_seeds_at_or_above_0.01": 1.0,
+    "P_2month_blocks_study_seed": 0.0207,
+    "P_2month_blocks_200_seed_mean": 0.020299499999999998
+   },
+   "act_pnut": [
+    -0.0344,
+    -1.0
+   ]
+  },
+  "entry_one_day_later": {
+   "without_act_pnut": {
+    "trades": 168,
+    "mean": 0.06355195270945181,
+    "median": 0.13795870179550832,
+    "mean_minus_tbill": 0.06271693313998018,
+    "sd": 0.3403818735342966,
+    "wiped_out": 10,
+    "win_rate": 0.7202380952380952,
+    "P_study_seed": 0.0196,
+    "P_seeds_1_10": [
+     0.0233,
+     0.0219,
+     0.0194,
+     0.0225,
+     0.0235,
+     0.0207,
+     0.0226,
+     0.0218,
+     0.0198,
+     0.0186
+    ],
+    "P_200_seed_mean": 0.0222565,
+    "share_of_200_seeds_at_or_above_0.01": 1.0,
+    "P_2month_blocks_study_seed": 0.0286,
+    "P_2month_blocks_200_seed_mean": 0.030358
+   },
+   "with_act_pnut": {
+    "trades": 170,
+    "mean": 0.06488628779688059,
+    "median": 0.1399613544432542,
+    "mean_minus_tbill": 0.06405089375981371,
+    "sd": 0.33858736705602854,
+    "wiped_out": 10,
+    "win_rate": 0.7235294117647059,
+    "P_study_seed": 0.0169,
+    "P_seeds_1_10": [
+     0.0189,
+     0.0182,
+     0.0158,
+     0.0196,
+     0.0191,
+     0.0167,
+     0.0189,
+     0.0188,
+     0.0161,
+     0.0159
+    ],
+    "P_200_seed_mean": 0.018728,
+    "share_of_200_seeds_at_or_above_0.01": 1.0,
+    "P_2month_blocks_study_seed": 0.0237,
+    "P_2month_blocks_200_seed_mean": 0.026217999999999998
+   },
+   "act_pnut": [
+    0.1908,
+    0.1631
+   ]
+  },
+  "maintenance_margin_10pct": {
+   "without_act_pnut": {
+    "trades": 168,
+    "mean": 0.06317026623468652,
+    "median": 0.13829455461001766,
+    "mean_minus_tbill": 0.062341233292742625,
+    "sd": 0.3587040118245242,
+    "wiped_out": 12,
+    "win_rate": 0.7380952380952381,
+    "P_study_seed": 0.0214,
+    "P_seeds_1_10": [
+     0.0212,
+     0.0223,
+     0.021,
+     0.0208,
+     0.0234,
+     0.0224,
+     0.0248,
+     0.0254,
+     0.0225,
+     0.0224
+    ],
+    "P_200_seed_mean": 0.023193000000000002,
+    "share_of_200_seeds_at_or_above_0.01": 1.0,
+    "P_2month_blocks_study_seed": 0.031,
+    "P_2month_blocks_200_seed_mean": 0.030847500000000007
+   },
+   "with_act_pnut": {
+    "trades": 170,
+    "mean": 0.056342535305264445,
+    "median": 0.13684562074387263,
+    "mean_minus_tbill": 0.05551742168721449,
+    "sd": 0.3658464423337011,
+    "wiped_out": 13,
+    "win_rate": 0.7294117647058823,
+    "P_study_seed": 0.0366,
+    "P_seeds_1_10": [
+     0.0396,
+     0.0359,
+     0.036,
+     0.0348,
+     0.037,
+     0.0356,
+     0.0388,
+     0.0397,
+     0.0377,
+     0.0383
+    ],
+    "P_200_seed_mean": 0.0381865,
+    "share_of_200_seeds_at_or_above_0.01": 1.0,
+    "P_2month_blocks_study_seed": 0.0479,
+    "P_2month_blocks_200_seed_mean": 0.048907500000000007
+   },
+   "act_pnut": [
+    -0.0344,
+    -1.0
+   ]
+  },
+  "double_costs": {
+   "without_act_pnut": {
+    "trades": 168,
+    "mean": 0.06994235539195631,
+    "median": 0.1361926420743906,
+    "mean_minus_tbill": 0.06910658239782716,
+    "sd": 0.3388502533674697,
+    "wiped_out": 9,
+    "win_rate": 0.7380952380952381,
+    "P_study_seed": 0.01,
+    "P_seeds_1_10": [
+     0.0098,
+     0.0113,
+     0.0098,
+     0.0094,
+     0.0107,
+     0.0101,
+     0.0116,
+     0.0113,
+     0.0092,
+     0.0094
+    ],
+    "P_200_seed_mean": 0.010497000000000001,
+    "share_of_200_seeds_at_or_above_0.01": 0.7,
+    "P_2month_blocks_study_seed": 0.0121,
+    "P_2month_blocks_200_seed_mean": 0.013105
+   },
+   "with_act_pnut": {
+    "trades": 170,
+    "mean": 0.06302184282878401,
+    "median": 0.1347385497022857,
+    "mean_minus_tbill": 0.062190068453280366,
+    "sd": 0.346775869097949,
+    "wiped_out": 10,
+    "win_rate": 0.7294117647058823,
+    "P_study_seed": 0.0194,
+    "P_seeds_1_10": [
+     0.0199,
+     0.0182,
+     0.0187,
+     0.0173,
+     0.0197,
+     0.0178,
+     0.0208,
+     0.0215,
+     0.0174,
+     0.0185
+    ],
+    "P_200_seed_mean": 0.019429000000000002,
+    "share_of_200_seeds_at_or_above_0.01": 1.0,
+    "P_2month_blocks_study_seed": 0.023,
+    "P_2month_blocks_200_seed_mean": 0.023877000000000002
+   },
+   "act_pnut": [
+    -0.0366,
+    -1.0
+   ]
+  },
+  "later_entry_and_10pct_margin": {
+   "without_act_pnut": {
+    "trades": 168,
+    "mean": 0.06355195270945181,
+    "median": 0.13795870179550832,
+    "mean_minus_tbill": 0.06271850032849942,
+    "sd": 0.3403818735342966,
+    "wiped_out": 10,
+    "win_rate": 0.7202380952380952,
+    "P_study_seed": 0.0196,
+    "P_seeds_1_10": [
+     0.0233,
+     0.0219,
+     0.0194,
+     0.0225,
+     0.0235,
+     0.0207,
+     0.0225,
+     0.0218,
+     0.0198,
+     0.0186
+    ],
+    "P_200_seed_mean": 0.022253500000000002,
+    "share_of_200_seeds_at_or_above_0.01": 1.0,
+    "P_2month_blocks_study_seed": 0.0286,
+    "P_2month_blocks_200_seed_mean": 0.030355
+   },
+   "with_act_pnut": {
+    "trades": 170,
+    "mean": 0.06488628779688059,
+    "median": 0.1399613544432542,
+    "mean_minus_tbill": 0.06405244251082094,
+    "sd": 0.33858736705602854,
+    "wiped_out": 10,
+    "win_rate": 0.7235294117647059,
+    "P_study_seed": 0.0169,
+    "P_seeds_1_10": [
+     0.0189,
+     0.0182,
+     0.0158,
+     0.0196,
+     0.0191,
+     0.0167,
+     0.0189,
+     0.0188,
+     0.0161,
+     0.0159
+    ],
+    "P_200_seed_mean": 0.0187255,
+    "share_of_200_seeds_at_or_above_0.01": 1.0,
+    "P_2month_blocks_study_seed": 0.0237,
+    "P_2month_blocks_200_seed_mean": 0.026215000000000002
+   },
+   "act_pnut": [
+    0.1908,
+    0.1631
+   ]
+  }
+ },
+ "vs_random_old_coins": {
+  "base_168": {
+   "mean_minus_null": 0.06422997327043733,
+   "P": 0.0026
+  },
+  "null_0": {
+   "null_value": 0.0,
+   "mean_minus_null": 0.05738977519941819,
+   "P": 0.0058
+  },
+  "null_overall_mean": {
+   "null_value": 0.007726547619047616,
+   "mean_minus_null": 0.05729887463919411,
+   "P": 0.0058
+  },
+  "null_nov2024_mean": {
+   "null_value": -0.08072375000000001,
+   "mean_minus_null": 0.058339466375888785,
+   "P": 0.0049
+  }
+ },
+ "power_p05": {
+  "base_168": {
+   "edge_per_trade": 0.0711207478953558,
+   "power_by_trades": {
+    "60": 0.4905,
+    "100": 0.6205,
+    "140": 0.743,
+    "180": 0.811,
+    "220": 0.885,
+    "260": 0.917,
+    "300": 0.9345,
+    "400": 0.9825,
+    "600": 0.999
+   },
+   "sd": 0.339025449807265,
+   "design_effect": 1.3591519202734812,
+   "n_iid": 140.48828699606574,
+   "n_with_clumping": 190.94492504663472
+  },
+  "with_act_pnut_170": {
+   "edge_per_trade": 0.0641936478827381,
+   "power_by_trades": {
+    "60": 0.437,
+    "100": 0.5565,
+    "140": 0.6395,
+    "180": 0.73,
+    "220": 0.798,
+    "260": 0.8535,
+    "300": 0.8915,
+    "400": 0.9525,
+    "600": 0.9915
+   },
+   "sd": 0.34696836021850375,
+   "design_effect": 1.3178056333383772,
+   "n_iid": 180.61914459391284,
+   "n_with_clumping": 238.02092623461712
+  },
+  "later_entry_10pct_margin_with_act_pnut": {
+   "edge_per_trade": 0.06405244251082094,
+   "power_by_trades": {
+    "60": 0.437,
+    "100": 0.533,
+    "140": 0.59,
+    "180": 0.6735,
+    "220": 0.7355,
+    "260": 0.7915,
+    "300": 0.836,
+    "400": 0.905,
+    "600": 0.9725
+   },
+   "sd": 0.33855439362800627,
+   "design_effect": 1.5757460908019723,
+   "n_iid": 172.72438825137235,
+   "n_with_clumping": 272.1697795732621
+  }
+ },
+ "trades_a_month_scored": 4.8
+}
