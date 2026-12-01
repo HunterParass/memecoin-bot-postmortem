@@ -9,7 +9,6 @@ that side in the hour before, price = max(quote, last such trade)), the nowcast'
 V1-V4, the no-change placebo, the random-bracket null, calibration, capacity and the account runs.
 """
 import argparse
-import bisect
 import csv
 import json
 import os
@@ -188,7 +187,8 @@ def bets_for(rows, kind, dec, X, prob="nowcast"):
             edge = P - s["p"] - fee
             if edge > X + 1e-12:
                 won = r["result"] == s["side"]
-                bets.append({"R": r["R"], "month": r["month"], "ticker": r["ticker"], "side": s["side"],
+                bets.append({"R": r["R"], "month": r["month"], "ticker": r["ticker"], "strike": r["strike"],
+                             "side": s["side"],
                              "p": s["p"], "fee": fee, "P": round(P, 4), "edge": round(edge, 4), "won": won,
                              "pnl": (1.0 if won else 0.0) / (s["p"] + fee) - 1.0, "cap": s["cap"],
                              "cap_usd": s["cap"] * s["p"], "T": r["T"]})
@@ -324,7 +324,7 @@ def score_variant(rows, name, kind, dec, X, rng, prob="nowcast", null=True):
     for R in rels:
         bb = [b for b in bets if b["R"] == R]
         out["by_release"][R] = {"bets": len(bb), "pnl": round(sum(b["pnl"] for b in bb), 4),
-                                "detail": [f"{b['ticker'].split('-')[-1]} {b['side']} @{b['p']:.2f} P={b['P']:.2f} "
+                                "detail": [f"above {b['strike']:g}: {b['side']} @{b['p']:.2f} P={b['P']:.2f} "
                                            f"{'won' if b['won'] else 'lost'}" for b in bb]}
     return out
 

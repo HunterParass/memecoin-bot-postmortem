@@ -152,3 +152,10 @@ historical depth is unknown: capacity is what takers really bought in the hour b
 
 | When (UTC) | Change | Why | Before any of its data was read? |
 |---|---|---|---|
+| - | None. The plan was run as written. | - | - |
+
+Notes (not changes to the method): (1) the first download stored the candles' prices divided by 100 (the historical
+endpoint's `close` is already in dollars); spotted on the first 7 markets, the files were deleted and downloaded
+again before anything was scored (Dec 1 ~03:05). (2) After the test was scored, the bet labels in the per-release
+table were fixed (negative strikes showed without their sign) and both periods were re-run: every number came out
+identical.

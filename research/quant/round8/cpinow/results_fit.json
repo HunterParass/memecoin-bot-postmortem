@@ -200,7 +200,7 @@
      "bets": 1,
      "pnl": 0.4184,
      "detail": [
-      "T0.7 no @0.69 P=0.97 won"
+      "above 0.7: no @0.69 P=0.97 won"
      ]
     },
     "2021-09-14": {
@@ -222,22 +222,22 @@
      "bets": 1,
      "pnl": 0.294,
      "detail": [
-      "T0.8 no @0.76 P=0.95 won"
+      "above 0.8: no @0.76 P=0.95 won"
      ]
     },
     "2022-01-12": {
      "bets": 1,
      "pnl": 0.7322,
      "detail": [
-      "T0.6 no @0.56 P=0.94 won"
+      "above 0.6: no @0.56 P=0.94 won"
      ]
     },
     "2022-02-10": {
      "bets": 2,
      "pnl": -2.0,
      "detail": [
-      "T0.5 no @0.45 P=0.82 lost",
-      "T0.4 no @0.20 P=0.57 lost"
+      "above 0.5: no @0.45 P=0.82 lost",
+      "above 0.4: no @0.20 P=0.57 lost"
      ]
     },
     "2022-03-10": {
@@ -259,84 +259,84 @@
      "bets": 1,
      "pnl": -1.0,
      "detail": [
-      "T0.5 no @0.09 P=0.17 lost"
+      "above 0.5: no @0.09 P=0.17 lost"
      ]
     },
     "2022-07-13": {
      "bets": 4,
      "pnl": -4.0,
      "detail": [
-      "T1.2 no @0.84 P=0.95 lost",
-      "T1.1 no @0.69 P=0.89 lost",
-      "T1.0 no @0.45 P=0.73 lost",
-      "T0.9 no @0.27 P=0.42 lost"
+      "above 1.2: no @0.84 P=0.95 lost",
+      "above 1.1: no @0.69 P=0.89 lost",
+      "above 1: no @0.45 P=0.73 lost",
+      "above 0.9: no @0.27 P=0.42 lost"
      ]
     },
     "2022-08-10": {
      "bets": 2,
      "pnl": 0.686,
      "detail": [
-      "T0.3 no @0.63 P=0.74 won",
-      "T0.5 no @0.87 P=0.95 won"
+      "above 0.3: no @0.63 P=0.74 won",
+      "above 0.5: no @0.87 P=0.95 won"
      ]
     },
     "2022-09-13": {
      "bets": 2,
      "pnl": 2.5024,
      "detail": [
-      "TN0.4 yes @0.90 P=1.00 won",
-      "TN0.1 yes @0.28 P=0.80 won"
+      "above -0.4: yes @0.90 P=1.00 won",
+      "above -0.1: yes @0.28 P=0.80 won"
      ]
     },
     "2022-10-13": {
      "bets": 2,
      "pnl": 0.9667,
      "detail": [
-      "T0.1 yes @0.82 P=0.89 won",
-      "T0.2 yes @0.55 P=0.71 won"
+      "above 0.1: yes @0.82 P=0.89 won",
+      "above 0.2: yes @0.55 P=0.71 won"
      ]
     },
     "2022-11-10": {
      "bets": 3,
      "pnl": -3.0,
      "detail": [
-      "T0.7 yes @0.25 P=0.54 lost",
-      "T0.6 yes @0.64 P=0.81 lost",
-      "T0.5 yes @0.87 P=0.93 lost"
+      "above 0.7: yes @0.25 P=0.54 lost",
+      "above 0.6: yes @0.64 P=0.81 lost",
+      "above 0.5: yes @0.87 P=0.93 lost"
      ]
     },
     "2022-12-13": {
      "bets": 3,
      "pnl": -3.0,
      "detail": [
-      "T0.1 yes @0.78 P=0.98 lost",
-      "T0.3 yes @0.35 P=0.82 lost",
-      "T0.2 yes @0.58 P=0.94 lost"
+      "above 0.1: yes @0.78 P=0.98 lost",
+      "above 0.3: yes @0.35 P=0.82 lost",
+      "above 0.2: yes @0.58 P=0.94 lost"
      ]
     },
     "2023-01-12": {
      "bets": 2,
      "pnl": -2.0,
      "detail": [
-      "T0.1 yes @0.06 P=0.41 lost",
-      "T0.0 yes @0.11 P=0.72 lost"
+      "above 0.1: yes @0.06 P=0.41 lost",
+      "above 0: yes @0.11 P=0.72 lost"
      ]
     },
     "2023-02-14": {
      "bets": 3,
      "pnl": -1.4289,
      "detail": [
-      "T0.6 yes @0.08 P=0.50 lost",
-      "T0.5 yes @0.18 P=0.78 lost",
-      "T0.4 yes @0.62 P=0.92 won"
+      "above 0.6: yes @0.08 P=0.50 lost",
+      "above 0.5: yes @0.18 P=0.78 lost",
+      "above 0.4: yes @0.62 P=0.92 won"
      ]
     },
     "2023-03-14": {
      "bets": 2,
      "pnl": -0.7219,
      "detail": [
-      "T0.5 yes @0.10 P=0.46 lost",
-      "T0.3 yes @0.77 P=0.91 won"
+      "above 0.5: yes @0.10 P=0.46 lost",
+      "above 0.3: yes @0.77 P=0.91 won"
      ]
     },
     "2023-04-12": {
@@ -348,30 +348,30 @@
      "bets": 1,
      "pnl": 0.2781,
      "detail": [
-      "T0.3 yes @0.77 P=0.96 won"
+      "above 0.3: yes @0.77 P=0.96 won"
      ]
     },
     "2023-06-13": {
      "bets": 1,
      "pnl": -1.0,
      "detail": [
-      "T0.1 yes @0.39 P=0.64 lost"
+      "above 0.1: yes @0.39 P=0.64 lost"
      ]
     },
     "2023-07-12": {
      "bets": 1,
      "pnl": 0.3992,
      "detail": [
-      "T0.1 yes @0.70 P=0.97 won"
+      "above 0.1: yes @0.70 P=0.97 won"
      ]
     },
     "2023-08-10": {
      "bets": 3,
      "pnl": -1.7375,
      "detail": [
-      "T0.3 yes @0.09 P=0.68 lost",
-      "T0.2 yes @0.25 P=0.88 lost",
-      "T0.1 yes @0.78 P=0.96 won"
+      "above 0.3: yes @0.09 P=0.68 lost",
+      "above 0.2: yes @0.25 P=0.88 lost",
+      "above 0.1: yes @0.78 P=0.96 won"
      ]
     },
     "2023-09-13": {
@@ -388,8 +388,8 @@
      "bets": 2,
      "pnl": 1.399,
      "detail": [
-      "T0.1 yes @0.14 P=0.27 lost",
-      "T0.0 no @0.28 P=0.42 won"
+      "above 0.1: yes @0.14 P=0.27 lost",
+      "above 0: no @0.28 P=0.42 won"
      ]
     },
     "2023-12-12": {
@@ -411,22 +411,22 @@
      "bets": 1,
      "pnl": -1.0,
      "detail": [
-      "T0.5 yes @0.10 P=0.19 lost"
+      "above 0.5: yes @0.10 P=0.19 lost"
      ]
     },
     "2024-04-10": {
      "bets": 1,
      "pnl": 5.2893,
      "detail": [
-      "T0.3 yes @0.15 P=0.48 won"
+      "above 0.3: yes @0.15 P=0.48 won"
      ]
     },
     "2024-05-15": {
      "bets": 2,
      "pnl": -2.0,
      "detail": [
-      "T0.4 yes @0.21 P=0.38 lost",
-      "T0.3 yes @0.56 P=0.70 lost"
+      "above 0.4: yes @0.21 P=0.38 lost",
+      "above 0.3: yes @0.56 P=0.70 lost"
      ]
     },
     "2024-06-12": {
@@ -503,7 +503,7 @@
      "bets": 1,
      "pnl": -1.0,
      "detail": [
-      "T0.7 yes @0.35 P=0.70 lost"
+      "above 0.7: yes @0.35 P=0.70 lost"
      ]
     },
     "2021-09-14": {
@@ -520,31 +520,31 @@
      "bets": 1,
      "pnl": -1.0,
      "detail": [
-      "T0.4 no @0.31 P=0.56 lost"
+      "above 0.4: no @0.31 P=0.56 lost"
      ]
     },
     "2021-12-10": {
      "bets": 2,
      "pnl": -0.7375,
      "detail": [
-      "T0.8 yes @0.28 P=0.62 lost",
-      "T0.6 yes @0.78 P=0.85 won"
+      "above 0.8: yes @0.28 P=0.62 lost",
+      "above 0.6: yes @0.78 P=0.85 won"
      ]
     },
     "2022-01-12": {
      "bets": 2,
      "pnl": -2.0,
      "detail": [
-      "T0.7 yes @0.26 P=0.53 lost",
-      "T0.6 yes @0.48 P=0.67 lost"
+      "above 0.7: yes @0.26 P=0.53 lost",
+      "above 0.6: yes @0.48 P=0.67 lost"
      ]
     },
     "2022-02-10": {
      "bets": 2,
      "pnl": -2.0,
      "detail": [
-      "T0.5 no @0.45 P=0.61 lost",
-      "T0.4 no @0.20 P=0.48 lost"
+      "above 0.5: no @0.45 P=0.61 lost",
+      "above 0.4: no @0.20 P=0.48 lost"
      ]
     },
     "2022-03-10": {
@@ -556,125 +556,125 @@
      "bets": 2,
      "pnl": -2.0,
      "detail": [
-      "T1.1 no @0.57 P=0.88 lost",
-      "T1.0 no @0.35 P=0.80 lost"
+      "above 1.1: no @0.57 P=0.88 lost",
+      "above 1: no @0.35 P=0.80 lost"
      ]
     },
     "2022-05-11": {
      "bets": 7,
      "pnl": -4.2011,
      "detail": [
-      "T0.1 yes @0.86 P=0.99 won",
-      "T0.2 yes @0.59 P=0.99 won",
-      "T0.3 yes @0.37 P=0.99 lost",
-      "T0.4 yes @0.21 P=0.99 lost",
-      "T0.5 yes @0.12 P=0.98 lost",
-      "T0.9 yes @0.05 P=0.85 lost",
-      "T0.8 yes @0.07 P=0.92 lost"
+      "above 0.1: yes @0.86 P=0.99 won",
+      "above 0.2: yes @0.59 P=0.99 won",
+      "above 0.3: yes @0.37 P=0.99 lost",
+      "above 0.4: yes @0.21 P=0.99 lost",
+      "above 0.5: yes @0.12 P=0.98 lost",
+      "above 0.9: yes @0.05 P=0.85 lost",
+      "above 0.8: yes @0.07 P=0.92 lost"
      ]
     },
     "2022-06-10": {
      "bets": 2,
      "pnl": -2.0,
      "detail": [
-      "T0.4 no @0.07 P=0.66 lost",
-      "T0.5 no @0.09 P=0.77 lost"
+      "above 0.4: no @0.07 P=0.66 lost",
+      "above 0.5: no @0.09 P=0.77 lost"
      ]
     },
     "2022-07-13": {
      "bets": 4,
      "pnl": -4.0,
      "detail": [
-      "T1.0 no @0.45 P=0.61 lost",
-      "T0.9 no @0.27 P=0.47 lost",
-      "T0.8 no @0.12 P=0.34 lost",
-      "T0.7 no @0.10 P=0.22 lost"
+      "above 1: no @0.45 P=0.61 lost",
+      "above 0.9: no @0.27 P=0.47 lost",
+      "above 0.8: no @0.12 P=0.34 lost",
+      "above 0.7: no @0.10 P=0.22 lost"
      ]
     },
     "2022-08-10": {
      "bets": 6,
      "pnl": -6.0,
      "detail": [
-      "T0.1 yes @0.83 P=0.99 lost",
-      "T0.2 yes @0.64 P=0.99 lost",
-      "T0.3 yes @0.40 P=0.99 lost",
-      "T0.6 yes @0.09 P=0.98 lost",
-      "T0.5 yes @0.15 P=0.99 lost",
-      "T0.4 yes @0.24 P=0.99 lost"
+      "above 0.1: yes @0.83 P=0.99 lost",
+      "above 0.2: yes @0.64 P=0.99 lost",
+      "above 0.3: yes @0.40 P=0.99 lost",
+      "above 0.6: yes @0.09 P=0.98 lost",
+      "above 0.5: yes @0.15 P=0.99 lost",
+      "above 0.4: yes @0.24 P=0.99 lost"
      ]
     },
     "2022-09-13": {
      "bets": 1,
      "pnl": 2.399,
      "detail": [
-      "TN0.1 yes @0.28 P=0.53 won"
+      "above -0.1: yes @0.28 P=0.53 won"
      ]
     },
     "2022-10-13": {
      "bets": 1,
      "pnl": -1.0,
      "detail": [
-      "T0.3 no @0.67 P=0.78 lost"
+      "above 0.3: no @0.67 P=0.78 lost"
      ]
     },
     "2022-11-10": {
      "bets": 1,
      "pnl": 4.5586,
      "detail": [
-      "T0.5 no @0.17 P=0.71 won"
+      "above 0.5: no @0.17 P=0.71 won"
      ]
     },
     "2022-12-13": {
      "bets": 3,
      "pnl": -3.0,
      "detail": [
-      "T0.1 yes @0.78 P=0.85 lost",
-      "T0.3 yes @0.35 P=0.61 lost",
-      "T0.2 yes @0.58 P=0.74 lost"
+      "above 0.1: yes @0.78 P=0.85 lost",
+      "above 0.3: yes @0.35 P=0.61 lost",
+      "above 0.2: yes @0.58 P=0.74 lost"
      ]
     },
     "2023-01-12": {
      "bets": 2,
      "pnl": -2.0,
      "detail": [
-      "T0.1 yes @0.06 P=0.42 lost",
-      "T0.0 yes @0.11 P=0.56 lost"
+      "above 0.1: yes @0.06 P=0.42 lost",
+      "above 0: yes @0.11 P=0.56 lost"
      ]
     },
     "2023-02-14": {
      "bets": 1,
      "pnl": -1.0,
      "detail": [
-      "T0.3 no @0.13 P=0.92 lost"
+      "above 0.3: no @0.13 P=0.92 lost"
      ]
     },
     "2023-03-14": {
      "bets": 1,
      "pnl": -1.0,
      "detail": [
-      "T0.5 yes @0.10 P=0.45 lost"
+      "above 0.5: yes @0.10 P=0.45 lost"
      ]
     },
     "2023-04-12": {
      "bets": 1,
      "pnl": 4.8997,
      "detail": [
-      "T0.1 no @0.16 P=0.22 won"
+      "above 0.1: no @0.16 P=0.22 won"
      ]
     },
     "2023-05-10": {
      "bets": 1,
      "pnl": -1.0,
      "detail": [
-      "T0.3 no @0.27 P=0.84 lost"
+      "above 0.3: no @0.27 P=0.84 lost"
      ]
     },
     "2023-06-13": {
      "bets": 2,
      "pnl": -0.7673,
      "detail": [
-      "T0.1 yes @0.39 P=0.78 lost",
-      "T0.0 yes @0.80 P=0.87 won"
+      "above 0.1: yes @0.39 P=0.78 lost",
+      "above 0: yes @0.80 P=0.87 won"
      ]
     },
     "2023-07-12": {
@@ -686,16 +686,16 @@
      "bets": 3,
      "pnl": -3.0,
      "detail": [
-      "T0.3 yes @0.09 P=0.28 lost",
-      "T0.2 yes @0.25 P=0.40 lost",
-      "T0.0 no @0.07 P=0.33 lost"
+      "above 0.3: yes @0.09 P=0.28 lost",
+      "above 0.2: yes @0.25 P=0.40 lost",
+      "above 0: no @0.07 P=0.33 lost"
      ]
     },
     "2023-09-13": {
      "bets": 1,
      "pnl": 0.8605,
      "detail": [
-      "T0.6 no @0.52 P=0.94 won"
+      "above 0.6: no @0.52 P=0.94 won"
      ]
     },
     "2023-10-12": {
@@ -707,7 +707,7 @@
      "bets": 1,
      "pnl": -1.0,
      "detail": [
-      "T0.1 yes @0.14 P=0.81 lost"
+      "above 0.1: yes @0.14 P=0.81 lost"
      ]
     },
     "2023-12-12": {
@@ -729,29 +729,29 @@
      "bets": 1,
      "pnl": -1.0,
      "detail": [
-      "T0.5 yes @0.10 P=0.20 lost"
+      "above 0.5: yes @0.10 P=0.20 lost"
      ]
     },
     "2024-04-10": {
      "bets": 1,
      "pnl": 5.2893,
      "detail": [
-      "T0.3 yes @0.15 P=0.62 won"
+      "above 0.3: yes @0.15 P=0.62 won"
      ]
     },
     "2024-05-15": {
      "bets": 1,
      "pnl": -1.0,
      "detail": [
-      "T0.4 yes @0.21 P=0.40 lost"
+      "above 0.4: yes @0.21 P=0.40 lost"
      ]
     },
     "2024-06-12": {
      "bets": 2,
      "pnl": -2.0,
      "detail": [
-      "T0.2 yes @0.08 P=0.58 lost",
-      "T0.0 yes @0.72 P=0.82 lost"
+      "above 0.2: yes @0.08 P=0.58 lost",
+      "above 0: yes @0.72 P=0.82 lost"
      ]
     },
     "2024-07-11": {
@@ -823,7 +823,7 @@
      "bets": 1,
      "pnl": 0.4184,
      "detail": [
-      "T0.7 no @0.69 P=0.99 won"
+      "above 0.7: no @0.69 P=0.99 won"
      ]
     },
     "2021-09-14": {
@@ -845,23 +845,23 @@
      "bets": 1,
      "pnl": 0.294,
      "detail": [
-      "T0.8 no @0.76 P=0.96 won"
+      "above 0.8: no @0.76 P=0.96 won"
      ]
     },
     "2022-01-12": {
      "bets": 2,
      "pnl": 0.8022,
      "detail": [
-      "T0.8 no @0.93 P=1.00 won",
-      "T0.6 no @0.56 P=0.95 won"
+      "above 0.8: no @0.93 P=1.00 won",
+      "above 0.6: no @0.56 P=0.95 won"
      ]
     },
     "2022-02-10": {
      "bets": 2,
      "pnl": -2.0,
      "detail": [
-      "T0.5 no @0.45 P=0.77 lost",
-      "T0.4 no @0.20 P=0.53 lost"
+      "above 0.5: no @0.45 P=0.77 lost",
+      "above 0.4: no @0.20 P=0.53 lost"
      ]
     },
     "2022-03-10": {
@@ -883,84 +883,84 @@
      "bets": 1,
      "pnl": -1.0,
      "detail": [
-      "T0.5 no @0.09 P=0.19 lost"
+      "above 0.5: no @0.09 P=0.19 lost"
      ]
     },
     "2022-07-13": {
      "bets": 5,
      "pnl": -5.0,
      "detail": [
-      "T1.2 no @0.84 P=0.96 lost",
-      "T1.1 no @0.69 P=0.87 lost",
-      "T1.0 no @0.45 P=0.67 lost",
-      "T0.9 no @0.27 P=0.42 lost",
-      "T0.8 no @0.12 P=0.19 lost"
+      "above 1.2: no @0.84 P=0.96 lost",
+      "above 1.1: no @0.69 P=0.87 lost",
+      "above 1: no @0.45 P=0.67 lost",
+      "above 0.9: no @0.27 P=0.42 lost",
+      "above 0.8: no @0.12 P=0.19 lost"
      ]
     },
     "2022-08-10": {
      "bets": 2,
      "pnl": 0.2089,
      "detail": [
-      "T0.6 no @0.93 P=0.99 won",
-      "T0.5 no @0.87 P=0.96 won"
+      "above 0.6: no @0.93 P=0.99 won",
+      "above 0.5: no @0.87 P=0.96 won"
      ]
     },
     "2022-09-13": {
      "bets": 2,
      "pnl": 2.5024,
      "detail": [
-      "TN0.4 yes @0.90 P=1.00 won",
-      "TN0.1 yes @0.28 P=0.78 won"
+      "above -0.4: yes @0.90 P=1.00 won",
+      "above -0.1: yes @0.28 P=0.78 won"
      ]
     },
     "2022-10-13": {
      "bets": 2,
      "pnl": 2.4206,
      "detail": [
-      "T0.2 yes @0.55 P=0.69 won",
-      "T0.3 yes @0.36 P=0.44 won"
+      "above 0.2: yes @0.55 P=0.69 won",
+      "above 0.3: yes @0.36 P=0.44 won"
      ]
     },
     "2022-11-10": {
      "bets": 2,
      "pnl": -2.0,
      "detail": [
-      "T0.7 yes @0.25 P=0.55 lost",
-      "T0.6 yes @0.64 P=0.79 lost"
+      "above 0.7: yes @0.25 P=0.55 lost",
+      "above 0.6: yes @0.64 P=0.79 lost"
      ]
     },
     "2022-12-13": {
      "bets": 3,
      "pnl": -3.0,
      "detail": [
-      "T0.1 yes @0.78 P=0.98 lost",
-      "T0.3 yes @0.35 P=0.80 lost",
-      "T0.2 yes @0.58 P=0.93 lost"
+      "above 0.1: yes @0.78 P=0.98 lost",
+      "above 0.3: yes @0.35 P=0.80 lost",
+      "above 0.2: yes @0.58 P=0.93 lost"
      ]
     },
     "2023-01-12": {
      "bets": 2,
      "pnl": -2.0,
      "detail": [
-      "T0.1 yes @0.06 P=0.45 lost",
-      "T0.0 yes @0.11 P=0.70 lost"
+      "above 0.1: yes @0.06 P=0.45 lost",
+      "above 0: yes @0.11 P=0.70 lost"
      ]
     },
     "2023-02-14": {
      "bets": 3,
      "pnl": -1.4289,
      "detail": [
-      "T0.6 yes @0.08 P=0.52 lost",
-      "T0.5 yes @0.18 P=0.76 lost",
-      "T0.4 yes @0.62 P=0.91 won"
+      "above 0.6: yes @0.08 P=0.52 lost",
+      "above 0.5: yes @0.18 P=0.76 lost",
+      "above 0.4: yes @0.62 P=0.91 won"
      ]
     },
     "2023-03-14": {
      "bets": 2,
      "pnl": -0.7219,
      "detail": [
-      "T0.5 yes @0.10 P=0.49 lost",
-      "T0.3 yes @0.77 P=0.90 won"
+      "above 0.5: yes @0.10 P=0.49 lost",
+      "above 0.3: yes @0.77 P=0.90 won"
      ]
     },
     "2023-04-12": {
@@ -972,30 +972,30 @@
      "bets": 1,
      "pnl": 0.2781,
      "detail": [
-      "T0.3 yes @0.77 P=0.96 won"
+      "above 0.3: yes @0.77 P=0.96 won"
      ]
     },
     "2023-06-13": {
      "bets": 1,
      "pnl": -1.0,
      "detail": [
-      "T0.1 yes @0.39 P=0.63 lost"
+      "above 0.1: yes @0.39 P=0.63 lost"
      ]
     },
     "2023-07-12": {
      "bets": 1,
      "pnl": 0.3992,
      "detail": [
-      "T0.1 yes @0.70 P=0.97 won"
+      "above 0.1: yes @0.70 P=0.97 won"
      ]
     },
     "2023-08-10": {
      "bets": 3,
      "pnl": -1.7375,
      "detail": [
-      "T0.3 yes @0.09 P=0.67 lost",
-      "T0.2 yes @0.25 P=0.86 lost",
-      "T0.1 yes @0.78 P=0.96 won"
+      "above 0.3: yes @0.09 P=0.67 lost",
+      "above 0.2: yes @0.25 P=0.86 lost",
+      "above 0.1: yes @0.78 P=0.96 won"
      ]
     },
     "2023-09-13": {
@@ -1012,8 +1012,8 @@
      "bets": 2,
      "pnl": 1.399,
      "detail": [
-      "T0.1 yes @0.14 P=0.33 lost",
-      "T0.0 no @0.28 P=0.42 won"
+      "above 0.1: yes @0.14 P=0.33 lost",
+      "above 0: no @0.28 P=0.42 won"
      ]
     },
     "2023-12-12": {
@@ -1035,29 +1035,29 @@
      "bets": 1,
      "pnl": -1.0,
      "detail": [
-      "T0.5 yes @0.10 P=0.24 lost"
+      "above 0.5: yes @0.10 P=0.24 lost"
      ]
     },
     "2024-04-10": {
      "bets": 1,
      "pnl": 5.2893,
      "detail": [
-      "T0.3 yes @0.15 P=0.50 won"
+      "above 0.3: yes @0.15 P=0.50 won"
      ]
     },
     "2024-05-15": {
      "bets": 2,
      "pnl": -2.0,
      "detail": [
-      "T0.4 yes @0.21 P=0.43 lost",
-      "T0.3 yes @0.56 P=0.68 lost"
+      "above 0.4: yes @0.21 P=0.43 lost",
+      "above 0.3: yes @0.56 P=0.68 lost"
      ]
     },
     "2024-06-12": {
      "bets": 1,
      "pnl": -1.0,
      "detail": [
-      "T0.2 yes @0.08 P=0.15 lost"
+      "above 0.2: yes @0.08 P=0.15 lost"
      ]
     },
     "2024-07-11": {
@@ -1129,7 +1129,7 @@
      "bets": 1,
      "pnl": 0.4184,
      "detail": [
-      "T0.7 no @0.69 P=0.90 won"
+      "above 0.7: no @0.69 P=0.90 won"
      ]
     },
     "2021-09-14": {
@@ -1146,29 +1146,29 @@
      "bets": 1,
      "pnl": -1.0,
      "detail": [
-      "T0.4 no @0.31 P=0.41 lost"
+      "above 0.4: no @0.31 P=0.41 lost"
      ]
     },
     "2021-12-10": {
      "bets": 1,
      "pnl": 0.294,
      "detail": [
-      "T0.8 no @0.76 P=0.87 won"
+      "above 0.8: no @0.76 P=0.87 won"
      ]
     },
     "2022-01-12": {
      "bets": 1,
      "pnl": 0.7322,
      "detail": [
-      "T0.6 no @0.56 P=0.85 won"
+      "above 0.6: no @0.56 P=0.85 won"
      ]
     },
     "2022-02-10": {
      "bets": 2,
      "pnl": -2.0,
      "detail": [
-      "T0.5 no @0.45 P=0.71 lost",
-      "T0.4 no @0.20 P=0.53 lost"
+      "above 0.5: no @0.45 P=0.71 lost",
+      "above 0.4: no @0.20 P=0.53 lost"
      ]
     },
     "2022-03-10": {
@@ -1190,118 +1190,118 @@
      "bets": 2,
      "pnl": -2.0,
      "detail": [
-      "T0.4 no @0.07 P=0.15 lost",
-      "T0.5 no @0.09 P=0.28 lost"
+      "above 0.4: no @0.07 P=0.15 lost",
+      "above 0.5: no @0.09 P=0.28 lost"
      ]
     },
     "2022-07-13": {
      "bets": 4,
      "pnl": -4.0,
      "detail": [
-      "T1.1 no @0.69 P=0.78 lost",
-      "T1.0 no @0.45 P=0.64 lost",
-      "T0.9 no @0.27 P=0.45 lost",
-      "T0.8 no @0.12 P=0.28 lost"
+      "above 1.1: no @0.69 P=0.78 lost",
+      "above 1: no @0.45 P=0.64 lost",
+      "above 0.9: no @0.27 P=0.45 lost",
+      "above 0.8: no @0.12 P=0.28 lost"
      ]
     },
     "2022-08-10": {
      "bets": 1,
      "pnl": 3.5106,
      "detail": [
-      "T0.1 no @0.21 P=0.28 won"
+      "above 0.1: no @0.21 P=0.28 won"
      ]
     },
     "2022-09-13": {
      "bets": 2,
      "pnl": 2.5024,
      "detail": [
-      "TN0.4 yes @0.90 P=0.98 won",
-      "TN0.1 yes @0.28 P=0.70 won"
+      "above -0.4: yes @0.90 P=0.98 won",
+      "above -0.1: yes @0.28 P=0.70 won"
      ]
     },
     "2022-10-13": {
      "bets": 2,
      "pnl": 2.4206,
      "detail": [
-      "T0.2 yes @0.55 P=0.63 won",
-      "T0.3 yes @0.36 P=0.44 won"
+      "above 0.2: yes @0.55 P=0.63 won",
+      "above 0.3: yes @0.36 P=0.44 won"
      ]
     },
     "2022-11-10": {
      "bets": 1,
      "pnl": -1.0,
      "detail": [
-      "T0.7 yes @0.25 P=0.53 lost"
+      "above 0.7: yes @0.25 P=0.53 lost"
      ]
     },
     "2022-12-13": {
      "bets": 3,
      "pnl": -3.0,
      "detail": [
-      "T0.1 yes @0.78 P=0.94 lost",
-      "T0.3 yes @0.35 P=0.71 lost",
-      "T0.2 yes @0.58 P=0.85 lost"
+      "above 0.1: yes @0.78 P=0.94 lost",
+      "above 0.3: yes @0.35 P=0.71 lost",
+      "above 0.2: yes @0.58 P=0.85 lost"
      ]
     },
     "2023-01-12": {
      "bets": 2,
      "pnl": -2.0,
      "detail": [
-      "T0.1 yes @0.06 P=0.46 lost",
-      "T0.0 yes @0.11 P=0.64 lost"
+      "above 0.1: yes @0.06 P=0.46 lost",
+      "above 0: yes @0.11 P=0.64 lost"
      ]
     },
     "2023-02-14": {
      "bets": 3,
      "pnl": -1.4289,
      "detail": [
-      "T0.6 yes @0.08 P=0.50 lost",
-      "T0.5 yes @0.18 P=0.68 lost",
-      "T0.4 yes @0.62 P=0.82 won"
+      "above 0.6: yes @0.08 P=0.50 lost",
+      "above 0.5: yes @0.18 P=0.68 lost",
+      "above 0.4: yes @0.62 P=0.82 won"
      ]
     },
     "2023-03-14": {
      "bets": 1,
      "pnl": -1.0,
      "detail": [
-      "T0.5 yes @0.10 P=0.48 lost"
+      "above 0.5: yes @0.10 P=0.48 lost"
      ]
     },
     "2023-04-12": {
      "bets": 1,
      "pnl": 4.8997,
      "detail": [
-      "T0.1 no @0.16 P=0.24 won"
+      "above 0.1: no @0.16 P=0.24 won"
      ]
     },
     "2023-05-10": {
      "bets": 1,
      "pnl": 0.2781,
      "detail": [
-      "T0.3 yes @0.77 P=0.89 won"
+      "above 0.3: yes @0.77 P=0.89 won"
      ]
     },
     "2023-06-13": {
      "bets": 1,
      "pnl": -1.0,
      "detail": [
-      "T0.1 yes @0.39 P=0.59 lost"
+      "above 0.1: yes @0.39 P=0.59 lost"
      ]
     },
     "2023-07-12": {
      "bets": 1,
      "pnl": 0.3992,
      "detail": [
-      "T0.1 yes @0.70 P=0.90 won"
+      "above 0.1: yes @0.70 P=0.90 won"
      ]
     },
     "2023-08-10": {
      "bets": 3,
      "pnl": -1.7375,
      "detail": [
-      "T0.3 yes @0.09 P=0.61 lost",
-      "T0.2 yes @0.25 P=0.77 lost",
-      "T0.1 yes @0.78 P=0.89 won"
+      "above 0.3: yes @0.09 P=0.61 lost",
+      "above 0.2: yes @0.25 P=0.77 lost",
+      "above 0.1: yes @0.78 P=0.89 won"
      ]
     },
     "2023-09-13": {
@@ -1318,8 +1318,8 @@
      "bets": 2,
      "pnl": 1.399,
      "detail": [
-      "T0.1 yes @0.14 P=0.36 lost",
-      "T0.0 no @0.28 P=0.45 won"
+      "above 0.1: yes @0.14 P=0.36 lost",
+      "above 0: no @0.28 P=0.45 won"
      ]
     },
     "2023-12-12": {
@@ -1341,28 +1341,28 @@
      "bets": 1,
      "pnl": -1.0,
      "detail": [
-      "T0.5 yes @0.10 P=0.30 lost"
+      "above 0.5: yes @0.10 P=0.30 lost"
      ]
     },
     "2024-04-10": {
      "bets": 1,
      "pnl": 5.2893,
      "detail": [
-      "T0.3 yes @0.15 P=0.49 won"
+      "above 0.3: yes @0.15 P=0.49 won"
      ]
     },
     "2024-05-15": {
      "bets": 1,
      "pnl": -1.0,
      "detail": [
-      "T0.4 yes @0.21 P=0.44 lost"
+      "above 0.4: yes @0.21 P=0.44 lost"
      ]
     },
     "2024-06-12": {
      "bets": 1,
      "pnl": -1.0,
      "detail": [
-      "T0.2 yes @0.08 P=0.24 lost"
+      "above 0.2: yes @0.08 P=0.24 lost"
      ]
     },
     "2024-07-11": {
@@ -1431,60 +1431,60 @@
      "bets": 1,
      "pnl": -1.0,
      "detail": [
-      "T0.5 no @0.56 P=0.70 lost"
+      "above 0.5: no @0.56 P=0.70 lost"
      ]
     },
     "2022-08-10": {
      "bets": 2,
      "pnl": 4.4816,
      "detail": [
-      "T0.6 no @0.65 P=0.90 won",
-      "T0.4 no @0.19 P=0.40 won"
+      "above 0.6: no @0.65 P=0.90 won",
+      "above 0.4: no @0.19 P=0.40 won"
      ]
     },
     "2022-09-13": {
      "bets": 1,
      "pnl": 1.0101,
      "detail": [
-      "T0.3 yes @0.48 P=0.84 won"
+      "above 0.3: yes @0.48 P=0.84 won"
      ]
     },
     "2022-10-13": {
      "bets": 3,
      "pnl": 0.9654,
      "detail": [
-      "T0.7 no @0.86 P=0.95 won",
-      "T0.4 yes @0.61 P=0.69 won",
-      "T0.3 yes @0.81 P=0.89 won"
+      "above 0.7: no @0.86 P=0.95 won",
+      "above 0.4: yes @0.61 P=0.69 won",
+      "above 0.3: yes @0.81 P=0.89 won"
      ]
     },
     "2022-11-10": {
      "bets": 2,
      "pnl": -2.0,
      "detail": [
-      "T0.6 yes @0.11 P=0.18 lost",
-      "T0.5 yes @0.33 P=0.46 lost"
+      "above 0.6: yes @0.11 P=0.18 lost",
+      "above 0.5: yes @0.33 P=0.46 lost"
      ]
     },
     "2022-12-13": {
      "bets": 1,
      "pnl": -1.0,
      "detail": [
-      "T0.3 yes @0.48 P=0.89 lost"
+      "above 0.3: yes @0.48 P=0.89 lost"
      ]
     },
     "2023-01-12": {
      "bets": 1,
      "pnl": -1.0,
      "detail": [
-      "T0.4 yes @0.10 P=0.61 lost"
+      "above 0.4: yes @0.10 P=0.61 lost"
      ]
     },
     "2023-02-14": {
      "bets": 1,
      "pnl": 0.4797,
      "detail": [
-      "T0.3 yes @0.66 P=0.82 won"
+      "above 0.3: yes @0.66 P=0.82 won"
      ]
     },
     "2023-03-14": {
@@ -1511,36 +1511,36 @@
      "bets": 1,
      "pnl": -1.0,
      "detail": [
-      "T0.2 yes @0.35 P=0.91 lost"
+      "above 0.2: yes @0.35 P=0.91 lost"
      ]
     },
     "2023-08-10": {
      "bets": 2,
      "pnl": -0.2678,
      "detail": [
-      "T0.2 yes @0.12 P=0.87 lost",
-      "T0.1 yes @0.56 P=0.95 won"
+      "above 0.2: yes @0.12 P=0.87 lost",
+      "above 0.1: yes @0.56 P=0.95 won"
      ]
     },
     "2023-09-13": {
      "bets": 1,
      "pnl": -1.0,
      "detail": [
-      "T0.3 yes @0.09 P=0.61 lost"
+      "above 0.3: yes @0.09 P=0.61 lost"
      ]
     },
     "2023-10-12": {
      "bets": 1,
      "pnl": 0.5239,
      "detail": [
-      "T0.2 yes @0.64 P=0.81 won"
+      "above 0.2: yes @0.64 P=0.81 won"
      ]
     },
     "2023-11-14": {
      "bets": 1,
      "pnl": -1.0,
      "detail": [
-      "T0.3 yes @0.22 P=0.46 lost"
+      "above 0.3: yes @0.22 P=0.46 lost"
      ]
     },
     "2023-12-12": {
@@ -1552,8 +1552,8 @@
      "bets": 2,
      "pnl": -0.3526,
      "detail": [
-      "T0.3 yes @0.10 P=0.42 lost",
-      "T0.2 yes @0.59 P=0.73 won"
+      "above 0.3: yes @0.10 P=0.42 lost",
+      "above 0.2: yes @0.59 P=0.73 won"
      ]
     },
     "2024-02-13": {
@@ -1570,14 +1570,14 @@
      "bets": 1,
      "pnl": -1.0,
      "detail": [
-      "T0.1 no @0.05 P=0.12 lost"
+      "above 0.1: no @0.05 P=0.12 lost"
      ]
     },
     "2024-05-15": {
      "bets": 1,
      "pnl": -1.0,
      "detail": [
-      "T0.3 yes @0.28 P=0.37 lost"
+      "above 0.3: yes @0.28 P=0.37 lost"
      ]
     },
     "2024-06-12": {
@@ -1589,7 +1589,7 @@
      "bets": 1,
      "pnl": -1.0,
      "detail": [
-      "T0.1 yes @0.71 P=0.84 lost"
+      "above 0.1: yes @0.71 P=0.84 lost"
      ]
     },
     "2024-08-14": {
@@ -1651,17 +1651,17 @@
      "bets": 4,
      "pnl": 4.0774,
      "detail": [
-      "T0.7 yes @0.09 P=0.19 lost",
-      "T0.6 yes @0.19 P=0.46 won",
-      "T0.5 yes @0.49 P=0.74 won",
-      "T0.3 yes @0.88 P=0.95 won"
+      "above 0.7: yes @0.09 P=0.19 lost",
+      "above 0.6: yes @0.19 P=0.46 won",
+      "above 0.5: yes @0.49 P=0.74 won",
+      "above 0.3: yes @0.88 P=0.95 won"
      ]
     },
     "2022-08-10": {
      "bets": 1,
      "pnl": -1.0,
      "detail": [
-      "T0.4 yes @0.84 P=0.94 lost"
+      "above 0.4: yes @0.84 P=0.94 lost"
      ]
     },
     "2022-09-13": {
@@ -1673,16 +1673,16 @@
      "bets": 2,
      "pnl": 0.814,
      "detail": [
-      "T0.4 yes @0.61 P=0.81 won",
-      "T0.3 yes @0.81 P=0.92 won"
+      "above 0.4: yes @0.61 P=0.81 won",
+      "above 0.3: yes @0.81 P=0.92 won"
      ]
     },
     "2022-11-10": {
      "bets": 2,
      "pnl": -2.0,
      "detail": [
-      "T0.6 yes @0.11 P=0.29 lost",
-      "T0.5 yes @0.33 P=0.59 lost"
+      "above 0.6: yes @0.11 P=0.29 lost",
+      "above 0.5: yes @0.33 P=0.59 lost"
      ]
     },
     "2022-12-13": {
@@ -1724,14 +1724,14 @@
      "bets": 1,
      "pnl": -1.0,
      "detail": [
-      "T0.2 yes @0.35 P=0.89 lost"
+      "above 0.2: yes @0.35 P=0.89 lost"
      ]
     },
     "2023-08-10": {
      "bets": 1,
      "pnl": -1.0,
      "detail": [
-      "T0.2 yes @0.12 P=0.25 lost"
+      "above 0.2: yes @0.12 P=0.25 lost"
      ]
     },
     "2023-09-13": {
@@ -1748,7 +1748,7 @@
      "bets": 1,
      "pnl": -1.0,
      "detail": [
-      "T0.3 yes @0.22 P=0.43 lost"
+      "above 0.3: yes @0.22 P=0.43 lost"
      ]
     },
     "2023-12-12": {
@@ -1760,7 +1760,7 @@
      "bets": 1,
      "pnl": -1.0,
      "detail": [
-      "T0.3 yes @0.10 P=0.32 lost"
+      "above 0.3: yes @0.10 P=0.32 lost"
      ]
     },
     "2024-02-13": {
@@ -1772,7 +1772,7 @@
      "bets": 1,
      "pnl": -1.0,
      "detail": [
-      "T0.4 yes @0.09 P=0.34 lost"
+      "above 0.4: yes @0.09 P=0.34 lost"
      ]
     },
     "2024-04-10": {
@@ -1784,7 +1784,7 @@
      "bets": 1,
      "pnl": -1.0,
      "detail": [
-      "T0.3 yes @0.28 P=0.54 lost"
+      "above 0.3: yes @0.28 P=0.54 lost"
      ]
     },
     "2024-06-12": {
@@ -1796,14 +1796,14 @@
      "bets": 1,
      "pnl": 2.0769,
      "detail": [
-      "T0.1 no @0.31 P=0.44 won"
+      "above 0.1: no @0.31 P=0.44 won"
      ]
     },
     "2024-08-14": {
      "bets": 1,
      "pnl": -1.0,
      "detail": [
-      "T0.1 no @0.35 P=0.73 lost"
+      "above 0.1: no @0.35 P=0.73 lost"
      ]
     },
     "2024-09-11": {
@@ -1860,58 +1860,58 @@
      "bets": 1,
      "pnl": -1.0,
      "detail": [
-      "T0.5 no @0.56 P=0.64 lost"
+      "above 0.5: no @0.56 P=0.64 lost"
      ]
     },
     "2022-08-10": {
      "bets": 2,
      "pnl": 4.4816,
      "detail": [
-      "T0.6 no @0.65 P=0.85 won",
-      "T0.4 no @0.19 P=0.42 won"
+      "above 0.6: no @0.65 P=0.85 won",
+      "above 0.4: no @0.19 P=0.42 won"
      ]
     },
     "2022-09-13": {
      "bets": 1,
      "pnl": 1.0101,
      "detail": [
-      "T0.3 yes @0.48 P=0.80 won"
+      "above 0.3: yes @0.48 P=0.80 won"
      ]
     },
     "2022-10-13": {
      "bets": 1,
      "pnl": 0.1514,
      "detail": [
-      "T0.7 no @0.86 P=0.93 won"
+      "above 0.7: no @0.86 P=0.93 won"
      ]
     },
     "2022-11-10": {
      "bets": 2,
      "pnl": -2.0,
      "detail": [
-      "T0.6 yes @0.11 P=0.25 lost",
-      "T0.5 yes @0.33 P=0.48 lost"
+      "above 0.6: yes @0.11 P=0.25 lost",
+      "above 0.5: yes @0.33 P=0.48 lost"
      ]
     },
     "2022-12-13": {
      "bets": 1,
      "pnl": -1.0,
      "detail": [
-      "T0.3 yes @0.48 P=0.85 lost"
+      "above 0.3: yes @0.48 P=0.85 lost"
      ]
     },
     "2023-01-12": {
      "bets": 1,
      "pnl": -1.0,
      "detail": [
-      "T0.4 yes @0.10 P=0.59 lost"
+      "above 0.4: yes @0.10 P=0.59 lost"
      ]
     },
     "2023-02-14": {
      "bets": 1,
      "pnl": 0.4797,
      "detail": [
-      "T0.3 yes @0.66 P=0.77 won"
+      "above 0.3: yes @0.66 P=0.77 won"
      ]
     },
     "2023-03-14": {
@@ -1938,37 +1938,37 @@
      "bets": 1,
      "pnl": -1.0,
      "detail": [
-      "T0.2 yes @0.35 P=0.88 lost"
+      "above 0.2: yes @0.35 P=0.88 lost"
      ]
     },
     "2023-08-10": {
      "bets": 3,
      "pnl": -0.1978,
      "detail": [
-      "T0.2 yes @0.12 P=0.83 lost",
-      "T0.1 yes @0.56 P=0.94 won",
-      "T0.0 yes @0.93 P=0.99 won"
+      "above 0.2: yes @0.12 P=0.83 lost",
+      "above 0.1: yes @0.56 P=0.94 won",
+      "above 0: yes @0.93 P=0.99 won"
      ]
     },
     "2023-09-13": {
      "bets": 1,
      "pnl": -1.0,
      "detail": [
-      "T0.3 yes @0.09 P=0.59 lost"
+      "above 0.3: yes @0.09 P=0.59 lost"
      ]
     },
     "2023-10-12": {
      "bets": 1,
      "pnl": 0.5239,
      "detail": [
-      "T0.2 yes @0.64 P=0.76 won"
+      "above 0.2: yes @0.64 P=0.76 won"
      ]
     },
     "2023-11-14": {
      "bets": 1,
      "pnl": -1.0,
      "detail": [
-      "T0.3 yes @0.22 P=0.48 lost"
+      "above 0.3: yes @0.22 P=0.48 lost"
      ]
     },
     "2023-12-12": {
@@ -1980,8 +1980,8 @@
      "bets": 2,
      "pnl": -0.3526,
      "detail": [
-      "T0.3 yes @0.10 P=0.45 lost",
-      "T0.2 yes @0.59 P=0.69 won"
+      "above 0.3: yes @0.10 P=0.45 lost",
+      "above 0.2: yes @0.59 P=0.69 won"
      ]
     },
     "2024-02-13": {
@@ -1993,21 +1993,21 @@
      "bets": 1,
      "pnl": -1.0,
      "detail": [
-      "T0.4 yes @0.09 P=0.21 lost"
+      "above 0.4: yes @0.09 P=0.21 lost"
      ]
     },
     "2024-04-10": {
      "bets": 1,
      "pnl": -1.0,
      "detail": [
-      "T0.1 no @0.05 P=0.15 lost"
+      "above 0.1: no @0.05 P=0.15 lost"
      ]
     },
     "2024-05-15": {
      "bets": 1,
      "pnl": -1.0,
      "detail": [
-      "T0.3 yes @0.28 P=0.41 lost"
+      "above 0.3: yes @0.28 P=0.41 lost"
      ]
     },
     "2024-06-12": {
@@ -2019,7 +2019,7 @@
      "bets": 1,
      "pnl": -1.0,
      "detail": [
-      "T0.1 yes @0.71 P=0.80 lost"
+      "above 0.1: yes @0.71 P=0.80 lost"
      ]
     },
     "2024-08-14": {
@@ -2081,22 +2081,22 @@
      "bets": 1,
      "pnl": -1.0,
      "detail": [
-      "T0.5 no @0.56 P=0.66 lost"
+      "above 0.5: no @0.56 P=0.66 lost"
      ]
     },
     "2022-08-10": {
      "bets": 2,
      "pnl": 4.4816,
      "detail": [
-      "T0.6 no @0.65 P=0.82 won",
-      "T0.4 no @0.19 P=0.46 won"
+      "above 0.6: no @0.65 P=0.82 won",
+      "above 0.4: no @0.19 P=0.46 won"
      ]
     },
     "2022-09-13": {
      "bets": 1,
      "pnl": 1.0101,
      "detail": [
-      "T0.3 yes @0.48 P=0.74 won"
+      "above 0.3: yes @0.48 P=0.74 won"
      ]
     },
     "2022-10-13": {
@@ -2108,22 +2108,22 @@
      "bets": 2,
      "pnl": -2.0,
      "detail": [
-      "T0.6 yes @0.11 P=0.25 lost",
-      "T0.5 yes @0.33 P=0.44 lost"
+      "above 0.6: yes @0.11 P=0.25 lost",
+      "above 0.5: yes @0.33 P=0.44 lost"
      ]
     },
     "2022-12-13": {
      "bets": 1,
      "pnl": -1.0,
      "detail": [
-      "T0.3 yes @0.48 P=0.79 lost"
+      "above 0.3: yes @0.48 P=0.79 lost"
      ]
     },
     "2023-01-12": {
      "bets": 1,
      "pnl": -1.0,
      "detail": [
-      "T0.4 yes @0.10 P=0.54 lost"
+      "above 0.4: yes @0.10 P=0.54 lost"
      ]
     },
     "2023-02-14": {
@@ -2155,22 +2155,22 @@
      "bets": 1,
      "pnl": -1.0,
      "detail": [
-      "T0.2 yes @0.35 P=0.82 lost"
+      "above 0.2: yes @0.35 P=0.82 lost"
      ]
     },
     "2023-08-10": {
      "bets": 2,
      "pnl": -0.2678,
      "detail": [
-      "T0.2 yes @0.12 P=0.77 lost",
-      "T0.1 yes @0.56 P=0.90 won"
+      "above 0.2: yes @0.12 P=0.77 lost",
+      "above 0.1: yes @0.56 P=0.90 won"
      ]
     },
     "2023-09-13": {
      "bets": 1,
      "pnl": -1.0,
      "detail": [
-      "T0.3 yes @0.09 P=0.54 lost"
+      "above 0.3: yes @0.09 P=0.54 lost"
      ]
     },
     "2023-10-12": {
@@ -2182,7 +2182,7 @@
      "bets": 1,
      "pnl": -1.0,
      "detail": [
-      "T0.3 yes @0.22 P=0.44 lost"
+      "above 0.3: yes @0.22 P=0.44 lost"
      ]
     },
     "2023-12-12": {
@@ -2194,7 +2194,7 @@
      "bets": 1,
      "pnl": -1.0,
      "detail": [
-      "T0.3 yes @0.10 P=0.42 lost"
+      "above 0.3: yes @0.10 P=0.42 lost"
      ]
     },
     "2024-02-13": {
@@ -2206,22 +2206,22 @@
      "bets": 1,
      "pnl": -1.0,
      "detail": [
-      "T0.4 yes @0.09 P=0.22 lost"
+      "above 0.4: yes @0.09 P=0.22 lost"
      ]
     },
     "2024-04-10": {
      "bets": 1,
      "pnl": -1.0,
      "detail": [
-      "T0.1 no @0.05 P=0.21 lost"
+      "above 0.1: no @0.05 P=0.21 lost"
      ]
     },
     "2024-05-15": {
      "bets": 2,
      "pnl": -2.0,
      "detail": [
-      "T0.3 yes @0.28 P=0.39 lost",
-      "T0.2 no @0.28 P=0.40 lost"
+      "above 0.3: yes @0.28 P=0.39 lost",
+      "above 0.2: no @0.28 P=0.40 lost"
      ]
     },
     "2024-06-12": {
@@ -3060,7 +3060,7 @@
      "bets": 1,
      "pnl": 0.4184,
      "detail": [
-      "T0.7 no @0.69 P=0.97 won"
+      "above 0.7: no @0.69 P=0.97 won"
      ]
     },
     "2021-09-14": {
@@ -3082,22 +3082,22 @@
      "bets": 1,
      "pnl": 0.294,
      "detail": [
-      "T0.8 no @0.76 P=0.95 won"
+      "above 0.8: no @0.76 P=0.95 won"
      ]
     },
     "2022-01-12": {
      "bets": 1,
      "pnl": 0.7322,
      "detail": [
-      "T0.6 no @0.56 P=0.94 won"
+      "above 0.6: no @0.56 P=0.94 won"
      ]
     },
     "2022-02-10": {
      "bets": 2,
      "pnl": -2.0,
      "detail": [
-      "T0.5 no @0.45 P=0.82 lost",
-      "T0.4 no @0.20 P=0.57 lost"
+      "above 0.5: no @0.45 P=0.82 lost",
+      "above 0.4: no @0.20 P=0.57 lost"
      ]
     },
     "2022-03-10": {
@@ -3124,9 +3124,9 @@
      "bets": 3,
      "pnl": -3.0,
      "detail": [
-      "T1.1 no @0.69 P=0.89 lost",
-      "T1.0 no @0.45 P=0.73 lost",
-      "T0.9 no @0.27 P=0.42 lost"
+      "above 1.1: no @0.69 P=0.89 lost",
+      "above 1: no @0.45 P=0.73 lost",
+      "above 0.9: no @0.27 P=0.42 lost"
      ]
     },
     "2022-08-10": {
@@ -3138,56 +3138,56 @@
      "bets": 1,
      "pnl": 2.399,
      "detail": [
-      "TN0.1 yes @0.28 P=0.80 won"
+      "above -0.1: yes @0.28 P=0.80 won"
      ]
     },
     "2022-10-13": {
      "bets": 1,
      "pnl": 0.7624,
      "detail": [
-      "T0.2 yes @0.55 P=0.71 won"
+      "above 0.2: yes @0.55 P=0.71 won"
      ]
     },
     "2022-11-10": {
      "bets": 2,
      "pnl": -2.0,
      "detail": [
-      "T0.7 yes @0.25 P=0.54 lost",
-      "T0.6 yes @0.64 P=0.81 lost"
+      "above 0.7: yes @0.25 P=0.54 lost",
+      "above 0.6: yes @0.64 P=0.81 lost"
      ]
     },
     "2022-12-13": {
      "bets": 3,
      "pnl": -3.0,
      "detail": [
-      "T0.1 yes @0.78 P=0.98 lost",
-      "T0.3 yes @0.35 P=0.82 lost",
-      "T0.2 yes @0.58 P=0.94 lost"
+      "above 0.1: yes @0.78 P=0.98 lost",
+      "above 0.3: yes @0.35 P=0.82 lost",
+      "above 0.2: yes @0.58 P=0.94 lost"
      ]
     },
     "2023-01-12": {
      "bets": 2,
      "pnl": -2.0,
      "detail": [
-      "T0.1 yes @0.06 P=0.41 lost",
-      "T0.0 yes @0.11 P=0.72 lost"
+      "above 0.1: yes @0.06 P=0.41 lost",
+      "above 0: yes @0.11 P=0.72 lost"
      ]
     },
     "2023-02-14": {
      "bets": 3,
      "pnl": -1.4289,
      "detail": [
-      "T0.6 yes @0.08 P=0.50 lost",
-      "T0.5 yes @0.18 P=0.78 lost",
-      "T0.4 yes @0.62 P=0.92 won"
+      "above 0.6: yes @0.08 P=0.50 lost",
+      "above 0.5: yes @0.18 P=0.78 lost",
+      "above 0.4: yes @0.62 P=0.92 won"
      ]
     },
     "2023-03-14": {
      "bets": 2,
      "pnl": -0.7219,
      "detail": [
-      "T0.5 yes @0.10 P=0.46 lost",
-      "T0.3 yes @0.77 P=0.91 won"
+      "above 0.5: yes @0.10 P=0.46 lost",
+      "above 0.3: yes @0.77 P=0.91 won"
      ]
     },
     "2023-04-12": {
@@ -3199,30 +3199,30 @@
      "bets": 1,
      "pnl": 0.2781,
      "detail": [
-      "T0.3 yes @0.77 P=0.96 won"
+      "above 0.3: yes @0.77 P=0.96 won"
      ]
     },
     "2023-06-13": {
      "bets": 1,
      "pnl": -1.0,
      "detail": [
-      "T0.1 yes @0.39 P=0.64 lost"
+      "above 0.1: yes @0.39 P=0.64 lost"
      ]
     },
     "2023-07-12": {
      "bets": 1,
      "pnl": 0.3992,
      "detail": [
-      "T0.1 yes @0.70 P=0.97 won"
+      "above 0.1: yes @0.70 P=0.97 won"
      ]
     },
     "2023-08-10": {
      "bets": 3,
      "pnl": -1.7375,
      "detail": [
-      "T0.3 yes @0.09 P=0.68 lost",
-      "T0.2 yes @0.25 P=0.88 lost",
-      "T0.1 yes @0.78 P=0.96 won"
+      "above 0.3: yes @0.09 P=0.68 lost",
+      "above 0.2: yes @0.25 P=0.88 lost",
+      "above 0.1: yes @0.78 P=0.96 won"
      ]
     },
     "2023-09-13": {
@@ -3239,7 +3239,7 @@
      "bets": 1,
      "pnl": 2.399,
      "detail": [
-      "T0.0 no @0.28 P=0.42 won"
+      "above 0: no @0.28 P=0.42 won"
      ]
     },
     "2023-12-12": {
@@ -3266,15 +3266,15 @@
      "bets": 1,
      "pnl": 5.2893,
      "detail": [
-      "T0.3 yes @0.15 P=0.48 won"
+      "above 0.3: yes @0.15 P=0.48 won"
      ]
     },
     "2024-05-15": {
      "bets": 2,
      "pnl": -2.0,
      "detail": [
-      "T0.4 yes @0.21 P=0.38 lost",
-      "T0.3 yes @0.56 P=0.70 lost"
+      "above 0.4: yes @0.21 P=0.38 lost",
+      "above 0.3: yes @0.56 P=0.70 lost"
      ]
     },
     "2024-06-12": {
@@ -3351,7 +3351,7 @@
      "bets": 1,
      "pnl": -1.0,
      "detail": [
-      "T0.7 yes @0.35 P=0.70 lost"
+      "above 0.7: yes @0.35 P=0.70 lost"
      ]
     },
     "2021-09-14": {
@@ -3368,30 +3368,30 @@
      "bets": 1,
      "pnl": -1.0,
      "detail": [
-      "T0.4 no @0.31 P=0.56 lost"
+      "above 0.4: no @0.31 P=0.56 lost"
      ]
     },
     "2021-12-10": {
      "bets": 1,
      "pnl": -1.0,
      "detail": [
-      "T0.8 yes @0.28 P=0.62 lost"
+      "above 0.8: yes @0.28 P=0.62 lost"
      ]
     },
     "2022-01-12": {
      "bets": 2,
      "pnl": -2.0,
      "detail": [
-      "T0.7 yes @0.26 P=0.53 lost",
-      "T0.6 yes @0.48 P=0.67 lost"
+      "above 0.7: yes @0.26 P=0.53 lost",
+      "above 0.6: yes @0.48 P=0.67 lost"
      ]
     },
     "2022-02-10": {
      "bets": 2,
      "pnl": -2.0,
      "detail": [
-      "T0.5 no @0.45 P=0.61 lost",
-      "T0.4 no @0.20 P=0.48 lost"
+      "above 0.5: no @0.45 P=0.61 lost",
+      "above 0.4: no @0.20 P=0.48 lost"
      ]
     },
     "2022-03-10": {
@@ -3403,57 +3403,57 @@
      "bets": 2,
      "pnl": -2.0,
      "detail": [
-      "T1.1 no @0.57 P=0.88 lost",
-      "T1.0 no @0.35 P=0.80 lost"
+      "above 1.1: no @0.57 P=0.88 lost",
+      "above 1: no @0.35 P=0.80 lost"
      ]
     },
     "2022-05-11": {
      "bets": 7,
      "pnl": -4.2011,
      "detail": [
-      "T0.1 yes @0.86 P=0.99 won",
-      "T0.2 yes @0.59 P=0.99 won",
-      "T0.3 yes @0.37 P=0.99 lost",
-      "T0.4 yes @0.21 P=0.99 lost",
-      "T0.5 yes @0.12 P=0.98 lost",
-      "T0.9 yes @0.05 P=0.85 lost",
-      "T0.8 yes @0.07 P=0.92 lost"
+      "above 0.1: yes @0.86 P=0.99 won",
+      "above 0.2: yes @0.59 P=0.99 won",
+      "above 0.3: yes @0.37 P=0.99 lost",
+      "above 0.4: yes @0.21 P=0.99 lost",
+      "above 0.5: yes @0.12 P=0.98 lost",
+      "above 0.9: yes @0.05 P=0.85 lost",
+      "above 0.8: yes @0.07 P=0.92 lost"
      ]
     },
     "2022-06-10": {
      "bets": 2,
      "pnl": -2.0,
      "detail": [
-      "T0.4 no @0.07 P=0.66 lost",
-      "T0.5 no @0.09 P=0.77 lost"
+      "above 0.4: no @0.07 P=0.66 lost",
+      "above 0.5: no @0.09 P=0.77 lost"
      ]
     },
     "2022-07-13": {
      "bets": 3,
      "pnl": -3.0,
      "detail": [
-      "T1.0 no @0.45 P=0.61 lost",
-      "T0.9 no @0.27 P=0.47 lost",
-      "T0.8 no @0.12 P=0.34 lost"
+      "above 1: no @0.45 P=0.61 lost",
+      "above 0.9: no @0.27 P=0.47 lost",
+      "above 0.8: no @0.12 P=0.34 lost"
      ]
     },
     "2022-08-10": {
      "bets": 6,
      "pnl": -6.0,
      "detail": [
-      "T0.1 yes @0.83 P=0.99 lost",
-      "T0.2 yes @0.64 P=0.99 lost",
-      "T0.3 yes @0.40 P=0.99 lost",
-      "T0.6 yes @0.09 P=0.98 lost",
-      "T0.5 yes @0.15 P=0.99 lost",
-      "T0.4 yes @0.24 P=0.99 lost"
+      "above 0.1: yes @0.83 P=0.99 lost",
+      "above 0.2: yes @0.64 P=0.99 lost",
+      "above 0.3: yes @0.40 P=0.99 lost",
+      "above 0.6: yes @0.09 P=0.98 lost",
+      "above 0.5: yes @0.15 P=0.99 lost",
+      "above 0.4: yes @0.24 P=0.99 lost"
      ]
     },
     "2022-09-13": {
      "bets": 1,
      "pnl": 2.399,
      "detail": [
-      "TN0.1 yes @0.28 P=0.53 won"
+      "above -0.1: yes @0.28 P=0.53 won"
      ]
     },
     "2022-10-13": {
@@ -3465,37 +3465,37 @@
      "bets": 1,
      "pnl": 4.5586,
      "detail": [
-      "T0.5 no @0.17 P=0.71 won"
+      "above 0.5: no @0.17 P=0.71 won"
      ]
     },
     "2022-12-13": {
      "bets": 2,
      "pnl": -2.0,
      "detail": [
-      "T0.3 yes @0.35 P=0.61 lost",
-      "T0.2 yes @0.58 P=0.74 lost"
+      "above 0.3: yes @0.35 P=0.61 lost",
+      "above 0.2: yes @0.58 P=0.74 lost"
      ]
     },
     "2023-01-12": {
      "bets": 2,
      "pnl": -2.0,
      "detail": [
-      "T0.1 yes @0.06 P=0.42 lost",
-      "T0.0 yes @0.11 P=0.56 lost"
+      "above 0.1: yes @0.06 P=0.42 lost",
+      "above 0: yes @0.11 P=0.56 lost"
      ]
     },
     "2023-02-14": {
      "bets": 1,
      "pnl": -1.0,
      "detail": [
-      "T0.3 no @0.13 P=0.92 lost"
+      "above 0.3: no @0.13 P=0.92 lost"
      ]
     },
     "2023-03-14": {
      "bets": 1,
      "pnl": -1.0,
      "detail": [
-      "T0.5 yes @0.10 P=0.45 lost"
+      "above 0.5: yes @0.10 P=0.45 lost"
      ]
     },
     "2023-04-12": {
@@ -3507,14 +3507,14 @@
      "bets": 1,
      "pnl": -1.0,
      "detail": [
-      "T0.3 no @0.27 P=0.84 lost"
+      "above 0.3: no @0.27 P=0.84 lost"
      ]
     },
     "2023-06-13": {
      "bets": 1,
      "pnl": -1.0,
      "detail": [
-      "T0.1 yes @0.39 P=0.78 lost"
+      "above 0.1: yes @0.39 P=0.78 lost"
      ]
     },
     "2023-07-12": {
@@ -3526,16 +3526,16 @@
      "bets": 3,
      "pnl": -3.0,
      "detail": [
-      "T0.3 yes @0.09 P=0.28 lost",
-      "T0.2 yes @0.25 P=0.40 lost",
-      "T0.0 no @0.07 P=0.33 lost"
+      "above 0.3: yes @0.09 P=0.28 lost",
+      "above 0.2: yes @0.25 P=0.40 lost",
+      "above 0: no @0.07 P=0.33 lost"
      ]
     },
     "2023-09-13": {
      "bets": 1,
      "pnl": 0.8605,
      "detail": [
-      "T0.6 no @0.52 P=0.94 won"
+      "above 0.6: no @0.52 P=0.94 won"
      ]
     },
     "2023-10-12": {
@@ -3547,7 +3547,7 @@
      "bets": 1,
      "pnl": -1.0,
      "detail": [
-      "T0.1 yes @0.14 P=0.81 lost"
+      "above 0.1: yes @0.14 P=0.81 lost"
      ]
     },
     "2023-12-12": {
@@ -3574,21 +3574,21 @@
      "bets": 1,
      "pnl": 5.2893,
      "detail": [
-      "T0.3 yes @0.15 P=0.62 won"
+      "above 0.3: yes @0.15 P=0.62 won"
      ]
     },
     "2024-05-15": {
      "bets": 1,
      "pnl": -1.0,
      "detail": [
-      "T0.4 yes @0.21 P=0.40 lost"
+      "above 0.4: yes @0.21 P=0.40 lost"
      ]
     },
     "2024-06-12": {
      "bets": 1,
      "pnl": -1.0,
      "detail": [
-      "T0.2 yes @0.08 P=0.58 lost"
+      "above 0.2: yes @0.08 P=0.58 lost"
      ]
     },
     "2024-07-11": {
@@ -3660,7 +3660,7 @@
      "bets": 1,
      "pnl": 0.4184,
      "detail": [
-      "T0.7 no @0.69 P=0.99 won"
+      "above 0.7: no @0.69 P=0.99 won"
      ]
     },
     "2021-09-14": {
@@ -3682,22 +3682,22 @@
      "bets": 1,
      "pnl": 0.294,
      "detail": [
-      "T0.8 no @0.76 P=0.96 won"
+      "above 0.8: no @0.76 P=0.96 won"
      ]
     },
     "2022-01-12": {
      "bets": 1,
      "pnl": 0.7322,
      "detail": [
-      "T0.6 no @0.56 P=0.95 won"
+      "above 0.6: no @0.56 P=0.95 won"
      ]
     },
     "2022-02-10": {
      "bets": 2,
      "pnl": -2.0,
      "detail": [
-      "T0.5 no @0.45 P=0.77 lost",
-      "T0.4 no @0.20 P=0.53 lost"
+      "above 0.5: no @0.45 P=0.77 lost",
+      "above 0.4: no @0.20 P=0.53 lost"
      ]
     },
     "2022-03-10": {
@@ -3724,9 +3724,9 @@
      "bets": 3,
      "pnl": -3.0,
      "detail": [
-      "T1.1 no @0.69 P=0.87 lost",
-      "T1.0 no @0.45 P=0.67 lost",
-      "T0.9 no @0.27 P=0.42 lost"
+      "above 1.1: no @0.69 P=0.87 lost",
+      "above 1: no @0.45 P=0.67 lost",
+      "above 0.9: no @0.27 P=0.42 lost"
      ]
     },
     "2022-08-10": {
@@ -3738,56 +3738,56 @@
      "bets": 1,
      "pnl": 2.399,
      "detail": [
-      "TN0.1 yes @0.28 P=0.78 won"
+      "above -0.1: yes @0.28 P=0.78 won"
      ]
     },
     "2022-10-13": {
      "bets": 1,
      "pnl": 0.7624,
      "detail": [
-      "T0.2 yes @0.55 P=0.69 won"
+      "above 0.2: yes @0.55 P=0.69 won"
      ]
     },
     "2022-11-10": {
      "bets": 2,
      "pnl": -2.0,
      "detail": [
-      "T0.7 yes @0.25 P=0.55 lost",
-      "T0.6 yes @0.64 P=0.79 lost"
+      "above 0.7: yes @0.25 P=0.55 lost",
+      "above 0.6: yes @0.64 P=0.79 lost"
      ]
     },
     "2022-12-13": {
      "bets": 3,
      "pnl": -3.0,
      "detail": [
-      "T0.1 yes @0.78 P=0.98 lost",
-      "T0.3 yes @0.35 P=0.80 lost",
-      "T0.2 yes @0.58 P=0.93 lost"
+      "above 0.1: yes @0.78 P=0.98 lost",
+      "above 0.3: yes @0.35 P=0.80 lost",
+      "above 0.2: yes @0.58 P=0.93 lost"
      ]
     },
     "2023-01-12": {
      "bets": 2,
      "pnl": -2.0,
      "detail": [
-      "T0.1 yes @0.06 P=0.45 lost",
-      "T0.0 yes @0.11 P=0.70 lost"
+      "above 0.1: yes @0.06 P=0.45 lost",
+      "above 0: yes @0.11 P=0.70 lost"
      ]
     },
     "2023-02-14": {
      "bets": 3,
      "pnl": -1.4289,
      "detail": [
-      "T0.6 yes @0.08 P=0.52 lost",
-      "T0.5 yes @0.18 P=0.76 lost",
-      "T0.4 yes @0.62 P=0.91 won"
+      "above 0.6: yes @0.08 P=0.52 lost",
+      "above 0.5: yes @0.18 P=0.76 lost",
+      "above 0.4: yes @0.62 P=0.91 won"
      ]
     },
     "2023-03-14": {
      "bets": 2,
      "pnl": -0.7219,
      "detail": [
-      "T0.5 yes @0.10 P=0.49 lost",
-      "T0.3 yes @0.77 P=0.90 won"
+      "above 0.5: yes @0.10 P=0.49 lost",
+      "above 0.3: yes @0.77 P=0.90 won"
      ]
     },
     "2023-04-12": {
@@ -3799,30 +3799,30 @@
      "bets": 1,
      "pnl": 0.2781,
      "detail": [
-      "T0.3 yes @0.77 P=0.96 won"
+      "above 0.3: yes @0.77 P=0.96 won"
      ]
     },
     "2023-06-13": {
      "bets": 1,
      "pnl": -1.0,
      "detail": [
-      "T0.1 yes @0.39 P=0.63 lost"
+      "above 0.1: yes @0.39 P=0.63 lost"
      ]
     },
     "2023-07-12": {
      "bets": 1,
      "pnl": 0.3992,
      "detail": [
-      "T0.1 yes @0.70 P=0.97 won"
+      "above 0.1: yes @0.70 P=0.97 won"
      ]
     },
     "2023-08-10": {
      "bets": 3,
      "pnl": -1.7375,
      "detail": [
-      "T0.3 yes @0.09 P=0.67 lost",
-      "T0.2 yes @0.25 P=0.86 lost",
-      "T0.1 yes @0.78 P=0.96 won"
+      "above 0.3: yes @0.09 P=0.67 lost",
+      "above 0.2: yes @0.25 P=0.86 lost",
+      "above 0.1: yes @0.78 P=0.96 won"
      ]
     },
     "2023-09-13": {
@@ -3839,8 +3839,8 @@
      "bets": 2,
      "pnl": 1.399,
      "detail": [
-      "T0.1 yes @0.14 P=0.33 lost",
-      "T0.0 no @0.28 P=0.42 won"
+      "above 0.1: yes @0.14 P=0.33 lost",
+      "above 0: no @0.28 P=0.42 won"
      ]
     },
     "2023-12-12": {
@@ -3862,21 +3862,21 @@
      "bets": 1,
      "pnl": -1.0,
      "detail": [
-      "T0.5 yes @0.10 P=0.24 lost"
+      "above 0.5: yes @0.10 P=0.24 lost"
      ]
     },
     "2024-04-10": {
      "bets": 1,
      "pnl": 5.2893,
      "detail": [
-      "T0.3 yes @0.15 P=0.50 won"
+      "above 0.3: yes @0.15 P=0.50 won"
      ]
     },
     "2024-05-15": {
      "bets": 1,
      "pnl": -1.0,
      "detail": [
-      "T0.4 yes @0.21 P=0.43 lost"
+      "above 0.4: yes @0.21 P=0.43 lost"
      ]
     },
     "2024-06-12": {
@@ -3953,7 +3953,7 @@
      "bets": 1,
      "pnl": 0.4184,
      "detail": [
-      "T0.7 no @0.69 P=0.90 won"
+      "above 0.7: no @0.69 P=0.90 won"
      ]
     },
     "2021-09-14": {
@@ -3980,15 +3980,15 @@
      "bets": 1,
      "pnl": 0.7322,
      "detail": [
-      "T0.6 no @0.56 P=0.85 won"
+      "above 0.6: no @0.56 P=0.85 won"
      ]
     },
     "2022-02-10": {
      "bets": 2,
      "pnl": -2.0,
      "detail": [
-      "T0.5 no @0.45 P=0.71 lost",
-      "T0.4 no @0.20 P=0.53 lost"
+      "above 0.5: no @0.45 P=0.71 lost",
+      "above 0.4: no @0.20 P=0.53 lost"
      ]
     },
     "2022-03-10": {
@@ -4010,16 +4010,16 @@
      "bets": 1,
      "pnl": -1.0,
      "detail": [
-      "T0.5 no @0.09 P=0.28 lost"
+      "above 0.5: no @0.09 P=0.28 lost"
      ]
     },
     "2022-07-13": {
      "bets": 3,
      "pnl": -3.0,
      "detail": [
-      "T1.0 no @0.45 P=0.64 lost",
-      "T0.9 no @0.27 P=0.45 lost",
-      "T0.8 no @0.12 P=0.28 lost"
+      "above 1: no @0.45 P=0.64 lost",
+      "above 0.9: no @0.27 P=0.45 lost",
+      "above 0.8: no @0.12 P=0.28 lost"
      ]
     },
     "2022-08-10": {
@@ -4031,7 +4031,7 @@
      "bets": 1,
      "pnl": 2.399,
      "detail": [
-      "TN0.1 yes @0.28 P=0.70 won"
+      "above -0.1: yes @0.28 P=0.70 won"
      ]
     },
     "2022-10-13": {
@@ -4043,40 +4043,40 @@
      "bets": 1,
      "pnl": -1.0,
      "detail": [
-      "T0.7 yes @0.25 P=0.53 lost"
+      "above 0.7: yes @0.25 P=0.53 lost"
      ]
     },
     "2022-12-13": {
      "bets": 3,
      "pnl": -3.0,
      "detail": [
-      "T0.1 yes @0.78 P=0.94 lost",
-      "T0.3 yes @0.35 P=0.71 lost",
-      "T0.2 yes @0.58 P=0.85 lost"
+      "above 0.1: yes @0.78 P=0.94 lost",
+      "above 0.3: yes @0.35 P=0.71 lost",
+      "above 0.2: yes @0.58 P=0.85 lost"
      ]
     },
     "2023-01-12": {
      "bets": 2,
      "pnl": -2.0,
      "detail": [
-      "T0.1 yes @0.06 P=0.46 lost",
-      "T0.0 yes @0.11 P=0.64 lost"
+      "above 0.1: yes @0.06 P=0.46 lost",
+      "above 0: yes @0.11 P=0.64 lost"
      ]
     },
     "2023-02-14": {
      "bets": 3,
      "pnl": -1.4289,
      "detail": [
-      "T0.6 yes @0.08 P=0.50 lost",
-      "T0.5 yes @0.18 P=0.68 lost",
-      "T0.4 yes @0.62 P=0.82 won"
+      "above 0.6: yes @0.08 P=0.50 lost",
+      "above 0.5: yes @0.18 P=0.68 lost",
+      "above 0.4: yes @0.62 P=0.82 won"
      ]
     },
     "2023-03-14": {
      "bets": 1,
      "pnl": -1.0,
      "detail": [
-      "T0.5 yes @0.10 P=0.48 lost"
+      "above 0.5: yes @0.10 P=0.48 lost"
      ]
     },
     "2023-04-12": {
@@ -4093,22 +4093,22 @@
      "bets": 1,
      "pnl": -1.0,
      "detail": [
-      "T0.1 yes @0.39 P=0.59 lost"
+      "above 0.1: yes @0.39 P=0.59 lost"
      ]
     },
     "2023-07-12": {
      "bets": 1,
      "pnl": 0.3992,
      "detail": [
-      "T0.1 yes @0.70 P=0.90 won"
+      "above 0.1: yes @0.70 P=0.90 won"
      ]
     },
     "2023-08-10": {
      "bets": 2,
      "pnl": -2.0,
      "detail": [
-      "T0.3 yes @0.09 P=0.61 lost",
-      "T0.2 yes @0.25 P=0.77 lost"
+      "above 0.3: yes @0.09 P=0.61 lost",
+      "above 0.2: yes @0.25 P=0.77 lost"
      ]
     },
     "2023-09-13": {
@@ -4125,8 +4125,8 @@
      "bets": 2,
      "pnl": 1.399,
      "detail": [
-      "T0.1 yes @0.14 P=0.36 lost",
-      "T0.0 no @0.28 P=0.45 won"
+      "above 0.1: yes @0.14 P=0.36 lost",
+      "above 0: no @0.28 P=0.45 won"
      ]
     },
     "2023-12-12": {
@@ -4148,28 +4148,28 @@
      "bets": 1,
      "pnl": -1.0,
      "detail": [
-      "T0.5 yes @0.10 P=0.30 lost"
+      "above 0.5: yes @0.10 P=0.30 lost"
      ]
     },
     "2024-04-10": {
      "bets": 1,
      "pnl": 5.2893,
      "detail": [
-      "T0.3 yes @0.15 P=0.49 won"
+      "above 0.3: yes @0.15 P=0.49 won"
      ]
     },
     "2024-05-15": {
      "bets": 1,
      "pnl": -1.0,
      "detail": [
-      "T0.4 yes @0.21 P=0.44 lost"
+      "above 0.4: yes @0.21 P=0.44 lost"
      ]
     },
     "2024-06-12": {
      "bets": 1,
      "pnl": -1.0,
      "detail": [
-      "T0.2 yes @0.08 P=0.24 lost"
+      "above 0.2: yes @0.08 P=0.24 lost"
      ]
     },
     "2024-07-11": {
@@ -4241,7 +4241,7 @@
      "bets": 1,
      "pnl": 0.4588,
      "detail": [
-      "T0.7 no @0.67 P=0.97 won"
+      "above 0.7: no @0.67 P=0.97 won"
      ]
     },
     "2021-09-14": {
@@ -4263,22 +4263,22 @@
      "bets": 1,
      "pnl": 0.294,
      "detail": [
-      "T0.8 no @0.76 P=0.95 won"
+      "above 0.8: no @0.76 P=0.95 won"
      ]
     },
     "2022-01-12": {
      "bets": 1,
      "pnl": 0.7322,
      "detail": [
-      "T0.6 no @0.56 P=0.94 won"
+      "above 0.6: no @0.56 P=0.94 won"
      ]
     },
     "2022-02-10": {
      "bets": 2,
      "pnl": -2.0,
      "detail": [
-      "T0.5 no @0.45 P=0.82 lost",
-      "T0.4 no @0.20 P=0.57 lost"
+      "above 0.5: no @0.45 P=0.82 lost",
+      "above 0.4: no @0.20 P=0.57 lost"
      ]
     },
     "2022-03-10": {
@@ -4300,84 +4300,84 @@
      "bets": 1,
      "pnl": -1.0,
      "detail": [
-      "T0.5 no @0.09 P=0.17 lost"
+      "above 0.5: no @0.09 P=0.17 lost"
      ]
     },
     "2022-07-13": {
      "bets": 4,
      "pnl": -4.0,
      "detail": [
-      "T1.2 no @0.84 P=0.95 lost",
-      "T1.1 no @0.69 P=0.89 lost",
-      "T1.0 no @0.45 P=0.73 lost",
-      "T0.9 no @0.27 P=0.42 lost"
+      "above 1.2: no @0.84 P=0.95 lost",
+      "above 1.1: no @0.69 P=0.89 lost",
+      "above 1: no @0.45 P=0.73 lost",
+      "above 0.9: no @0.27 P=0.42 lost"
      ]
     },
     "2022-08-10": {
      "bets": 2,
      "pnl": 0.686,
      "detail": [
-      "T0.3 no @0.63 P=0.74 won",
-      "T0.5 no @0.87 P=0.95 won"
+      "above 0.3: no @0.63 P=0.74 won",
+      "above 0.5: no @0.87 P=0.95 won"
      ]
     },
     "2022-09-13": {
      "bets": 2,
      "pnl": 2.6033,
      "detail": [
-      "TN0.4 yes @0.82 P=1.00 won",
-      "TN0.1 yes @0.28 P=0.80 won"
+      "above -0.4: yes @0.82 P=1.00 won",
+      "above -0.1: yes @0.28 P=0.80 won"
      ]
     },
     "2022-10-13": {
      "bets": 2,
      "pnl": 0.9667,
      "detail": [
-      "T0.1 yes @0.82 P=0.89 won",
-      "T0.2 yes @0.55 P=0.71 won"
+      "above 0.1: yes @0.82 P=0.89 won",
+      "above 0.2: yes @0.55 P=0.71 won"
      ]
     },
     "2022-11-10": {
      "bets": 3,
      "pnl": -3.0,
      "detail": [
-      "T0.7 yes @0.25 P=0.54 lost",
-      "T0.6 yes @0.64 P=0.81 lost",
-      "T0.5 yes @0.87 P=0.93 lost"
+      "above 0.7: yes @0.25 P=0.54 lost",
+      "above 0.6: yes @0.64 P=0.81 lost",
+      "above 0.5: yes @0.87 P=0.93 lost"
      ]
     },
     "2022-12-13": {
      "bets": 3,
      "pnl": -3.0,
      "detail": [
-      "T0.1 yes @0.78 P=0.98 lost",
-      "T0.3 yes @0.35 P=0.82 lost",
-      "T0.2 yes @0.57 P=0.94 lost"
+      "above 0.1: yes @0.78 P=0.98 lost",
+      "above 0.3: yes @0.35 P=0.82 lost",
+      "above 0.2: yes @0.57 P=0.94 lost"
      ]
     },
     "2023-01-12": {
      "bets": 2,
      "pnl": -2.0,
      "detail": [
-      "T0.1 yes @0.06 P=0.41 lost",
-      "T0.0 yes @0.11 P=0.72 lost"
+      "above 0.1: yes @0.06 P=0.41 lost",
+      "above 0: yes @0.11 P=0.72 lost"
      ]
     },
     "2023-02-14": {
      "bets": 3,
      "pnl": -1.4289,
      "detail": [
-      "T0.6 yes @0.08 P=0.50 lost",
-      "T0.5 yes @0.18 P=0.78 lost",
-      "T0.4 yes @0.62 P=0.92 won"
+      "above 0.6: yes @0.08 P=0.50 lost",
+      "above 0.5: yes @0.18 P=0.78 lost",
+      "above 0.4: yes @0.62 P=0.92 won"
      ]
     },
     "2023-03-14": {
      "bets": 2,
      "pnl": -0.7219,
      "detail": [
-      "T0.5 yes @0.10 P=0.46 lost",
-      "T0.3 yes @0.77 P=0.91 won"
+      "above 0.5: yes @0.10 P=0.46 lost",
+      "above 0.3: yes @0.77 P=0.91 won"
      ]
     },
     "2023-04-12": {
@@ -4389,31 +4389,31 @@
      "bets": 1,
      "pnl": 0.294,
      "detail": [
-      "T0.3 yes @0.76 P=0.96 won"
+      "above 0.3: yes @0.76 P=0.96 won"
      ]
     },
     "2023-06-13": {
      "bets": 2,
      "pnl": -0.7527,
      "detail": [
-      "T0.1 yes @0.39 P=0.64 lost",
-      "T0.0 yes @0.79 P=0.86 won"
+      "above 0.1: yes @0.39 P=0.64 lost",
+      "above 0: yes @0.79 P=0.86 won"
      ]
     },
     "2023-07-12": {
      "bets": 1,
      "pnl": 0.3992,
      "detail": [
-      "T0.1 yes @0.70 P=0.97 won"
+      "above 0.1: yes @0.70 P=0.97 won"
      ]
     },
     "2023-08-10": {
      "bets": 3,
      "pnl": -1.7375,
      "detail": [
-      "T0.3 yes @0.09 P=0.68 lost",
-      "T0.2 yes @0.25 P=0.88 lost",
-      "T0.1 yes @0.78 P=0.96 won"
+      "above 0.3: yes @0.09 P=0.68 lost",
+      "above 0.2: yes @0.25 P=0.88 lost",
+      "above 0.1: yes @0.78 P=0.96 won"
      ]
     },
     "2023-09-13": {
@@ -4430,8 +4430,8 @@
      "bets": 2,
      "pnl": 1.399,
      "detail": [
-      "T0.1 yes @0.14 P=0.27 lost",
-      "T0.0 no @0.28 P=0.42 won"
+      "above 0.1: yes @0.14 P=0.27 lost",
+      "above 0: no @0.28 P=0.42 won"
      ]
     },
     "2023-12-12": {
@@ -4453,22 +4453,22 @@
      "bets": 1,
      "pnl": -1.0,
      "detail": [
-      "T0.5 yes @0.10 P=0.19 lost"
+      "above 0.5: yes @0.10 P=0.19 lost"
      ]
     },
     "2024-04-10": {
      "bets": 1,
      "pnl": 5.2893,
      "detail": [
-      "T0.3 yes @0.15 P=0.48 won"
+      "above 0.3: yes @0.15 P=0.48 won"
      ]
     },
     "2024-05-15": {
      "bets": 2,
      "pnl": -2.0,
      "detail": [
-      "T0.4 yes @0.20 P=0.38 lost",
-      "T0.3 yes @0.56 P=0.70 lost"
+      "above 0.4: yes @0.20 P=0.38 lost",
+      "above 0.3: yes @0.56 P=0.70 lost"
      ]
     },
     "2024-06-12": {
@@ -4540,60 +4540,60 @@
      "bets": 1,
      "pnl": -1.0,
      "detail": [
-      "T0.5 no @0.56 P=0.70 lost"
+      "above 0.5: no @0.56 P=0.70 lost"
      ]
     },
     "2022-08-10": {
      "bets": 2,
      "pnl": 4.4816,
      "detail": [
-      "T0.6 no @0.65 P=0.90 won",
-      "T0.4 no @0.19 P=0.40 won"
+      "above 0.6: no @0.65 P=0.90 won",
+      "above 0.4: no @0.19 P=0.40 won"
      ]
     },
     "2022-09-13": {
      "bets": 1,
      "pnl": 1.0101,
      "detail": [
-      "T0.3 yes @0.48 P=0.84 won"
+      "above 0.3: yes @0.48 P=0.84 won"
      ]
     },
     "2022-10-13": {
      "bets": 3,
      "pnl": 0.9654,
      "detail": [
-      "T0.7 no @0.86 P=0.95 won",
-      "T0.4 yes @0.61 P=0.69 won",
-      "T0.3 yes @0.81 P=0.89 won"
+      "above 0.7: no @0.86 P=0.95 won",
+      "above 0.4: yes @0.61 P=0.69 won",
+      "above 0.3: yes @0.81 P=0.89 won"
      ]
     },
     "2022-11-10": {
      "bets": 2,
      "pnl": -2.0,
      "detail": [
-      "T0.6 yes @0.11 P=0.18 lost",
-      "T0.5 yes @0.33 P=0.46 lost"
+      "above 0.6: yes @0.11 P=0.18 lost",
+      "above 0.5: yes @0.33 P=0.46 lost"
      ]
     },
     "2022-12-13": {
      "bets": 1,
      "pnl": -1.0,
      "detail": [
-      "T0.3 yes @0.48 P=0.89 lost"
+      "above 0.3: yes @0.48 P=0.89 lost"
      ]
     },
     "2023-01-12": {
      "bets": 1,
      "pnl": -1.0,
      "detail": [
-      "T0.4 yes @0.10 P=0.61 lost"
+      "above 0.4: yes @0.10 P=0.61 lost"
      ]
     },
     "2023-02-14": {
      "bets": 1,
      "pnl": 0.4797,
      "detail": [
-      "T0.3 yes @0.66 P=0.82 won"
+      "above 0.3: yes @0.66 P=0.82 won"
      ]
     },
     "2023-03-14": {
@@ -4620,36 +4620,36 @@
      "bets": 1,
      "pnl": -1.0,
      "detail": [
-      "T0.2 yes @0.35 P=0.91 lost"
+      "above 0.2: yes @0.35 P=0.91 lost"
      ]
     },
     "2023-08-10": {
      "bets": 2,
      "pnl": -0.2678,
      "detail": [
-      "T0.2 yes @0.12 P=0.87 lost",
-      "T0.1 yes @0.56 P=0.95 won"
+      "above 0.2: yes @0.12 P=0.87 lost",
+      "above 0.1: yes @0.56 P=0.95 won"
      ]
     },
     "2023-09-13": {
      "bets": 1,
      "pnl": -1.0,
      "detail": [
-      "T0.3 yes @0.09 P=0.61 lost"
+      "above 0.3: yes @0.09 P=0.61 lost"
      ]
     },
     "2023-10-12": {
      "bets": 1,
      "pnl": 0.5239,
      "detail": [
-      "T0.2 yes @0.64 P=0.81 won"
+      "above 0.2: yes @0.64 P=0.81 won"
      ]
     },
     "2023-11-14": {
      "bets": 1,
      "pnl": -1.0,
      "detail": [
-      "T0.3 yes @0.21 P=0.46 lost"
+      "above 0.3: yes @0.21 P=0.46 lost"
      ]
     },
     "2023-12-12": {
@@ -4661,8 +4661,8 @@
      "bets": 2,
      "pnl": -0.3526,
      "detail": [
-      "T0.3 yes @0.09 P=0.42 lost",
-      "T0.2 yes @0.59 P=0.73 won"
+      "above 0.3: yes @0.09 P=0.42 lost",
+      "above 0.2: yes @0.59 P=0.73 won"
      ]
     },
     "2024-02-13": {
@@ -4679,14 +4679,14 @@
      "bets": 1,
      "pnl": -1.0,
      "detail": [
-      "T0.1 no @0.05 P=0.12 lost"
+      "above 0.1: no @0.05 P=0.12 lost"
      ]
     },
     "2024-05-15": {
      "bets": 1,
      "pnl": -1.0,
      "detail": [
-      "T0.3 yes @0.28 P=0.37 lost"
+      "above 0.3: yes @0.28 P=0.37 lost"
      ]
     },
     "2024-06-12": {
@@ -4698,7 +4698,7 @@
      "bets": 1,
      "pnl": -1.0,
      "detail": [
-      "T0.1 yes @0.71 P=0.84 lost"
+      "above 0.1: yes @0.71 P=0.84 lost"
      ]
     },
     "2024-08-14": {
@@ -4955,7 +4955,7 @@
      "bets": 1,
      "pnl": 0.4588,
      "detail": [
-      "T0.7 no @0.67 P=0.97 won"
+      "above 0.7: no @0.67 P=0.97 won"
      ]
     },
     "2021-09-14": {
@@ -4977,22 +4977,22 @@
      "bets": 1,
      "pnl": 0.294,
      "detail": [
-      "T0.8 no @0.76 P=0.95 won"
+      "above 0.8: no @0.76 P=0.95 won"
      ]
     },
     "2022-01-12": {
      "bets": 1,
      "pnl": 0.7322,
      "detail": [
-      "T0.6 no @0.56 P=0.94 won"
+      "above 0.6: no @0.56 P=0.94 won"
      ]
     },
     "2022-02-10": {
      "bets": 2,
      "pnl": -2.0,
      "detail": [
-      "T0.5 no @0.45 P=0.82 lost",
-      "T0.4 no @0.20 P=0.57 lost"
+      "above 0.5: no @0.45 P=0.82 lost",
+      "above 0.4: no @0.20 P=0.57 lost"
      ]
     },
     "2022-03-10": {
@@ -5019,9 +5019,9 @@
      "bets": 3,
      "pnl": -3.0,
      "detail": [
-      "T1.1 no @0.69 P=0.89 lost",
-      "T1.0 no @0.45 P=0.73 lost",
-      "T0.9 no @0.27 P=0.42 lost"
+      "above 1.1: no @0.69 P=0.89 lost",
+      "above 1: no @0.45 P=0.73 lost",
+      "above 0.9: no @0.27 P=0.42 lost"
      ]
     },
     "2022-08-10": {
@@ -5033,57 +5033,57 @@
      "bets": 2,
      "pnl": 2.6033,
      "detail": [
-      "TN0.4 yes @0.82 P=1.00 won",
-      "TN0.1 yes @0.28 P=0.80 won"
+      "above -0.4: yes @0.82 P=1.00 won",
+      "above -0.1: yes @0.28 P=0.80 won"
      ]
     },
     "2022-10-13": {
      "bets": 1,
      "pnl": 0.7624,
      "detail": [
-      "T0.2 yes @0.55 P=0.71 won"
+      "above 0.2: yes @0.55 P=0.71 won"
      ]
     },
     "2022-11-10": {
      "bets": 2,
      "pnl": -2.0,
      "detail": [
-      "T0.7 yes @0.25 P=0.54 lost",
-      "T0.6 yes @0.64 P=0.81 lost"
+      "above 0.7: yes @0.25 P=0.54 lost",
+      "above 0.6: yes @0.64 P=0.81 lost"
      ]
     },
     "2022-12-13": {
      "bets": 3,
      "pnl": -3.0,
      "detail": [
-      "T0.1 yes @0.78 P=0.98 lost",
-      "T0.3 yes @0.35 P=0.82 lost",
-      "T0.2 yes @0.57 P=0.94 lost"
+      "above 0.1: yes @0.78 P=0.98 lost",
+      "above 0.3: yes @0.35 P=0.82 lost",
+      "above 0.2: yes @0.57 P=0.94 lost"
      ]
     },
     "2023-01-12": {
      "bets": 2,
      "pnl": -2.0,
      "detail": [
-      "T0.1 yes @0.06 P=0.41 lost",
-      "T0.0 yes @0.11 P=0.72 lost"
+      "above 0.1: yes @0.06 P=0.41 lost",
+      "above 0: yes @0.11 P=0.72 lost"
      ]
     },
     "2023-02-14": {
      "bets": 3,
      "pnl": -1.4289,
      "detail": [
-      "T0.6 yes @0.08 P=0.50 lost",
-      "T0.5 yes @0.18 P=0.78 lost",
-      "T0.4 yes @0.62 P=0.92 won"
+      "above 0.6: yes @0.08 P=0.50 lost",
+      "above 0.5: yes @0.18 P=0.78 lost",
+      "above 0.4: yes @0.62 P=0.92 won"
      ]
     },
     "2023-03-14": {
      "bets": 2,
      "pnl": -0.7219,
      "detail": [
-      "T0.5 yes @0.10 P=0.46 lost",
-      "T0.3 yes @0.77 P=0.91 won"
+      "above 0.5: yes @0.10 P=0.46 lost",
+      "above 0.3: yes @0.77 P=0.91 won"
      ]
     },
     "2023-04-12": {
@@ -5095,30 +5095,30 @@
      "bets": 1,
      "pnl": 0.294,
      "detail": [
-      "T0.3 yes @0.76 P=0.96 won"
+      "above 0.3: yes @0.76 P=0.96 won"
      ]
     },
     "2023-06-13": {
      "bets": 1,
      "pnl": -1.0,
      "detail": [
-      "T0.1 yes @0.39 P=0.64 lost"
+      "above 0.1: yes @0.39 P=0.64 lost"
      ]
     },
     "2023-07-12": {
      "bets": 1,
      "pnl": 0.3992,
      "detail": [
-      "T0.1 yes @0.70 P=0.97 won"
+      "above 0.1: yes @0.70 P=0.97 won"
      ]
     },
     "2023-08-10": {
      "bets": 3,
      "pnl": -1.7375,
      "detail": [
-      "T0.3 yes @0.09 P=0.68 lost",
-      "T0.2 yes @0.25 P=0.88 lost",
-      "T0.1 yes @0.78 P=0.96 won"
+      "above 0.3: yes @0.09 P=0.68 lost",
+      "above 0.2: yes @0.25 P=0.88 lost",
+      "above 0.1: yes @0.78 P=0.96 won"
      ]
     },
     "2023-09-13": {
@@ -5135,7 +5135,7 @@
      "bets": 1,
      "pnl": 2.399,
      "detail": [
-      "T0.0 no @0.28 P=0.42 won"
+      "above 0: no @0.28 P=0.42 won"
      ]
     },
     "2023-12-12": {
@@ -5162,15 +5162,15 @@
      "bets": 1,
      "pnl": 5.2893,
      "detail": [
-      "T0.3 yes @0.15 P=0.48 won"
+      "above 0.3: yes @0.15 P=0.48 won"
      ]
     },
     "2024-05-15": {
      "bets": 2,
      "pnl": -2.0,
      "detail": [
-      "T0.4 yes @0.20 P=0.38 lost",
-      "T0.3 yes @0.56 P=0.70 lost"
+      "above 0.4: yes @0.20 P=0.38 lost",
+      "above 0.3: yes @0.56 P=0.70 lost"
      ]
     },
     "2024-06-12": {

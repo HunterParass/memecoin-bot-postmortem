@@ -1,0 +1,12 @@
+{
+ "cpi": {
+  "months": 113,
+  "same_single_decimal": 38,
+  "max_abs_diff": 0.3
+ },
+ "core": {
+  "months": 113,
+  "same_single_decimal": 61,
+  "max_abs_diff": 0.10000000000000003
+ }
+}

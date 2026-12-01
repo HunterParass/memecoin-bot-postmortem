@@ -24,7 +24,7 @@ def main():
         for r in csv.DictReader(open(os.path.join(a.data, f"bills_{y}.csv"))):
             d = datetime.strptime(r["Date"], "%m/%d/%Y").date()
             rates[d] = float(r["13 WEEKS COUPON EQUIVALENT"]) / 100
-    v, last, d = 1.0, None, START
+    v, d = 1.0, START
     days = sorted(rates)
     while d < END:
         r = rates.get(d)
