@@ -1,0 +1,811 @@
+{
+ "spread": {
+  "monthly": [
+   {
+    "month": "2023-12",
+    "staking_JitoSOL": 0.07147911926549444,
+    "borrow_SOL": 0.052577831066463965,
+    "util_mean": 0.6015181459992903,
+    "stated_apy_max_day": 0.060819640661,
+    "spread": 0.018901288199030475,
+    "staking_mSOL": null,
+    "staking_jupSOL": null
+   },
+   {
+    "month": "2024-01",
+    "staking_JitoSOL": 0.07239116700102755,
+    "borrow_SOL": 0.06272211904959568,
+    "util_mean": 0.6819970131331875,
+    "stated_apy_max_day": 0.0742158923171,
+    "spread": 0.009669047951431864,
+    "staking_mSOL": 0.07076667928937264,
+    "staking_jupSOL": null
+   },
+   {
+    "month": "2024-02",
+    "staking_JitoSOL": 0.07788530919535241,
+    "borrow_SOL": 0.08520860381796003,
+    "util_mean": 0.8017470823934667,
+    "stated_apy_max_day": 0.0835937317759,
+    "spread": -0.007323294622607612,
+    "staking_mSOL": 0.07491583847124494,
+    "staking_jupSOL": null
+   },
+   {
+    "month": "2024-03",
+    "staking_JitoSOL": 0.0823001957093763,
+    "borrow_SOL": 0.06311549666989857,
+    "util_mean": 0.6231432990454688,
+    "stated_apy_max_day": 0.108895125487,
+    "spread": 0.019184699039477726,
+    "staking_mSOL": 0.07998787720292788,
+    "staking_jupSOL": null
+   },
+   {
+    "month": "2024-04",
+    "staking_JitoSOL": 0.07760718501095765,
+    "borrow_SOL": 0.05403440082683142,
+    "util_mean": 0.659528521606903,
+    "stated_apy_max_day": 0.0567801848822,
+    "spread": 0.023572784184126228,
+    "staking_mSOL": 0.07255657537955429,
+    "staking_jupSOL": null
+   },
+   {
+    "month": "2024-05",
+    "staking_JitoSOL": 0.07529501798326055,
+    "borrow_SOL": 0.06174830422095412,
+    "util_mean": 0.7230515562219062,
+    "stated_apy_max_day": 0.059137100044,
+    "spread": 0.013546713762306428,
+    "staking_mSOL": 0.07008258638361675,
+    "staking_jupSOL": null
+   },
+   {
+    "month": "2024-06",
+    "staking_JitoSOL": 0.08288274758660141,
+    "borrow_SOL": 0.06386328943169883,
+    "util_mean": 0.8575329330483871,
+    "stated_apy_max_day": 0.0671035851773,
+    "spread": 0.01901945815490258,
+    "staking_mSOL": 0.07729044976776178,
+    "staking_jupSOL": 0.09367033998367091
+   },
+   {
+    "month": "2024-07",
+    "staking_JitoSOL": 0.07939816694775459,
+    "borrow_SOL": 0.06450665144549217,
+    "util_mean": 0.8759804108584375,
+    "stated_apy_max_day": 0.0732594542624,
+    "spread": 0.01489151550226242,
+    "staking_mSOL": 0.07149204234818507,
+    "staking_jupSOL": 0.09086188992348454
+   },
+   {
+    "month": "2024-08",
+    "staking_JitoSOL": 0.07647864810955496,
+    "borrow_SOL": 0.06736064253102092,
+    "util_mean": 0.8699580305053125,
+    "stated_apy_max_day": 0.0669859193271,
+    "spread": 0.009118005578534039,
+    "staking_mSOL": 0.07503353302726445,
+    "staking_jupSOL": 0.0875677007103155
+   },
+   {
+    "month": "2024-09",
+    "staking_JitoSOL": 0.07342013620344723,
+    "borrow_SOL": 0.06526973278435788,
+    "util_mean": 0.8592091876451614,
+    "stated_apy_max_day": 0.0653176764582,
+    "spread": 0.008150403419089347,
+    "staking_mSOL": 0.07883684568053217,
+    "staking_jupSOL": 0.08337474502033948
+   },
+   {
+    "month": "2024-10",
+    "staking_JitoSOL": 0.07541542378384669,
+    "borrow_SOL": 0.06213239048139485,
+    "util_mean": 0.8591718853332188,
+    "stated_apy_max_day": 0.0740511745154,
+    "spread": 0.013283033302451841,
+    "staking_mSOL": 0.07878126821772224,
+    "staking_jupSOL": 0.08735569427010814
+   },
+   {
+    "month": "2024-11",
+    "staking_JitoSOL": 0.09732056360277808,
+    "borrow_SOL": 0.07763593288687942,
+    "util_mean": 0.8989700948650967,
+    "stated_apy_max_day": 0.163216919317,
+    "spread": 0.019684630715898654,
+    "staking_mSOL": 0.10184972740501697,
+    "staking_jupSOL": 0.1390869730619826
+   },
+   {
+    "month": "2024-12",
+    "staking_JitoSOL": 0.08957072093027474,
+    "borrow_SOL": 0.09476885811843228,
+    "util_mean": 0.9138682739893438,
+    "stated_apy_max_day": 0.187185996693,
+    "spread": -0.005198137188157537,
+    "staking_mSOL": 0.10777074527347485,
+    "staking_jupSOL": 0.1058510330384057
+   },
+   {
+    "month": "2025-01",
+    "staking_JitoSOL": 0.10041343656839063,
+    "borrow_SOL": 0.09778165440826236,
+    "util_mean": 0.90521488990625,
+    "stated_apy_max_day": 0.177863414406,
+    "spread": 0.002631782160128271,
+    "staking_mSOL": 0.1132175642251323,
+    "staking_jupSOL": 0.13045893322489865
+   },
+   {
+    "month": "2025-02",
+    "staking_JitoSOL": 0.09120114644778088,
+    "borrow_SOL": 0.10198844753606084,
+    "util_mean": 0.8928519708822068,
+    "stated_apy_max_day": 0.158275894039,
+    "spread": -0.010787301088279966,
+    "staking_mSOL": 0.1021842504754733,
+    "staking_jupSOL": 0.11632188259534448
+   },
+   {
+    "month": "2025-03",
+    "staking_JitoSOL": 0.07678980996915019,
+    "borrow_SOL": 0.056492524525141086,
+    "util_mean": 0.7409496355388749,
+    "stated_apy_max_day": 0.0629953982954,
+    "spread": 0.020297285444009106,
+    "staking_mSOL": 0.0832490497570948,
+    "staking_jupSOL": 0.08649301405023468
+   },
+   {
+    "month": "2025-04",
+    "staking_JitoSOL": 0.08502182117556867,
+    "borrow_SOL": 0.06523564520182523,
+    "util_mean": 0.8048600002717098,
+    "stated_apy_max_day": 0.074179714537,
+    "spread": 0.019786175973743436,
+    "staking_mSOL": 0.08780323218064368,
+    "staking_jupSOL": 0.10030882699752519
+   },
+   {
+    "month": "2025-05",
+    "staking_JitoSOL": 0.07622761431090308,
+    "borrow_SOL": 0.07383978487607767,
+    "util_mean": 0.8712770720896875,
+    "stated_apy_max_day": 0.0789328521705,
+    "spread": 0.002387829434825406,
+    "staking_mSOL": 0.08078401529718726,
+    "staking_jupSOL": 0.08795417570424857
+   },
+   {
+    "month": "2025-06",
+    "staking_JitoSOL": 0.07220310154635712,
+    "borrow_SOL": 0.07303990818764183,
+    "util_mean": 0.8562336747077097,
+    "stated_apy_max_day": 0.11925681014,
+    "spread": -0.0008368066412847153,
+    "staking_mSOL": 0.07804205605838299,
+    "staking_jupSOL": 0.08066359500617937
+   },
+   {
+    "month": "2025-07",
+    "staking_JitoSOL": 0.07362548361106724,
+    "borrow_SOL": 0.07627281449773182,
+    "util_mean": 0.8667468294146563,
+    "stated_apy_max_day": 0.112464863793,
+    "spread": -0.0026473308866645784,
+    "staking_mSOL": 0.0751423026351079,
+    "staking_jupSOL": 0.08209118960194006
+   },
+   {
+    "month": "2025-08",
+    "staking_JitoSOL": 0.06923419793078334,
+    "borrow_SOL": 0.07760015405914378,
+    "util_mean": 0.8815676332400938,
+    "stated_apy_max_day": 0.114518892905,
+    "spread": -0.008365956128360441,
+    "staking_mSOL": 0.07653003433765004,
+    "staking_jupSOL": 0.07931752357820154
+   },
+   {
+    "month": "2025-09",
+    "staking_JitoSOL": 0.06487047746370278,
+    "borrow_SOL": 0.07820924852497879,
+    "util_mean": 0.8786814544794838,
+    "stated_apy_max_day": 0.100605090072,
+    "spread": -0.013338771061276011,
+    "staking_mSOL": 0.0681264624230058,
+    "staking_jupSOL": 0.07281090772396404
+   },
+   {
+    "month": "2025-10",
+    "staking_JitoSOL": 0.058796225081665376,
+    "borrow_SOL": 0.06509481081714141,
+    "util_mean": 0.8146468910546563,
+    "stated_apy_max_day": 0.133013156236,
+    "spread": -0.006298585735476037,
+    "staking_mSOL": 0.0645465737808888,
+    "staking_jupSOL": 0.06601686168469478
+   },
+   {
+    "month": "2025-11",
+    "staking_JitoSOL": 0.06399536353395696,
+    "borrow_SOL": 0.06435171802508521,
+    "util_mean": 0.8229098749182581,
+    "stated_apy_max_day": 0.1529919333,
+    "spread": -0.00035635449112825235,
+    "staking_mSOL": 0.06939589802510748,
+    "staking_jupSOL": 0.06810773006640014
+   },
+   {
+    "month": "2025-12",
+    "staking_JitoSOL": 0.05658906352163928,
+    "borrow_SOL": 0.057758164881743124,
+    "util_mean": 0.8335826862158124,
+    "stated_apy_max_day": 0.0637034400481,
+    "spread": -0.0011691013601038414,
+    "staking_mSOL": 0.05967030055231226,
+    "staking_jupSOL": 0.060496490304184025
+   },
+   {
+    "month": "2026-01",
+    "staking_JitoSOL": 0.06112295283448299,
+    "borrow_SOL": 0.056814513358965035,
+    "util_mean": 0.8683091920618438,
+    "stated_apy_max_day": 0.0731065051495,
+    "spread": 0.004308439475517956,
+    "staking_mSOL": 0.06297317522678725,
+    "staking_jupSOL": 0.06577508218715145
+   },
+   {
+    "month": "2026-02",
+    "staking_JitoSOL": 0.05791496523709827,
+    "borrow_SOL": 0.07087844532280041,
+    "util_mean": 0.8913404197678275,
+    "stated_apy_max_day": 0.154540558603,
+    "spread": -0.01296348008570214,
+    "staking_mSOL": 0.05940995129593607,
+    "staking_jupSOL": 0.06533709270929822
+   },
+   {
+    "month": "2026-03",
+    "staking_JitoSOL": 0.05964821656909103,
+    "borrow_SOL": 0.0624725591333577,
+    "util_mean": 0.8838897777776563,
+    "stated_apy_max_day": 0.105989179671,
+    "spread": -0.0028243425642666686,
+    "staking_mSOL": 0.06370911902767462,
+    "staking_jupSOL": 0.06427190011693162
+   },
+   {
+    "month": "2026-04",
+    "staking_JitoSOL": 0.05649007211212487,
+    "borrow_SOL": 0.05766148778459068,
+    "util_mean": 0.8771132316095162,
+    "stated_apy_max_day": 0.0712055426661,
+    "spread": -0.0011714156724658142,
+    "staking_mSOL": 0.06055211335008903,
+    "staking_jupSOL": 0.062132291404762396
+   },
+   {
+    "month": "2026-05",
+    "staking_JitoSOL": 0.057833064318710825,
+    "borrow_SOL": 0.07394858284134065,
+    "util_mean": 0.9015894459710937,
+    "stated_apy_max_day": 0.0892742097216,
+    "spread": -0.016115518522629824,
+    "staking_mSOL": 0.061650426628301114,
+    "staking_jupSOL": 0.061361005747767816
+   },
+   {
+    "month": "2026-06",
+    "staking_JitoSOL": 0.05387778917044361,
+    "borrow_SOL": 0.07479550149262648,
+    "util_mean": 0.8991642766015162,
+    "stated_apy_max_day": 0.145946650699,
+    "spread": -0.02091771232218287,
+    "staking_mSOL": 0.05988145757436181,
+    "staking_jupSOL": 0.055604643225978245
+   },
+   {
+    "month": "2026-07",
+    "staking_JitoSOL": 0.05248973333417584,
+    "borrow_SOL": 0.09963195949354153,
+    "util_mean": 0.9134089467511562,
+    "stated_apy_max_day": 0.272205712806,
+    "spread": -0.0471422261593657,
+    "staking_mSOL": 0.05687658515310279,
+    "staking_jupSOL": 0.05612756601144775
+   },
+   {
+    "month": "2026-08",
+    "staking_JitoSOL": 0.050835210614650794,
+    "borrow_SOL": 0.06876435381541213,
+    "util_mean": 0.9025919221397499,
+    "stated_apy_max_day": 0.148747490113,
+    "spread": -0.017929143200761333,
+    "staking_mSOL": 0.05522175153480258,
+    "staking_jupSOL": 0.05658741213211416
+   },
+   {
+    "month": "2026-09",
+    "staking_JitoSOL": 0.047586357153662995,
+    "borrow_SOL": 0.06674314048090513,
+    "util_mean": 0.9011995906860646,
+    "stated_apy_max_day": 0.0954002354397,
+    "spread": -0.019156783327242133,
+    "staking_mSOL": 0.050923366495979394,
+    "staking_jupSOL": 0.05300793698919892
+   },
+   {
+    "month": "2026-10",
+    "staking_JitoSOL": 0.04786338849273197,
+    "borrow_SOL": 0.06207995383449805,
+    "util_mean": 0.9088780981849376,
+    "stated_apy_max_day": 0.085439537549,
+    "spread": -0.014216565341766074,
+    "staking_mSOL": 0.05024213156561386,
+    "staking_jupSOL": 0.05183071490686597
+   },
+   {
+    "month": "2026-11",
+    "staking_JitoSOL": 0.048606961631173506,
+    "borrow_SOL": 0.051036879163297355,
+    "util_mean": 0.8901397490795999,
+    "stated_apy_max_day": 0.0590880835334,
+    "spread": -0.0024299175321238486,
+    "staking_mSOL": 0.05123400161974079,
+    "staking_jupSOL": 0.050948388038062786
+   }
+  ],
+  "periods": {
+   "fit Jan-Nov 2024": {
+    "staking_JitoSOL": 0.07864135573342601,
+    "borrow_SOL": 0.0658817206292468,
+    "weeks": 48,
+    "share_weeks_negative": 0.125,
+    "share_days_7day_spread_negative": 0.11641791044776119,
+    "months_negative": 1,
+    "months": 11,
+    "worst_week": {
+     "monday": "2024-03-04",
+     "borrow": 0.09584244103061201,
+     "spread": -0.021476864526943862
+    },
+    "max_stated_apy_day": 0.163216919317,
+    "util_mean": 0.790532998277176,
+    "spread": 0.012759635104179212
+   },
+   "year 1 Dec 2024-Nov 2025": {
+    "staking_JitoSOL": 0.0765765399831313,
+    "borrow_SOL": 0.07688770052155913,
+    "weeks": 52,
+    "share_weeks_negative": 0.5576923076923077,
+    "share_days_7day_spread_negative": 0.547945205479452,
+    "months_negative": 8,
+    "months": 12,
+    "worst_week": {
+     "monday": "2025-02-17",
+     "borrow": 0.1114876991742706,
+     "spread": -0.03719482444178279
+    },
+    "max_stated_apy_day": 0.187185996693,
+    "util_mean": 0.8543513077769864,
+    "spread": -0.00031116053842783487
+   },
+   "year 2 Dec 2025-Nov 2026": {
+    "staking_JitoSOL": 0.054242159583714145,
+    "borrow_SOL": 0.06687128153785604,
+    "weeks": 52,
+    "share_weeks_negative": 0.7307692307692307,
+    "share_days_7day_spread_negative": 0.7287671232876712,
+    "months_negative": 11,
+    "months": 12,
+    "worst_week": {
+     "monday": "2026-07-06",
+     "borrow": 0.1641978901534995,
+     "spread": -0.10186236287689643
+    },
+    "max_stated_apy_day": 0.272205712806,
+    "util_mean": 0.8894122846170466,
+    "spread": -0.012629121954141898
+   }
+  },
+  "top_borrow_weeks": [
+   {
+    "monday": "2026-07-06",
+    "borrow": 0.1641978901534995,
+    "staking": 0.062335527276603075,
+    "util_mean": 0.9405939485564286
+   },
+   {
+    "monday": "2025-01-20",
+    "borrow": 0.1193487264195181,
+    "staking": 0.10516376935573701,
+    "util_mean": 0.9018854003548571
+   },
+   {
+    "monday": "2025-02-10",
+    "borrow": 0.11520268662604805,
+    "staking": 0.10623902394534124,
+    "util_mean": 0.9222282600930001
+   },
+   {
+    "monday": "2025-02-17",
+    "borrow": 0.1114876991742706,
+    "staking": 0.0742928747324878,
+    "util_mean": 0.9209164234224286
+   },
+   {
+    "monday": "2024-12-09",
+    "borrow": 0.10845254324954423,
+    "staking": 0.10447188337704416,
+    "util_mean": 0.9226522785474284
+   },
+   {
+    "monday": "2026-06-29",
+    "borrow": 0.10632593314634375,
+    "staking": 0.04725986439159846,
+    "util_mean": 0.9006453756261428
+   }
+  ]
+ },
+ "runs": {
+  "main mSOL 2x": {
+   "start": "2024-12-01",
+   "end": "2026-11-30",
+   "final": 11.402181544783152,
+   "plain_JitoSOL": 11.349414464060805,
+   "plain_same_LST": 11.449523067052912,
+   "extra_vs_JitoSOL": 0.05276708072234726,
+   "extra_vs_same_LST": -0.047341522269759295,
+   "max_ltv": 0.5013443905779418,
+   "liquidations": 0
+  },
+  "main jupSOL 2x": {
+   "start": "2024-12-01",
+   "end": "2026-11-30",
+   "final": 11.541879987191606,
+   "plain_JitoSOL": 11.349414464060805,
+   "plain_same_LST": 11.519393252809873,
+   "extra_vs_JitoSOL": 0.19246552313080123,
+   "extra_vs_same_LST": 0.022486734381732987,
+   "max_ltv": 0.5003273365665747,
+   "liquidations": 0
+  },
+  "main JitoSOL 2x": {
+   "start": "2024-12-01",
+   "end": "2026-11-30",
+   "final": 11.190525055835534,
+   "plain_JitoSOL": 11.349414464060805,
+   "plain_same_LST": 11.349414464060805,
+   "extra_vs_JitoSOL": -0.15888940822527076,
+   "extra_vs_same_LST": -0.15888940822527076,
+   "max_ltv": 0.5062125857978959,
+   "liquidations": 0
+  },
+  "Jito market JitoSOL 2x": {
+   "start": "2024-12-01",
+   "end": "2026-11-30",
+   "final": 11.218934504894975,
+   "plain_JitoSOL": 11.349414464060805,
+   "plain_same_LST": 11.349414464060805,
+   "extra_vs_JitoSOL": -0.13047995916583055,
+   "extra_vs_same_LST": -0.13047995916583055,
+   "max_ltv": 0.5050331864117183,
+   "liquidations": 0
+  },
+  "Marinade market mSOL 2x (May 2025 on)": {
+   "start": "2025-05-01",
+   "end": "2026-11-30",
+   "final": 10.935688920139636,
+   "plain_JitoSOL": 10.957978557848419,
+   "plain_same_LST": 11.011868128741677,
+   "extra_vs_JitoSOL": -0.02228963770878245,
+   "extra_vs_same_LST": -0.0761792086020403,
+   "max_ltv": 0.5027752903817648,
+   "liquidations": 0
+  },
+  "main JitoSOL 2x, Jan 2024 - Nov 2026": {
+   "start": "2024-01-01",
+   "end": "2026-11-30",
+   "final": 12.137176272127542,
+   "plain_JitoSOL": 12.170457592747153,
+   "plain_same_LST": 12.170457592747153,
+   "extra_vs_JitoSOL": -0.03328132061961142,
+   "extra_vs_same_LST": -0.03328132061961142,
+   "max_ltv": 0.5023040463817321,
+   "liquidations": 0
+  },
+  "main JitoSOL 2x, year 1 Dec 2024-Nov 2025": {
+   "start": "2024-12-01",
+   "end": "2025-11-30",
+   "final": 10.739877527530226,
+   "plain_JitoSOL": 10.763589279436209,
+   "plain_same_LST": 10.763589279436209,
+   "extra_vs_JitoSOL": -0.02371175190598329,
+   "extra_vs_same_LST": -0.02371175190598329,
+   "max_ltv": 0.5007686887524609,
+   "liquidations": 0
+  },
+  "main JitoSOL 2x, year 2 Dec 2025-Nov 2026": {
+   "start": "2025-12-01",
+   "end": "2026-11-30",
+   "final": 10.394617397041442,
+   "plain_JitoSOL": 10.540896024979727,
+   "plain_same_LST": 10.540896024979727,
+   "extra_vs_JitoSOL": -0.14627862793828506,
+   "extra_vs_same_LST": -0.14627862793828506,
+   "max_ltv": 0.506147992659632,
+   "liquidations": 0
+  },
+  "main mSOL 3x": {
+   "start": "2024-12-01",
+   "end": "2026-11-30",
+   "final": 11.356986120918503,
+   "plain_JitoSOL": 11.349414464060805,
+   "plain_same_LST": 11.449523067052912,
+   "extra_vs_JitoSOL": 0.007571656857697562,
+   "extra_vs_same_LST": -0.09253694613440899,
+   "max_ltv": 0.6685037565744504,
+   "liquidations": 0
+  },
+  "main jupSOL 3x": {
+   "start": "2024-12-01",
+   "end": "2026-11-30",
+   "final": 11.566519813991038,
+   "plain_JitoSOL": 11.349414464060805,
+   "plain_same_LST": 11.519393252809873,
+   "extra_vs_JitoSOL": 0.21710534993023245,
+   "extra_vs_same_LST": 0.047126561181164206,
+   "max_ltv": 0.6671475941439617,
+   "liquidations": 0
+  },
+  "main JitoSOL 3x": {
+   "start": "2024-12-01",
+   "end": "2026-11-30",
+   "final": 11.033770589056665,
+   "plain_JitoSOL": 11.349414464060805,
+   "plain_same_LST": 11.349414464060805,
+   "extra_vs_JitoSOL": -0.31564387500413993,
+   "extra_vs_same_LST": -0.31564387500413993,
+   "max_ltv": 0.67499512757632,
+   "liquidations": 0
+  },
+  "Jito market JitoSOL 3x": {
+   "start": "2024-12-01",
+   "end": "2026-11-30",
+   "final": 11.090589487175546,
+   "plain_JitoSOL": 11.349414464060805,
+   "plain_same_LST": 11.349414464060805,
+   "extra_vs_JitoSOL": -0.2588249768852595,
+   "extra_vs_same_LST": -0.2588249768852595,
+   "max_ltv": 0.6734224901874618,
+   "liquidations": 0
+  },
+  "Marinade market mSOL 3x (May 2025 on)": {
+   "start": "2025-05-01",
+   "end": "2026-11-30",
+   "final": 10.861612000639575,
+   "plain_JitoSOL": 10.957978557848419,
+   "plain_same_LST": 11.011868128741677,
+   "extra_vs_JitoSOL": -0.09636655720884413,
+   "extra_vs_same_LST": -0.15025612810210198,
+   "max_ltv": 0.6704117501854583,
+   "liquidations": 0
+  },
+  "main JitoSOL 3x, Jan 2024 - Nov 2026": {
+   "start": "2024-01-01",
+   "end": "2026-11-30",
+   "final": 12.106111997267197,
+   "plain_JitoSOL": 12.170457592747153,
+   "plain_same_LST": 12.170457592747153,
+   "extra_vs_JitoSOL": -0.06434559547995633,
+   "extra_vs_same_LST": -0.06434559547995633,
+   "max_ltv": 0.6697833941349396,
+   "liquidations": 0
+  },
+  "main JitoSOL 3x, year 1 Dec 2024-Nov 2025": {
+   "start": "2024-12-01",
+   "end": "2025-11-30",
+   "final": 10.718242134552185,
+   "plain_JitoSOL": 10.763589279436209,
+   "plain_same_LST": 10.763589279436209,
+   "extra_vs_JitoSOL": -0.04534714488402436,
+   "extra_vs_same_LST": -0.04534714488402436,
+   "max_ltv": 0.6677361141029513,
+   "liquidations": 0
+  },
+  "main JitoSOL 3x, year 2 Dec 2025-Nov 2026": {
+   "start": "2025-12-01",
+   "end": "2026-11-30",
+   "final": 10.250392858705649,
+   "plain_JitoSOL": 10.540896024979727,
+   "plain_same_LST": 10.540896024979727,
+   "extra_vs_JitoSOL": -0.29050316627407824,
+   "extra_vs_same_LST": -0.29050316627407824,
+   "max_ltv": 0.6749089976482499,
+   "liquidations": 0
+  },
+  "main mSOL 5x": {
+   "start": "2024-12-01",
+   "end": "2026-11-30",
+   "final": 11.266595273189202,
+   "plain_JitoSOL": 11.349414464060805,
+   "plain_same_LST": 11.449523067052912,
+   "extra_vs_JitoSOL": -0.08281919087160361,
+   "extra_vs_same_LST": -0.18292779386371016,
+   "max_ltv": 0.802247299396284,
+   "liquidations": 0
+  },
+  "main jupSOL 5x": {
+   "start": "2024-12-01",
+   "end": "2026-11-30",
+   "final": 11.615799467589907,
+   "plain_JitoSOL": 11.349414464060805,
+   "plain_same_LST": 11.519393252809873,
+   "extra_vs_JitoSOL": 0.266385003529102,
+   "extra_vs_same_LST": 0.09640621478003375,
+   "max_ltv": 0.8006198176705607,
+   "liquidations": 0
+  },
+  "main JitoSOL 5x": {
+   "start": "2024-12-01",
+   "end": "2026-11-30",
+   "final": 10.720261655498934,
+   "plain_JitoSOL": 11.349414464060805,
+   "plain_same_LST": 11.349414464060805,
+   "extra_vs_JitoSOL": -0.6291528085618712,
+   "extra_vs_same_LST": -0.6291528085618712,
+   "max_ltv": 0.8100373709312414,
+   "liquidations": 0
+  },
+  "Jito market JitoSOL 5x": {
+   "start": "2024-12-01",
+   "end": "2026-11-30",
+   "final": 10.833899451736693,
+   "plain_JitoSOL": 11.349414464060805,
+   "plain_same_LST": 11.349414464060805,
+   "extra_vs_JitoSOL": -0.5155150123241121,
+   "extra_vs_same_LST": -0.5155150123241121,
+   "max_ltv": 0.8081501053735286,
+   "liquidations": 0
+  },
+  "Marinade market mSOL 5x (May 2025 on)": {
+   "start": "2025-05-01",
+   "end": "2026-11-30",
+   "final": 10.713458161639453,
+   "plain_JitoSOL": 10.957978557848419,
+   "plain_same_LST": 11.011868128741677,
+   "extra_vs_JitoSOL": -0.2445203962089657,
+   "extra_vs_same_LST": -0.29840996710222356,
+   "max_ltv": 0.8045370138618241,
+   "liquidations": 0
+  },
+  "main JitoSOL 5x, Jan 2024 - Nov 2026": {
+   "start": "2024-01-01",
+   "end": "2026-11-30",
+   "final": 12.043983447546516,
+   "plain_JitoSOL": 12.170457592747153,
+   "plain_same_LST": 12.170457592747153,
+   "extra_vs_JitoSOL": -0.12647414520063727,
+   "extra_vs_same_LST": -0.12647414520063727,
+   "max_ltv": 0.8037829571104945,
+   "liquidations": 0
+  },
+  "main JitoSOL 5x, year 1 Dec 2024-Nov 2025": {
+   "start": "2024-12-01",
+   "end": "2025-11-30",
+   "final": 10.674971348596106,
+   "plain_JitoSOL": 10.763589279436209,
+   "plain_same_LST": 10.763589279436209,
+   "extra_vs_JitoSOL": -0.08861793084010294,
+   "extra_vs_same_LST": -0.08861793084010294,
+   "max_ltv": 0.8013260899911325,
+   "liquidations": 0
+  },
+  "main JitoSOL 5x, year 2 Dec 2025-Nov 2026": {
+   "start": "2025-12-01",
+   "end": "2026-11-30",
+   "final": 9.961943782034066,
+   "plain_JitoSOL": 10.540896024979727,
+   "plain_same_LST": 10.540896024979727,
+   "extra_vs_JitoSOL": -0.578952242945661,
+   "extra_vs_same_LST": -0.578952242945661,
+   "max_ltv": 0.8099340095029257,
+   "liquidations": 0
+  }
+ },
+ "sensitivity_extra_vs_plain_JitoSOL": {
+  "swap legs +20 bps": {
+   "1 JitoSOL 2x": -0.20466306504987486,
+   "2 JitoSOL 3x": -0.40719118865334636,
+   "3 switch rule 3x": -1.1372609218582728,
+   "4 jupSOL 3x": 0.101948311167682,
+   "5 JitoSOL 5x": -0.8122474358602929
+  },
+  "stated borrow APY": {
+   "1 JitoSOL 2x": -0.1432455415500673,
+   "2 JitoSOL 3x": -0.284356141653733,
+   "3 switch rule 3x": -0.26063098798501727,
+   "4 jupSOL 3x": 0.2483617955472841,
+   "5 JitoSOL 5x": -0.5665773418610591
+  },
+  "no swap or network costs": {
+   "1 JitoSOL 2x": -0.13704943605185882,
+   "2 JitoSOL 3x": -0.2740988721037212,
+   "3 switch rule 3x": -0.00017361600192877802,
+   "4 jupSOL 3x": 0.27043026667444536,
+   "5 JitoSOL 5x": -0.548197744207437
+  }
+ },
+ "stress": {
+  "market_price_oracle_depeg_that_liquidates": {
+   "2x": 0.4565217391304348,
+   "3x": 0.2753623188405798,
+   "5x": 0.13043478260869568
+  },
+  "sustained_borrow_spike": {
+   "2x at 30%": {
+    "days_to_liquidation": 1042.0946796967453,
+    "sol_lost_per_week_on_10": 0.04794520547945205
+   },
+   "2x at 50%": {
+    "days_to_liquidation": 623.9979494602718,
+    "sol_lost_per_week_on_10": 0.0863013698630137
+   },
+   "2x at 100%": {
+    "days_to_liquidation": 345.40546308995414,
+    "sol_lost_per_week_on_10": 0.1821917808219178
+   },
+   "2x at 300%": {
+    "days_to_liquidation": 166.4027927157751,
+    "sol_lost_per_week_on_10": 0.5657534246575342
+   },
+   "3x at 30%": {
+    "days_to_liquidation": 550.4435089866313,
+    "sol_lost_per_week_on_10": 0.0958904109589041
+   },
+   "3x at 50%": {
+    "days_to_liquidation": 329.6011654155338,
+    "sol_lost_per_week_on_10": 0.1726027397260274
+   },
+   "3x at 100%": {
+    "days_to_liquidation": 182.44618155205862,
+    "sol_lost_per_week_on_10": 0.3643835616438356
+   },
+   "3x at 300%": {
+    "days_to_liquidation": 87.89540807779674,
+    "sol_lost_per_week_on_10": 1.1315068493150684
+   },
+   "5x at 30%": {
+    "days_to_liquidation": 238.85437839017084,
+    "sol_lost_per_week_on_10": 0.1917808219178082
+   },
+   "5x at 50%": {
+    "days_to_liquidation": 143.02408911486546,
+    "sol_lost_per_week_on_10": 0.3452054794520548
+   },
+   "5x at 100%": {
+    "days_to_liquidation": 79.16901293741225,
+    "sol_lost_per_week_on_10": 0.7287671232876712
+   },
+   "5x at 300%": {
+    "days_to_liquidation": 38.14052253685932,
+    "sol_lost_per_week_on_10": 2.263013698630137
+   }
+  },
+  "dec2023_hourly": {
+   "hours": 130,
+   "mSOL_over_JitoSOL_min_vs_median_bps": -106.58684553065511,
+   "mSOL_over_JitoSOL_max_vs_median_bps": 89.16792794716244,
+   "mSOL_over_SOL_min_vs_median_bps": -165.21612612443116,
+   "mSOL_over_SOL_max_vs_median_bps": 101.81360102714088,
+   "hour_of_min_mSOL_over_SOL": "2023-12-12 17:00:00+00:00"
+  }
+ }
+}
