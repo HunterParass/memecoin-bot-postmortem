@@ -181,6 +181,17 @@ def run(coins, tgt, prm, tbill=None, track=False, slot_track=False):
             Eh -= A
             Eb += A
             net, gross = A.sum(0), np.abs(A).sum(0)
+            # idle slots' money sits on the venues too: an idle slot swaps its money on the short venue for the
+            # active slots' surplus on the other one (a free re-split inside each venue) before anything is sent
+            idle = s == 0
+            cap = np.where(net > 0, (Eb * idle).sum(0), (Eh * idle).sum(0))
+            absorb = np.minimum(np.abs(net), np.maximum(cap, 0.0))
+            with np.errstate(divide="ignore", invalid="ignore"):
+                w = np.where(net > 0, Eb * idle, Eh * idle) / np.where(cap > 0, cap, 1.0)
+            x = w * (absorb * np.sign(net))
+            Eh += x
+            Eb -= x
+            net = net - absorb * np.sign(net)
             # a residual under $5 after netting stays as a small re-split of margin inside each venue (no fee)
             cost = np.where(np.abs(net) >= 5.0, xf + xp * np.abs(net), 0.0)
             with np.errstate(divide="ignore", invalid="ignore"):

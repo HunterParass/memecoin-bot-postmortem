@@ -1,0 +1,1850 @@
+{
+ "fit_period": [
+  "2023-06-10",
+  "2025-09-30"
+ ],
+ "sets": {
+  "BTC": {
+   "coins": [
+    "BTC"
+   ],
+   "grid": [
+    {
+     "X": 5,
+     "Y": 0,
+     "D": 3,
+     "sharpe_excess_tbill": 1.208,
+     "cagr_pct": 7.47,
+     "tbill_cagr_pct": 5.04,
+     "opens": 26,
+     "coin_days_on": 752,
+     "liquidations": 0,
+     "liquidation_events": [],
+     "closest_call_pct": 7.9,
+     "closest_call": [
+      "BTC",
+      "2023-10-23",
+      "HL"
+     ],
+     "funding_usd": 520.7,
+     "trading_cost_usd": 156.4,
+     "transfer_cost_usd": 34.9,
+     "transfers": 31,
+     "rebalances": 8
+    },
+    {
+     "X": 5,
+     "Y": 0,
+     "D": 7,
+     "sharpe_excess_tbill": 2.165,
+     "cagr_pct": 9.12,
+     "tbill_cagr_pct": 5.04,
+     "opens": 11,
+     "coin_days_on": 790,
+     "liquidations": 0,
+     "liquidation_events": [],
+     "closest_call_pct": 19.6,
+     "closest_call": [
+      "BTC",
+      "2023-10-23",
+      "HL"
+     ],
+     "funding_usd": 530.3,
+     "trading_cost_usd": 73.4,
+     "transfer_cost_usd": 29.3,
+     "transfers": 25,
+     "rebalances": 14
+    },
+    {
+     "X": 5,
+     "Y": 0,
+     "D": 30,
+     "sharpe_excess_tbill": 2.089,
+     "cagr_pct": 8.71,
+     "tbill_cagr_pct": 5.04,
+     "opens": 3,
+     "coin_days_on": 801,
+     "liquidations": 0,
+     "liquidation_events": [],
+     "closest_call_pct": 8.4,
+     "closest_call": [
+      "BTC",
+      "2023-10-23",
+      "HL"
+     ],
+     "funding_usd": 473.5,
+     "trading_cost_usd": 23.9,
+     "transfer_cost_usd": 23.1,
+     "transfers": 19,
+     "rebalances": 15
+    },
+    {
+     "X": 5,
+     "Y": 2.5,
+     "D": 3,
+     "sharpe_excess_tbill": -0.397,
+     "cagr_pct": 4.16,
+     "tbill_cagr_pct": 5.04,
+     "opens": 45,
+     "coin_days_on": 647,
+     "liquidations": 0,
+     "liquidation_events": [],
+     "closest_call_pct": 8.4,
+     "closest_call": [
+      "BTC",
+      "2023-10-23",
+      "HL"
+     ],
+     "funding_usd": 480.8,
+     "trading_cost_usd": 261.3,
+     "transfer_cost_usd": 55.6,
+     "transfers": 51,
+     "rebalances": 8
+    },
+    {
+     "X": 5,
+     "Y": 2.5,
+     "D": 7,
+     "sharpe_excess_tbill": 1.303,
+     "cagr_pct": 7.52,
+     "tbill_cagr_pct": 5.04,
+     "opens": 21,
+     "coin_days_on": 700,
+     "liquidations": 0,
+     "liquidation_events": [],
+     "closest_call_pct": 19.6,
+     "closest_call": [
+      "BTC",
+      "2023-10-23",
+      "HL"
+     ],
+     "funding_usd": 498.9,
+     "trading_cost_usd": 129.1,
+     "transfer_cost_usd": 31.7,
+     "transfers": 28,
+     "rebalances": 7
+    },
+    {
+     "X": 5,
+     "Y": 2.5,
+     "D": 30,
+     "sharpe_excess_tbill": 1.535,
+     "cagr_pct": 7.73,
+     "tbill_cagr_pct": 5.04,
+     "opens": 6,
+     "coin_days_on": 718,
+     "liquidations": 0,
+     "liquidation_events": [],
+     "closest_call_pct": 8.4,
+     "closest_call": [
+      "BTC",
+      "2023-10-23",
+      "HL"
+     ],
+     "funding_usd": 432.1,
+     "trading_cost_usd": 40.2,
+     "transfer_cost_usd": 20.5,
+     "transfers": 17,
+     "rebalances": 11
+    },
+    {
+     "X": 10,
+     "Y": 0,
+     "D": 3,
+     "sharpe_excess_tbill": 1.362,
+     "cagr_pct": 7.62,
+     "tbill_cagr_pct": 5.04,
+     "opens": 20,
+     "coin_days_on": 691,
+     "liquidations": 0,
+     "liquidation_events": [],
+     "closest_call_pct": 14.5,
+     "closest_call": [
+      "BTC",
+      "2023-10-23",
+      "HL"
+     ],
+     "funding_usd": 503.1,
+     "trading_cost_usd": 121.6,
+     "transfer_cost_usd": 33.8,
+     "transfers": 30,
+     "rebalances": 9
+    },
+    {
+     "X": 10,
+     "Y": 0,
+     "D": 7,
+     "sharpe_excess_tbill": 2.213,
+     "cagr_pct": 9.13,
+     "tbill_cagr_pct": 5.04,
+     "opens": 8,
+     "coin_days_on": 750,
+     "liquidations": 0,
+     "liquidation_events": [],
+     "closest_call_pct": 20.5,
+     "closest_call": [
+      "BTC",
+      "2023-10-23",
+      "HL"
+     ],
+     "funding_usd": 514.3,
+     "trading_cost_usd": 53.1,
+     "transfer_cost_usd": 25.9,
+     "transfers": 22,
+     "rebalances": 14
+    },
+    {
+     "X": 10,
+     "Y": 0,
+     "D": 30,
+     "sharpe_excess_tbill": 1.966,
+     "cagr_pct": 8.45,
+     "tbill_cagr_pct": 5.04,
+     "opens": 3,
+     "coin_days_on": 784,
+     "liquidations": 0,
+     "liquidation_events": [],
+     "closest_call_pct": 23.2,
+     "closest_call": [
+      "BTC",
+      "2025-04-22",
+      "HL"
+     ],
+     "funding_usd": 459.3,
+     "trading_cost_usd": 23.5,
+     "transfer_cost_usd": 21.8,
+     "transfers": 18,
+     "rebalances": 14
+    },
+    {
+     "X": 10,
+     "Y": 5.0,
+     "D": 3,
+     "sharpe_excess_tbill": -0.784,
+     "cagr_pct": 3.52,
+     "tbill_cagr_pct": 5.04,
+     "opens": 39,
+     "coin_days_on": 422,
+     "liquidations": 0,
+     "liquidation_events": [],
+     "closest_call_pct": 14.5,
+     "closest_call": [
+      "BTC",
+      "2023-10-23",
+      "HL"
+     ],
+     "funding_usd": 400.5,
+     "trading_cost_usd": 227.4,
+     "transfer_cost_usd": 43.6,
+     "transfers": 40,
+     "rebalances": 5
+    },
+    {
+     "X": 10,
+     "Y": 5.0,
+     "D": 7,
+     "sharpe_excess_tbill": 0.49,
+     "cagr_pct": 5.94,
+     "tbill_cagr_pct": 5.04,
+     "opens": 18,
+     "coin_days_on": 440,
+     "liquidations": 0,
+     "liquidation_events": [],
+     "closest_call_pct": 15.7,
+     "closest_call": [
+      "BTC",
+      "2023-10-23",
+      "HL"
+     ],
+     "funding_usd": 395.4,
+     "trading_cost_usd": 106.2,
+     "transfer_cost_usd": 26.2,
+     "transfers": 23,
+     "rebalances": 7
+    },
+    {
+     "X": 10,
+     "Y": 5.0,
+     "D": 30,
+     "sharpe_excess_tbill": 0.597,
+     "cagr_pct": 6.05,
+     "tbill_cagr_pct": 5.04,
+     "opens": 7,
+     "coin_days_on": 535,
+     "liquidations": 0,
+     "liquidation_events": [],
+     "closest_call_pct": 26.5,
+     "closest_call": [
+      "BTC",
+      "2024-01-08",
+      "HL"
+     ],
+     "funding_usd": 347.5,
+     "trading_cost_usd": 43.0,
+     "transfer_cost_usd": 15.3,
+     "transfers": 13,
+     "rebalances": 6
+    },
+    {
+     "X": 20,
+     "Y": 0,
+     "D": 3,
+     "sharpe_excess_tbill": 0.721,
+     "cagr_pct": 6.32,
+     "tbill_cagr_pct": 5.04,
+     "opens": 14,
+     "coin_days_on": 494,
+     "liquidations": 0,
+     "liquidation_events": [],
+     "closest_call_pct": 24.7,
+     "closest_call": [
+      "BTC",
+      "2024-02-28",
+      "HL"
+     ],
+     "funding_usd": 392.8,
+     "trading_cost_usd": 83.0,
+     "transfer_cost_usd": 21.8,
+     "transfers": 19,
+     "rebalances": 6
+    },
+    {
+     "X": 20,
+     "Y": 0,
+     "D": 7,
+     "sharpe_excess_tbill": 0.875,
+     "cagr_pct": 6.49,
+     "tbill_cagr_pct": 5.04,
+     "opens": 5,
+     "coin_days_on": 478,
+     "liquidations": 0,
+     "liquidation_events": [],
+     "closest_call_pct": 23.6,
+     "closest_call": [
+      "BTC",
+      "2024-03-04",
+      "HL"
+     ],
+     "funding_usd": 353.8,
+     "trading_cost_usd": 30.1,
+     "transfer_cost_usd": 14.7,
+     "transfers": 12,
+     "rebalances": 6
+    },
+    {
+     "X": 20,
+     "Y": 0,
+     "D": 30,
+     "sharpe_excess_tbill": 1.578,
+     "cagr_pct": 7.65,
+     "tbill_cagr_pct": 5.04,
+     "opens": 2,
+     "coin_days_on": 721,
+     "liquidations": 0,
+     "liquidation_events": [],
+     "closest_call_pct": 19.1,
+     "closest_call": [
+      "BTC",
+      "2024-02-28",
+      "HL"
+     ],
+     "funding_usd": 410.8,
+     "trading_cost_usd": 17.6,
+     "transfer_cost_usd": 19.6,
+     "transfers": 16,
+     "rebalances": 13
+    },
+    {
+     "X": 20,
+     "Y": 10.0,
+     "D": 3,
+     "sharpe_excess_tbill": -1.871,
+     "cagr_pct": 1.92,
+     "tbill_cagr_pct": 5.04,
+     "opens": 25,
+     "coin_days_on": 190,
+     "liquidations": 0,
+     "liquidation_events": [],
+     "closest_call_pct": 25.6,
+     "closest_call": [
+      "BTC",
+      "2024-11-11",
+      "HL"
+     ],
+     "funding_usd": 236.4,
+     "trading_cost_usd": 140.9,
+     "transfer_cost_usd": 29.4,
+     "transfers": 27,
+     "rebalances": 3
+    },
+    {
+     "X": 20,
+     "Y": 10.0,
+     "D": 7,
+     "sharpe_excess_tbill": -1.475,
+     "cagr_pct": 2.67,
+     "tbill_cagr_pct": 5.04,
+     "opens": 12,
+     "coin_days_on": 185,
+     "liquidations": 0,
+     "liquidation_events": [],
+     "closest_call_pct": 26.0,
+     "closest_call": [
+      "BTC",
+      "2024-03-11",
+      "HL"
+     ],
+     "funding_usd": 206.4,
+     "trading_cost_usd": 67.1,
+     "transfer_cost_usd": 15.8,
+     "transfers": 14,
+     "rebalances": 1
+    },
+    {
+     "X": 20,
+     "Y": 10.0,
+     "D": 30,
+     "sharpe_excess_tbill": -2.819,
+     "cagr_pct": 1.84,
+     "tbill_cagr_pct": 5.04,
+     "opens": 5,
+     "coin_days_on": 177,
+     "liquidations": 0,
+     "liquidation_events": [],
+     "closest_call_pct": 24.7,
+     "closest_call": [
+      "BTC",
+      "2023-12-05",
+      "HL"
+     ],
+     "funding_usd": 113.9,
+     "trading_cost_usd": 27.8,
+     "transfer_cost_usd": 8.6,
+     "transfers": 7,
+     "rebalances": 2
+    },
+    {
+     "X": 40,
+     "Y": 0,
+     "D": 3,
+     "sharpe_excess_tbill": -1.333,
+     "cagr_pct": 3.11,
+     "tbill_cagr_pct": 5.04,
+     "opens": 6,
+     "coin_days_on": 215,
+     "liquidations": 0,
+     "liquidation_events": [],
+     "closest_call_pct": 24.7,
+     "closest_call": [
+      "BTC",
+      "2023-12-05",
+      "HL"
+     ],
+     "funding_usd": 185.9,
+     "trading_cost_usd": 33.3,
+     "transfer_cost_usd": 10.8,
+     "transfers": 9,
+     "rebalances": 2
+    },
+    {
+     "X": 40,
+     "Y": 0,
+     "D": 7,
+     "sharpe_excess_tbill": -2.956,
+     "cagr_pct": 2.01,
+     "tbill_cagr_pct": 5.04,
+     "opens": 2,
+     "coin_days_on": 156,
+     "liquidations": 0,
+     "liquidation_events": [],
+     "closest_call_pct": 28.8,
+     "closest_call": [
+      "BTC",
+      "2024-03-13",
+      "HL"
+     ],
+     "funding_usd": 106.0,
+     "trading_cost_usd": 12.0,
+     "transfer_cost_usd": 6.5,
+     "transfers": 5,
+     "rebalances": 2
+    },
+    {
+     "X": 40,
+     "Y": 0,
+     "D": 30,
+     "sharpe_excess_tbill": -54.796,
+     "cagr_pct": -0.06,
+     "tbill_cagr_pct": 5.04,
+     "opens": 0,
+     "coin_days_on": 0,
+     "liquidations": 0,
+     "liquidation_events": [],
+     "closest_call_pct": null,
+     "closest_call": null,
+     "funding_usd": 0.0,
+     "trading_cost_usd": 0.0,
+     "transfer_cost_usd": 3.0,
+     "transfers": 2,
+     "rebalances": 0
+    },
+    {
+     "X": 40,
+     "Y": 20.0,
+     "D": 3,
+     "sharpe_excess_tbill": -4.873,
+     "cagr_pct": 0.61,
+     "tbill_cagr_pct": 5.04,
+     "opens": 9,
+     "coin_days_on": 53,
+     "liquidations": 0,
+     "liquidation_events": [],
+     "closest_call_pct": 28.4,
+     "closest_call": [
+      "BTC",
+      "2024-01-09",
+      "HL"
+     ],
+     "funding_usd": 82.5,
+     "trading_cost_usd": 48.9,
+     "transfer_cost_usd": 8.3,
+     "transfers": 7,
+     "rebalances": 0
+    },
+    {
+     "X": 40,
+     "Y": 20.0,
+     "D": 7,
+     "sharpe_excess_tbill": -7.874,
+     "cagr_pct": 0.4,
+     "tbill_cagr_pct": 5.04,
+     "opens": 3,
+     "coin_days_on": 27,
+     "liquidations": 0,
+     "liquidation_events": [],
+     "closest_call_pct": 28.8,
+     "closest_call": [
+      "BTC",
+      "2024-03-13",
+      "HL"
+     ],
+     "funding_usd": 33.7,
+     "trading_cost_usd": 16.1,
+     "transfer_cost_usd": 6.3,
+     "transfers": 5,
+     "rebalances": 1
+    },
+    {
+     "X": 40,
+     "Y": 20.0,
+     "D": 30,
+     "sharpe_excess_tbill": -54.796,
+     "cagr_pct": -0.06,
+     "tbill_cagr_pct": 5.04,
+     "opens": 0,
+     "coin_days_on": 0,
+     "liquidations": 0,
+     "liquidation_events": [],
+     "closest_call_pct": null,
+     "closest_call": null,
+     "funding_usd": 0.0,
+     "trading_cost_usd": 0.0,
+     "transfer_cost_usd": 3.0,
+     "transfers": 2,
+     "rebalances": 0
+    }
+   ],
+   "chosen": {
+    "X": 10,
+    "Y": 0,
+    "D": 7,
+    "sharpe_excess_tbill": 2.213
+   },
+   "best": {
+    "X": 10,
+    "Y": 0,
+    "D": 7,
+    "sharpe_excess_tbill": 2.213
+   }
+  },
+  "BTC+ETH+SOL": {
+   "coins": [
+    "BTC",
+    "ETH",
+    "SOL"
+   ],
+   "grid": [
+    {
+     "X": 5,
+     "Y": 0,
+     "D": 3,
+     "sharpe_excess_tbill": -0.711,
+     "cagr_pct": 3.53,
+     "tbill_cagr_pct": 5.04,
+     "opens": 120,
+     "coin_days_on": 2178,
+     "liquidations": 0,
+     "liquidation_events": [],
+     "closest_call_pct": 5.5,
+     "closest_call": [
+      "SOL",
+      "2023-11-10",
+      "HL"
+     ],
+     "funding_usd": 529.3,
+     "trading_cost_usd": 275.9,
+     "transfer_cost_usd": 114.5,
+     "transfers": 108,
+     "rebalances": 53
+    },
+    {
+     "X": 5,
+     "Y": 0,
+     "D": 7,
+     "sharpe_excess_tbill": 0.69,
+     "cagr_pct": 6.32,
+     "tbill_cagr_pct": 5.04,
+     "opens": 57,
+     "coin_days_on": 2177,
+     "liquidations": 0,
+     "liquidation_events": [],
+     "closest_call_pct": 5.5,
+     "closest_call": [
+      "SOL",
+      "2023-11-10",
+      "HL"
+     ],
+     "funding_usd": 518.3,
+     "trading_cost_usd": 143.2,
+     "transfer_cost_usd": 91.1,
+     "transfers": 85,
+     "rebalances": 63
+    },
+    {
+     "X": 5,
+     "Y": 0,
+     "D": 30,
+     "sharpe_excess_tbill": 1.446,
+     "cagr_pct": 7.38,
+     "tbill_cagr_pct": 5.04,
+     "opens": 14,
+     "coin_days_on": 2217,
+     "liquidations": 0,
+     "liquidation_events": [],
+     "closest_call_pct": 5.2,
+     "closest_call": [
+      "SOL",
+      "2023-11-10",
+      "HL"
+     ],
+     "funding_usd": 467.9,
+     "trading_cost_usd": 46.2,
+     "transfer_cost_usd": 66.5,
+     "transfers": 61,
+     "rebalances": 66
+    },
+    {
+     "X": 5,
+     "Y": 2.5,
+     "D": 3,
+     "sharpe_excess_tbill": -1.764,
+     "cagr_pct": 1.37,
+     "tbill_cagr_pct": 5.04,
+     "opens": 166,
+     "coin_days_on": 1890,
+     "liquidations": 0,
+     "liquidation_events": [],
+     "closest_call_pct": 5.5,
+     "closest_call": [
+      "SOL",
+      "2023-11-10",
+      "HL"
+     ],
+     "funding_usd": 502.0,
+     "trading_cost_usd": 367.4,
+     "transfer_cost_usd": 104.8,
+     "transfers": 99,
+     "rebalances": 46
+    },
+    {
+     "X": 5,
+     "Y": 2.5,
+     "D": 7,
+     "sharpe_excess_tbill": 0.251,
+     "cagr_pct": 5.5,
+     "tbill_cagr_pct": 5.04,
+     "opens": 75,
+     "coin_days_on": 1917,
+     "liquidations": 0,
+     "liquidation_events": [],
+     "closest_call_pct": 5.5,
+     "closest_call": [
+      "SOL",
+      "2023-11-10",
+      "HL"
+     ],
+     "funding_usd": 504.1,
+     "trading_cost_usd": 179.4,
+     "transfer_cost_usd": 81.6,
+     "transfers": 76,
+     "rebalances": 55
+    },
+    {
+     "X": 5,
+     "Y": 2.5,
+     "D": 30,
+     "sharpe_excess_tbill": 1.108,
+     "cagr_pct": 6.81,
+     "tbill_cagr_pct": 5.04,
+     "opens": 23,
+     "coin_days_on": 1959,
+     "liquidations": 0,
+     "liquidation_events": [],
+     "closest_call_pct": 5.1,
+     "closest_call": [
+      "SOL",
+      "2023-11-10",
+      "HL"
+     ],
+     "funding_usd": 438.1,
+     "trading_cost_usd": 61.8,
+     "transfer_cost_usd": 55.9,
+     "transfers": 51,
+     "rebalances": 53
+    },
+    {
+     "X": 10,
+     "Y": 0,
+     "D": 3,
+     "sharpe_excess_tbill": 0.41,
+     "cagr_pct": 5.74,
+     "tbill_cagr_pct": 5.04,
+     "opens": 77,
+     "coin_days_on": 1824,
+     "liquidations": 0,
+     "liquidation_events": [],
+     "closest_call_pct": 3.1,
+     "closest_call": [
+      "SOL",
+      "2023-11-10",
+      "HL"
+     ],
+     "funding_usd": 509.3,
+     "trading_cost_usd": 184.2,
+     "transfer_cost_usd": 72.1,
+     "transfers": 67,
+     "rebalances": 48
+    },
+    {
+     "X": 10,
+     "Y": 0,
+     "D": 7,
+     "sharpe_excess_tbill": 1.322,
+     "cagr_pct": 7.32,
+     "tbill_cagr_pct": 5.04,
+     "opens": 36,
+     "coin_days_on": 1889,
+     "liquidations": 0,
+     "liquidation_events": [],
+     "closest_call_pct": 5.5,
+     "closest_call": [
+      "SOL",
+      "2023-11-10",
+      "HL"
+     ],
+     "funding_usd": 495.9,
+     "trading_cost_usd": 95.1,
+     "transfer_cost_usd": 60.8,
+     "transfers": 56,
+     "rebalances": 55
+    },
+    {
+     "X": 10,
+     "Y": 0,
+     "D": 30,
+     "sharpe_excess_tbill": 1.171,
+     "cagr_pct": 6.89,
+     "tbill_cagr_pct": 5.04,
+     "opens": 12,
+     "coin_days_on": 1985,
+     "liquidations": 0,
+     "liquidation_events": [],
+     "closest_call_pct": 6.5,
+     "closest_call": [
+      "ETH",
+      "2025-02-03",
+      "BN"
+     ],
+     "funding_usd": 428.4,
+     "trading_cost_usd": 39.7,
+     "transfer_cost_usd": 58.1,
+     "transfers": 53,
+     "rebalances": 58
+    },
+    {
+     "X": 10,
+     "Y": 5.0,
+     "D": 3,
+     "sharpe_excess_tbill": -0.936,
+     "cagr_pct": 3.41,
+     "tbill_cagr_pct": 5.04,
+     "opens": 115,
+     "coin_days_on": 1264,
+     "liquidations": 0,
+     "liquidation_events": [],
+     "closest_call_pct": 3.1,
+     "closest_call": [
+      "SOL",
+      "2023-11-10",
+      "HL"
+     ],
+     "funding_usd": 449.9,
+     "trading_cost_usd": 262.0,
+     "transfer_cost_usd": 56.1,
+     "transfers": 52,
+     "rebalances": 36
+    },
+    {
+     "X": 10,
+     "Y": 5.0,
+     "D": 7,
+     "sharpe_excess_tbill": 0.38,
+     "cagr_pct": 5.68,
+     "tbill_cagr_pct": 5.04,
+     "opens": 55,
+     "coin_days_on": 1298,
+     "liquidations": 0,
+     "liquidation_events": [],
+     "closest_call_pct": 8.4,
+     "closest_call": [
+      "SOL",
+      "2023-11-10",
+      "HL"
+     ],
+     "funding_usd": 436.1,
+     "trading_cost_usd": 131.7,
+     "transfer_cost_usd": 46.8,
+     "transfers": 43,
+     "rebalances": 41
+    },
+    {
+     "X": 10,
+     "Y": 5.0,
+     "D": 30,
+     "sharpe_excess_tbill": 0.575,
+     "cagr_pct": 5.89,
+     "tbill_cagr_pct": 5.04,
+     "opens": 19,
+     "coin_days_on": 1427,
+     "liquidations": 0,
+     "liquidation_events": [],
+     "closest_call_pct": 10.0,
+     "closest_call": [
+      "SOL",
+      "2023-11-10",
+      "HL"
+     ],
+     "funding_usd": 365.8,
+     "trading_cost_usd": 50.1,
+     "transfer_cost_usd": 35.2,
+     "transfers": 32,
+     "rebalances": 37
+    },
+    {
+     "X": 20,
+     "Y": 0,
+     "D": 3,
+     "sharpe_excess_tbill": 0.486,
+     "cagr_pct": 5.83,
+     "tbill_cagr_pct": 5.04,
+     "opens": 43,
+     "coin_days_on": 1189,
+     "liquidations": 0,
+     "liquidation_events": [],
+     "closest_call_pct": 8.4,
+     "closest_call": [
+      "SOL",
+      "2023-11-10",
+      "HL"
+     ],
+     "funding_usd": 412.4,
+     "trading_cost_usd": 104.4,
+     "transfer_cost_usd": 47.0,
+     "transfers": 43,
+     "rebalances": 35
+    },
+    {
+     "X": 20,
+     "Y": 0,
+     "D": 7,
+     "sharpe_excess_tbill": 0.655,
+     "cagr_pct": 6.07,
+     "tbill_cagr_pct": 5.04,
+     "opens": 21,
+     "coin_days_on": 1282,
+     "liquidations": 0,
+     "liquidation_events": [],
+     "closest_call_pct": 5.2,
+     "closest_call": [
+      "SOL",
+      "2023-11-10",
+      "HL"
+     ],
+     "funding_usd": 384.6,
+     "trading_cost_usd": 53.8,
+     "transfer_cost_usd": 41.7,
+     "transfers": 38,
+     "rebalances": 33
+    },
+    {
+     "X": 20,
+     "Y": 0,
+     "D": 30,
+     "sharpe_excess_tbill": 0.413,
+     "cagr_pct": 5.65,
+     "tbill_cagr_pct": 5.04,
+     "opens": 9,
+     "coin_days_on": 1695,
+     "liquidations": 0,
+     "liquidation_events": [],
+     "closest_call_pct": 15.5,
+     "closest_call": [
+      "SOL",
+      "2025-03-02",
+      "HL"
+     ],
+     "funding_usd": 347.0,
+     "trading_cost_usd": 31.3,
+     "transfer_cost_usd": 43.1,
+     "transfers": 39,
+     "rebalances": 50
+    },
+    {
+     "X": 20,
+     "Y": 10.0,
+     "D": 3,
+     "sharpe_excess_tbill": -1.226,
+     "cagr_pct": 3.21,
+     "tbill_cagr_pct": 5.04,
+     "opens": 66,
+     "coin_days_on": 646,
+     "liquidations": 0,
+     "liquidation_events": [],
+     "closest_call_pct": 8.5,
+     "closest_call": [
+      "SOL",
+      "2023-11-10",
+      "HL"
+     ],
+     "funding_usd": 314.8,
+     "trading_cost_usd": 148.8,
+     "transfer_cost_usd": 36.9,
+     "transfers": 34,
+     "rebalances": 21
+    },
+    {
+     "X": 20,
+     "Y": 10.0,
+     "D": 7,
+     "sharpe_excess_tbill": -0.714,
+     "cagr_pct": 4.04,
+     "tbill_cagr_pct": 5.04,
+     "opens": 32,
+     "coin_days_on": 652,
+     "liquidations": 0,
+     "liquidation_events": [],
+     "closest_call_pct": 5.1,
+     "closest_call": [
+      "SOL",
+      "2023-11-10",
+      "HL"
+     ],
+     "funding_usd": 289.3,
+     "trading_cost_usd": 72.1,
+     "transfer_cost_usd": 26.8,
+     "transfers": 24,
+     "rebalances": 20
+    },
+    {
+     "X": 20,
+     "Y": 10.0,
+     "D": 30,
+     "sharpe_excess_tbill": -1.506,
+     "cagr_pct": 3.24,
+     "tbill_cagr_pct": 5.04,
+     "opens": 12,
+     "coin_days_on": 587,
+     "liquidations": 0,
+     "liquidation_events": [],
+     "closest_call_pct": 17.6,
+     "closest_call": [
+      "SOL",
+      "2023-12-20",
+      "HL"
+     ],
+     "funding_usd": 191.0,
+     "trading_cost_usd": 28.0,
+     "transfer_cost_usd": 11.6,
+     "transfers": 10,
+     "rebalances": 15
+    },
+    {
+     "X": 40,
+     "Y": 0,
+     "D": 3,
+     "sharpe_excess_tbill": -0.51,
+     "cagr_pct": 4.35,
+     "tbill_cagr_pct": 5.04,
+     "opens": 18,
+     "coin_days_on": 631,
+     "liquidations": 0,
+     "liquidation_events": [],
+     "closest_call_pct": 5.2,
+     "closest_call": [
+      "SOL",
+      "2023-11-10",
+      "HL"
+     ],
+     "funding_usd": 265.3,
+     "trading_cost_usd": 42.8,
+     "transfer_cost_usd": 21.3,
+     "transfers": 19,
+     "rebalances": 19
+    },
+    {
+     "X": 40,
+     "Y": 0,
+     "D": 7,
+     "sharpe_excess_tbill": -1.108,
+     "cagr_pct": 3.74,
+     "tbill_cagr_pct": 5.04,
+     "opens": 10,
+     "coin_days_on": 589,
+     "liquidations": 0,
+     "liquidation_events": [],
+     "closest_call_pct": 10.0,
+     "closest_call": [
+      "SOL",
+      "2023-11-10",
+      "HL"
+     ],
+     "funding_usd": 209.7,
+     "trading_cost_usd": 28.4,
+     "transfer_cost_usd": 8.6,
+     "transfers": 7,
+     "rebalances": 22
+    },
+    {
+     "X": 40,
+     "Y": 0,
+     "D": 30,
+     "sharpe_excess_tbill": -5.396,
+     "cagr_pct": 1.52,
+     "tbill_cagr_pct": 5.04,
+     "opens": 1,
+     "coin_days_on": 263,
+     "liquidations": 0,
+     "liquidation_events": [],
+     "closest_call_pct": 19.9,
+     "closest_call": [
+      "SOL",
+      "2024-05-20",
+      "HL"
+     ],
+     "funding_usd": 81.0,
+     "trading_cost_usd": 5.9,
+     "transfer_cost_usd": 3.8,
+     "transfers": 3,
+     "rebalances": 14
+    },
+    {
+     "X": 40,
+     "Y": 20.0,
+     "D": 3,
+     "sharpe_excess_tbill": -4.044,
+     "cagr_pct": 1.61,
+     "tbill_cagr_pct": 5.04,
+     "opens": 31,
+     "coin_days_on": 229,
+     "liquidations": 0,
+     "liquidation_events": [],
+     "closest_call_pct": 5.2,
+     "closest_call": [
+      "SOL",
+      "2023-11-10",
+      "HL"
+     ],
+     "funding_usd": 150.4,
+     "trading_cost_usd": 69.7,
+     "transfer_cost_usd": 9.6,
+     "transfers": 8,
+     "rebalances": 7
+    },
+    {
+     "X": 40,
+     "Y": 20.0,
+     "D": 7,
+     "sharpe_excess_tbill": -4.049,
+     "cagr_pct": 1.61,
+     "tbill_cagr_pct": 5.04,
+     "opens": 15,
+     "coin_days_on": 204,
+     "liquidations": 0,
+     "liquidation_events": [],
+     "closest_call_pct": 10.0,
+     "closest_call": [
+      "SOL",
+      "2023-11-10",
+      "HL"
+     ],
+     "funding_usd": 117.1,
+     "trading_cost_usd": 36.4,
+     "transfer_cost_usd": 9.2,
+     "transfers": 8,
+     "rebalances": 11
+    },
+    {
+     "X": 40,
+     "Y": 20.0,
+     "D": 30,
+     "sharpe_excess_tbill": -9.589,
+     "cagr_pct": 0.55,
+     "tbill_cagr_pct": 5.04,
+     "opens": 2,
+     "coin_days_on": 73,
+     "liquidations": 0,
+     "liquidation_events": [],
+     "closest_call_pct": 24.5,
+     "closest_call": [
+      "SOL",
+      "2023-12-23",
+      "HL"
+     ],
+     "funding_usd": 33.4,
+     "trading_cost_usd": 5.7,
+     "transfer_cost_usd": 2.9,
+     "transfers": 2,
+     "rebalances": 4
+    }
+   ],
+   "chosen": {
+    "X": 5,
+    "Y": 0,
+    "D": 30,
+    "sharpe_excess_tbill": 1.446
+   },
+   "best": {
+    "X": 5,
+    "Y": 0,
+    "D": 30,
+    "sharpe_excess_tbill": 1.446
+   }
+  },
+  "top10": {
+   "coins": [
+    "ETH",
+    "BTC",
+    "SOL",
+    "HYPE",
+    "XRP",
+    "ENA",
+    "SUI",
+    "LINK",
+    "AVAX",
+    "AAVE"
+   ],
+   "grid": [
+    {
+     "X": 5,
+     "Y": 0,
+     "D": 3,
+     "sharpe_excess_tbill": -0.729,
+     "cagr_pct": 2.96,
+     "tbill_cagr_pct": 5.04,
+     "opens": 373,
+     "coin_days_on": 6311,
+     "liquidations": 3,
+     "liquidation_events": [
+      [
+       "XRP",
+       "2023-07-13",
+       "BN"
+      ],
+      [
+       "SUI",
+       "2024-08-08",
+       "BN"
+      ],
+      [
+       "ENA",
+       "2024-11-06",
+       "BN"
+      ]
+     ],
+     "closest_call_pct": -24.2,
+     "closest_call": [
+      "XRP",
+      "2023-07-13",
+      "BN"
+     ],
+     "funding_usd": 543.0,
+     "trading_cost_usd": 410.8,
+     "transfer_cost_usd": 86.2,
+     "transfers": 83,
+     "rebalances": 234
+    },
+    {
+     "X": 5,
+     "Y": 0,
+     "D": 7,
+     "sharpe_excess_tbill": 1.023,
+     "cagr_pct": 7.75,
+     "tbill_cagr_pct": 5.04,
+     "opens": 176,
+     "coin_days_on": 6317,
+     "liquidations": 1,
+     "liquidation_events": [
+      [
+       "XRP",
+       "2023-07-13",
+       "BN"
+      ]
+     ],
+     "closest_call_pct": -25.3,
+     "closest_call": [
+      "XRP",
+      "2023-07-13",
+      "BN"
+     ],
+     "funding_usd": 541.0,
+     "trading_cost_usd": 221.1,
+     "transfer_cost_usd": 82.3,
+     "transfers": 79,
+     "rebalances": 252
+    },
+    {
+     "X": 5,
+     "Y": 0,
+     "D": 30,
+     "sharpe_excess_tbill": 1.034,
+     "cagr_pct": 6.73,
+     "tbill_cagr_pct": 5.04,
+     "opens": 53,
+     "coin_days_on": 6389,
+     "liquidations": 0,
+     "liquidation_events": [],
+     "closest_call_pct": 0.8,
+     "closest_call": [
+      "LINK",
+      "2024-12-02",
+      "HL"
+     ],
+     "funding_usd": 435.4,
+     "trading_cost_usd": 89.2,
+     "transfer_cost_usd": 79.4,
+     "transfers": 76,
+     "rebalances": 268
+    },
+    {
+     "X": 5,
+     "Y": 2.5,
+     "D": 3,
+     "sharpe_excess_tbill": -1.574,
+     "cagr_pct": 0.58,
+     "tbill_cagr_pct": 5.04,
+     "opens": 504,
+     "coin_days_on": 5577,
+     "liquidations": 2,
+     "liquidation_events": [
+      [
+       "XRP",
+       "2023-07-13",
+       "BN"
+      ],
+      [
+       "ENA",
+       "2024-11-06",
+       "BN"
+      ]
+     ],
+     "closest_call_pct": -24.2,
+     "closest_call": [
+      "XRP",
+      "2023-07-13",
+      "BN"
+     ],
+     "funding_usd": 521.7,
+     "trading_cost_usd": 534.9,
+     "transfer_cost_usd": 63.7,
+     "transfers": 61,
+     "rebalances": 206
+    },
+    {
+     "X": 5,
+     "Y": 2.5,
+     "D": 7,
+     "sharpe_excess_tbill": 0.549,
+     "cagr_pct": 6.49,
+     "tbill_cagr_pct": 5.04,
+     "opens": 231,
+     "coin_days_on": 5695,
+     "liquidations": 1,
+     "liquidation_events": [
+      [
+       "XRP",
+       "2023-07-13",
+       "BN"
+      ]
+     ],
+     "closest_call_pct": -25.3,
+     "closest_call": [
+      "XRP",
+      "2023-07-13",
+      "BN"
+     ],
+     "funding_usd": 527.7,
+     "trading_cost_usd": 277.3,
+     "transfer_cost_usd": 73.1,
+     "transfers": 70,
+     "rebalances": 229
+    },
+    {
+     "X": 5,
+     "Y": 2.5,
+     "D": 30,
+     "sharpe_excess_tbill": 0.874,
+     "cagr_pct": 6.42,
+     "tbill_cagr_pct": 5.04,
+     "opens": 70,
+     "coin_days_on": 5831,
+     "liquidations": 0,
+     "liquidation_events": [],
+     "closest_call_pct": 0.8,
+     "closest_call": [
+      "LINK",
+      "2024-12-02",
+      "HL"
+     ],
+     "funding_usd": 423.9,
+     "trading_cost_usd": 99.8,
+     "transfer_cost_usd": 74.2,
+     "transfers": 71,
+     "rebalances": 228
+    },
+    {
+     "X": 10,
+     "Y": 0,
+     "D": 3,
+     "sharpe_excess_tbill": 0.326,
+     "cagr_pct": 5.82,
+     "tbill_cagr_pct": 5.04,
+     "opens": 271,
+     "coin_days_on": 5386,
+     "liquidations": 1,
+     "liquidation_events": [
+      [
+       "XRP",
+       "2023-07-13",
+       "BN"
+      ]
+     ],
+     "closest_call_pct": -24.2,
+     "closest_call": [
+      "XRP",
+      "2023-07-13",
+      "BN"
+     ],
+     "funding_usd": 525.0,
+     "trading_cost_usd": 316.0,
+     "transfer_cost_usd": 57.7,
+     "transfers": 55,
+     "rebalances": 207
+    },
+    {
+     "X": 10,
+     "Y": 0,
+     "D": 7,
+     "sharpe_excess_tbill": 1.446,
+     "cagr_pct": 8.76,
+     "tbill_cagr_pct": 5.04,
+     "opens": 126,
+     "coin_days_on": 5452,
+     "liquidations": 1,
+     "liquidation_events": [
+      [
+       "XRP",
+       "2023-07-13",
+       "BN"
+      ]
+     ],
+     "closest_call_pct": -25.3,
+     "closest_call": [
+      "XRP",
+      "2023-07-13",
+      "BN"
+     ],
+     "funding_usd": 510.3,
+     "trading_cost_usd": 168.4,
+     "transfer_cost_usd": 55.6,
+     "transfers": 53,
+     "rebalances": 227
+    },
+    {
+     "X": 10,
+     "Y": 0,
+     "D": 30,
+     "sharpe_excess_tbill": 1.286,
+     "cagr_pct": 7.03,
+     "tbill_cagr_pct": 5.04,
+     "opens": 41,
+     "coin_days_on": 5704,
+     "liquidations": 0,
+     "liquidation_events": [],
+     "closest_call_pct": 0.7,
+     "closest_call": [
+      "LINK",
+      "2024-12-02",
+      "HL"
+     ],
+     "funding_usd": 404.3,
+     "trading_cost_usd": 71.3,
+     "transfer_cost_usd": 50.7,
+     "transfers": 48,
+     "rebalances": 234
+    },
+    {
+     "X": 10,
+     "Y": 5.0,
+     "D": 3,
+     "sharpe_excess_tbill": -0.91,
+     "cagr_pct": 2.68,
+     "tbill_cagr_pct": 5.04,
+     "opens": 397,
+     "coin_days_on": 3963,
+     "liquidations": 1,
+     "liquidation_events": [
+      [
+       "XRP",
+       "2023-07-13",
+       "BN"
+      ]
+     ],
+     "closest_call_pct": -24.2,
+     "closest_call": [
+      "XRP",
+      "2023-07-13",
+      "BN"
+     ],
+     "funding_usd": 472.3,
+     "trading_cost_usd": 436.0,
+     "transfer_cost_usd": 31.0,
+     "transfers": 29,
+     "rebalances": 152
+    },
+    {
+     "X": 10,
+     "Y": 5.0,
+     "D": 7,
+     "sharpe_excess_tbill": 0.562,
+     "cagr_pct": 6.47,
+     "tbill_cagr_pct": 5.04,
+     "opens": 191,
+     "coin_days_on": 3996,
+     "liquidations": 1,
+     "liquidation_events": [
+      [
+       "XRP",
+       "2023-07-13",
+       "BN"
+      ]
+     ],
+     "closest_call_pct": -25.3,
+     "closest_call": [
+      "XRP",
+      "2023-07-13",
+      "BN"
+     ],
+     "funding_usd": 458.8,
+     "trading_cost_usd": 229.6,
+     "transfer_cost_usd": 48.4,
+     "transfers": 46,
+     "rebalances": 167
+    },
+    {
+     "X": 10,
+     "Y": 5.0,
+     "D": 30,
+     "sharpe_excess_tbill": 0.717,
+     "cagr_pct": 6.12,
+     "tbill_cagr_pct": 5.04,
+     "opens": 60,
+     "coin_days_on": 4295,
+     "liquidations": 0,
+     "liquidation_events": [],
+     "closest_call_pct": 0.7,
+     "closest_call": [
+      "LINK",
+      "2024-12-02",
+      "HL"
+     ],
+     "funding_usd": 359.4,
+     "trading_cost_usd": 81.1,
+     "transfer_cost_usd": 39.1,
+     "transfers": 37,
+     "rebalances": 159
+    },
+    {
+     "X": 20,
+     "Y": 0,
+     "D": 3,
+     "sharpe_excess_tbill": 1.147,
+     "cagr_pct": 7.71,
+     "tbill_cagr_pct": 5.04,
+     "opens": 158,
+     "coin_days_on": 3918,
+     "liquidations": 1,
+     "liquidation_events": [
+      [
+       "XRP",
+       "2023-07-13",
+       "BN"
+      ]
+     ],
+     "closest_call_pct": -24.2,
+     "closest_call": [
+      "XRP",
+      "2023-07-13",
+      "BN"
+     ],
+     "funding_usd": 463.0,
+     "trading_cost_usd": 191.3,
+     "transfer_cost_usd": 32.0,
+     "transfers": 30,
+     "rebalances": 142
+    },
+    {
+     "X": 20,
+     "Y": 0,
+     "D": 7,
+     "sharpe_excess_tbill": 1.192,
+     "cagr_pct": 8.06,
+     "tbill_cagr_pct": 5.04,
+     "opens": 81,
+     "coin_days_on": 3804,
+     "liquidations": 2,
+     "liquidation_events": [
+      [
+       "XRP",
+       "2023-07-13",
+       "BN"
+      ],
+      [
+       "LINK",
+       "2024-12-02",
+       "HL"
+      ]
+     ],
+     "closest_call_pct": -25.3,
+     "closest_call": [
+      "XRP",
+      "2023-07-13",
+      "BN"
+     ],
+     "funding_usd": 420.8,
+     "trading_cost_usd": 106.5,
+     "transfer_cost_usd": 37.3,
+     "transfers": 35,
+     "rebalances": 138
+    },
+    {
+     "X": 20,
+     "Y": 0,
+     "D": 30,
+     "sharpe_excess_tbill": 0.914,
+     "cagr_pct": 6.41,
+     "tbill_cagr_pct": 5.04,
+     "opens": 26,
+     "coin_days_on": 4433,
+     "liquidations": 0,
+     "liquidation_events": [],
+     "closest_call_pct": 0.9,
+     "closest_call": [
+      "LINK",
+      "2024-12-02",
+      "HL"
+     ],
+     "funding_usd": 333.3,
+     "trading_cost_usd": 47.9,
+     "transfer_cost_usd": 26.6,
+     "transfers": 25,
+     "rebalances": 183
+    },
+    {
+     "X": 20,
+     "Y": 10.0,
+     "D": 3,
+     "sharpe_excess_tbill": -0.201,
+     "cagr_pct": 4.53,
+     "tbill_cagr_pct": 5.04,
+     "opens": 237,
+     "coin_days_on": 2299,
+     "liquidations": 1,
+     "liquidation_events": [
+      [
+       "XRP",
+       "2023-07-13",
+       "BN"
+      ]
+     ],
+     "closest_call_pct": -24.2,
+     "closest_call": [
+      "XRP",
+      "2023-07-13",
+      "BN"
+     ],
+     "funding_usd": 378.5,
+     "trading_cost_usd": 265.1,
+     "transfer_cost_usd": 15.7,
+     "transfers": 14,
+     "rebalances": 87
+    },
+    {
+     "X": 20,
+     "Y": 10.0,
+     "D": 7,
+     "sharpe_excess_tbill": 0.423,
+     "cagr_pct": 6.06,
+     "tbill_cagr_pct": 5.04,
+     "opens": 114,
+     "coin_days_on": 2218,
+     "liquidations": 2,
+     "liquidation_events": [
+      [
+       "XRP",
+       "2023-07-13",
+       "BN"
+      ],
+      [
+       "LINK",
+       "2024-12-02",
+       "HL"
+      ]
+     ],
+     "closest_call_pct": -25.3,
+     "closest_call": [
+      "XRP",
+      "2023-07-13",
+      "BN"
+     ],
+     "funding_usd": 346.1,
+     "trading_cost_usd": 133.2,
+     "transfer_cost_usd": 22.8,
+     "transfers": 21,
+     "rebalances": 87
+    },
+    {
+     "X": 20,
+     "Y": 10.0,
+     "D": 30,
+     "sharpe_excess_tbill": -0.705,
+     "cagr_pct": 4.12,
+     "tbill_cagr_pct": 5.04,
+     "opens": 38,
+     "coin_days_on": 1941,
+     "liquidations": 0,
+     "liquidation_events": [],
+     "closest_call_pct": 3.9,
+     "closest_call": [
+      "SUI",
+      "2024-01-11",
+      "HL"
+     ],
+     "funding_usd": 213.6,
+     "trading_cost_usd": 46.8,
+     "transfer_cost_usd": 9.2,
+     "transfers": 8,
+     "rebalances": 72
+    },
+    {
+     "X": 40,
+     "Y": 0,
+     "D": 3,
+     "sharpe_excess_tbill": 0.477,
+     "cagr_pct": 6.1,
+     "tbill_cagr_pct": 5.04,
+     "opens": 79,
+     "coin_days_on": 2033,
+     "liquidations": 2,
+     "liquidation_events": [
+      [
+       "XRP",
+       "2023-07-13",
+       "BN"
+      ],
+      [
+       "LINK",
+       "2024-12-02",
+       "HL"
+      ]
+     ],
+     "closest_call_pct": -24.2,
+     "closest_call": [
+      "XRP",
+      "2023-07-13",
+      "BN"
+     ],
+     "funding_usd": 310.0,
+     "trading_cost_usd": 95.9,
+     "transfer_cost_usd": 14.4,
+     "transfers": 13,
+     "rebalances": 78
+    },
+    {
+     "X": 40,
+     "Y": 0,
+     "D": 7,
+     "sharpe_excess_tbill": 0.643,
+     "cagr_pct": 6.52,
+     "tbill_cagr_pct": 5.04,
+     "opens": 37,
+     "coin_days_on": 1825,
+     "liquidations": 1,
+     "liquidation_events": [
+      [
+       "XRP",
+       "2023-07-13",
+       "BN"
+      ]
+     ],
+     "closest_call_pct": -25.3,
+     "closest_call": [
+      "XRP",
+      "2023-07-13",
+      "BN"
+     ],
+     "funding_usd": 255.2,
+     "trading_cost_usd": 48.8,
+     "transfer_cost_usd": 3.1,
+     "transfers": 2,
+     "rebalances": 76
+    },
+    {
+     "X": 40,
+     "Y": 0,
+     "D": 30,
+     "sharpe_excess_tbill": -1.112,
+     "cagr_pct": 3.94,
+     "tbill_cagr_pct": 5.04,
+     "opens": 9,
+     "coin_days_on": 2154,
+     "liquidations": 0,
+     "liquidation_events": [],
+     "closest_call_pct": 0.9,
+     "closest_call": [
+      "LINK",
+      "2024-12-02",
+      "HL"
+     ],
+     "funding_usd": 183.3,
+     "trading_cost_usd": 23.3,
+     "transfer_cost_usd": 4.9,
+     "transfers": 4,
+     "rebalances": 100
+    },
+    {
+     "X": 40,
+     "Y": 20.0,
+     "D": 3,
+     "sharpe_excess_tbill": -0.779,
+     "cagr_pct": 3.45,
+     "tbill_cagr_pct": 5.04,
+     "opens": 121,
+     "coin_days_on": 963,
+     "liquidations": 1,
+     "liquidation_events": [
+      [
+       "XRP",
+       "2023-07-13",
+       "BN"
+      ]
+     ],
+     "closest_call_pct": -24.2,
+     "closest_call": [
+      "XRP",
+      "2023-07-13",
+      "BN"
+     ],
+     "funding_usd": 212.9,
+     "trading_cost_usd": 134.8,
+     "transfer_cost_usd": 5.2,
+     "transfers": 4,
+     "rebalances": 34
+    },
+    {
+     "X": 40,
+     "Y": 20.0,
+     "D": 7,
+     "sharpe_excess_tbill": -0.174,
+     "cagr_pct": 4.65,
+     "tbill_cagr_pct": 5.04,
+     "opens": 50,
+     "coin_days_on": 863,
+     "liquidations": 1,
+     "liquidation_events": [
+      [
+       "XRP",
+       "2023-07-13",
+       "BN"
+      ]
+     ],
+     "closest_call_pct": -25.3,
+     "closest_call": [
+      "XRP",
+      "2023-07-13",
+      "BN"
+     ],
+     "funding_usd": 185.8,
+     "trading_cost_usd": 56.5,
+     "transfer_cost_usd": 2.9,
+     "transfers": 2,
+     "rebalances": 40
+    },
+    {
+     "X": 40,
+     "Y": 20.0,
+     "D": 30,
+     "sharpe_excess_tbill": -5.679,
+     "cagr_pct": 1.37,
+     "tbill_cagr_pct": 5.04,
+     "opens": 15,
+     "coin_days_on": 540,
+     "liquidations": 0,
+     "liquidation_events": [],
+     "closest_call_pct": 1.5,
+     "closest_call": [
+      "SUI",
+      "2024-01-11",
+      "HL"
+     ],
+     "funding_usd": 70.4,
+     "trading_cost_usd": 18.9,
+     "transfer_cost_usd": 3.0,
+     "transfers": 2,
+     "rebalances": 26
+    }
+   ],
+   "chosen": {
+    "X": 10,
+    "Y": 0,
+    "D": 7,
+    "sharpe_excess_tbill": 1.446
+   },
+   "best": {
+    "X": 10,
+    "Y": 0,
+    "D": 7,
+    "sharpe_excess_tbill": 1.446
+   }
+  }
+ }
+}

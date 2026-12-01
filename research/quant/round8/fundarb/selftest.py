@@ -97,6 +97,13 @@ def main():
     tg = [np.full((1, len(DAYS)), 1, np.int8), np.full((1, len(DAYS)), -1, np.int8)]
     r = run(cs, tg, BASE)
     assert r["rebal"][0] == 2 and r["n_xfer"][0] == 2, (r["rebal"], r["n_xfer"])
+    # 8b. an idle slot's money absorbs the re-split: the BTC rebalance needs no transfer, and money is conserved
+    cs = [Coin("BTC", up_p, DAYS[0], DAYS[-1], 0.02, 0.02), Coin("ETH", synth(), DAYS[0], DAYS[-1], 0.02, 0.02)]
+    tg = [np.full((1, len(DAYS)), 1, np.int8), np.zeros((1, len(DAYS)), np.int8)]
+    r = run(cs, tg, BASE, slot_track=True)
+    assert r["rebal"][0] == 1 and r["n_xfer"][0] == 2, (r["rebal"], r["n_xfer"])
+    # no funding and equal prices on both venues: only the two transfers and BTC's trading costs are lost
+    assert C - 10 < r["equity"][0, -1] < C - 3, r["equity"][0, -1]
     # 9. bootstrap
     p, share = block_bootstrap(np.random.default_rng(2).normal(0.001, 0.001, 60))
     assert p < 0.01 and share < 0.01
