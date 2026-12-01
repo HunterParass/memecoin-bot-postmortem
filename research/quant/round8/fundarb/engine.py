@@ -19,7 +19,7 @@ def slippage(coin):
 class Coin:
     """One coin's arrays over the run's days [d0, d1] (index 0 = d0, the first decision day)."""
 
-    def __init__(self, name, panel, d0, d1, mm_hl, mm_bn, max_lev=np.inf):
+    def __init__(self, name, panel, d0, d1, mm_hl, mm_bn, max_lev=np.inf, stop_after=None):
         p = panel.loc[d0:d1]
         self.name, self.days = name, p.index
         have = p["hl_close"].notna() & p["bn_close"].notna()
@@ -27,6 +27,8 @@ class Coin:
         idx = panel.index[panel["hl_close"].notna() & panel["bn_close"].notna()
                           & panel["hl_fund"].notna() & panel["bn_fund"].notna()]
         first, last = (idx.min(), idx.max()) if len(idx) else (pd.Timestamp.max, pd.Timestamp.min)
+        if stop_after is not None:  # BN's November funding failed its rebuild check: not traded after it
+            last = min(last, stop_after)
         self.alive = ((p.index >= first) & (p.index <= last)).astype(bool)
         f = lambda c: p[c].ffill().values.astype(float)  # noqa: E731  (a missing day carries the last close)
         self.hc, self.bc = f("hl_close"), f("bn_close")

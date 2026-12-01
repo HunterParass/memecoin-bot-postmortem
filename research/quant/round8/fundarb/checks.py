@@ -52,7 +52,7 @@ def main():
         bn_ok = span["bn_cover_h"].fillna(0) >= 23.5
         bad = ~(hl_ok & bn_ok & span["hl_close"].notna() & span["bn_close"].notna())
         gap = (span["hl_close"] / span["bn_close"] - 1).abs()
-        f = pd.read_csv(panel_dir() / f"{c}_funding_actual.csv")
+        f = pd.read_csv(panel_dir() / f"{c}USDT_funding_actual.csv")
         hlr = hl_funding(c)["rate"]  # raw hourly rates, for the units check only
         rec = {
             "first_shared_day": str(first.date()) if first is not None else None,

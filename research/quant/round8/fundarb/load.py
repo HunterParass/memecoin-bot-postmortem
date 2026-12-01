@@ -45,8 +45,19 @@ def margins(coin):
     return max(0.02, 1 / (2 * lev)), (0.02 if coin in ("BTC", "ETH") else 0.05), lev
 
 
+REBUILD_STOP = pd.Timestamp("2026-10-31")
+
+
+def rebuild_failed():
+    """Coins whose November 2026 BN funding rebuild failed its check (checks.json): not traded after Oct 31."""
+    chk = json.loads((HERE / "checks.json").read_text())["coins"]
+    return {c for c, x in chk.items() if x["rebuild_check"].get("passes") is False}
+
+
 def make_coins(names, d0, d1, cut=None):
-    return [Coin(c, panel(c, cut), d0, d1, *margins(c)) for c in names]
+    bad = rebuild_failed()
+    return [Coin(c, panel(c, cut), d0, d1, *margins(c), stop_after=REBUILD_STOP if c in bad else None)
+            for c in names]
 
 
 def rates(cut=None):

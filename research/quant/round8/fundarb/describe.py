@@ -10,7 +10,7 @@ import pandas as pd
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # -I drops the script dir
 from common import HERE, panel_dir
 from engine import TAKER, slippage, trailing_gap
-from load import FIRST_DAY, LAST_DAY, panel, universe
+from load import FIRST_DAY, LAST_DAY, panel, rebuild_failed, universe
 
 
 def hurdle(coin):
@@ -21,6 +21,8 @@ def hurdle(coin):
 
 def coin_stats(c):
     p = panel(c).loc[FIRST_DAY:LAST_DAY]
+    if c in rebuild_failed():  # its rebuilt November BN funding failed the check: left out
+        p = p[p["bn_src"] != "rebuilt"]
     ok = (p["hl_n"].fillna(0) >= 22) & (p["bn_cover_h"].fillna(0) >= 23.5)
     p = p[ok]
     g = (p["hl_fund"] - p["bn_fund"]) * 365 * 100  # % a year
@@ -48,6 +50,8 @@ def coin_stats(c):
                      "share_days_bn_at_baseline": round(float(bn_base), 3)}
     # persistence: weekly gaps, and what followed a trailing 7-day gap above 10% a year
     full = panel(c).loc[FIRST_DAY:LAST_DAY]
+    if c in rebuild_failed():
+        full = full[full["bn_src"] != "rebuilt"]
     gd = ((full["hl_fund"] - full["bn_fund"]) * 365 * 100).where(
         (full["hl_n"].fillna(0) >= 22) & (full["bn_cover_h"].fillna(0) >= 23.5))
     wk = gd.resample("7D").mean().dropna()
