@@ -25,6 +25,10 @@ def pv(x):
     return '<0.0001' if x < 0.0001 else f'{x:.4f}'
 
 
+def hdr(*cols):
+    return ['| ' + ' | '.join(cols) + ' |', '|' + '---|' * len(cols)]
+
+
 def main():
     ck = json.load(open(H + 'checks.json'))
     tr = json.load(open(H + 'train_results.json'))
@@ -35,9 +39,9 @@ def main():
          'the mean monthly log return minus SPY\'s, times 12 (the gap in growth a year). Costs are in unless marked '
          '"gross".', '']
 
-    L += ['## 1. Scored years (Jan 2017 - Nov 2026), scored once', '',
-          '| Variant | N, schedule | A year | $2,000 became | Gap to SPY a year (P) | Sharpe vs SPY (P) | Random paths as good: growth / Sharpe | Worst fall | Months ahead | Passes? |',
-          '|---|---|---|---|---|---|---|---|---|---|']
+    L += ['## 1. Scored years (Jan 2017 - Nov 2026), scored once', ''] + hdr(
+        'Variant', 'N, schedule', 'A year', '$2,000 became', 'Gap to SPY a year (P)', 'Sharpe vs SPY (P)',
+        'Random paths as good: growth / Sharpe', 'Worst fall', 'Months ahead', 'Passes?')
     for v, o in rs['variants'].items():
         s, r = o['scored'], o['random']
         L.append(f"| {v} {o['variant']} | {o['n']}, {o['schedule']} | {p(s['cagr'])} | {usd(s['end_2000'])} | "
@@ -52,19 +56,20 @@ def main():
         f"{v} growth {pv(o['scored']['p_growth_centred'])}, Sharpe {pv(o['scored']['p_sharpe_centred'])}"
         for v, o in rs['variants'].items()), '']
 
-    L += ['## 2. Before and after costs (scored years)', '',
-          '| Variant | Gap a year, gross | Net (base costs) | Net (costs x2) | Random median: a year / gap | Costs a year | One-way turnover a year | Names replaced per rebalance | Rebalances a year |',
-          '|---|---|---|---|---|---|---|---|---|']
+    L += ['## 2. Before and after costs (scored years)', ''] + hdr(
+        'Variant', 'Gap a year, gross', 'Net (base costs)', 'Net (costs x2)', 'Random median: a year / gap',
+        'Costs a year', 'One-way turnover a year', 'Names replaced per rebalance', 'Rebalances a year')
     for v, o in rs['variants'].items():
         t = o['turnover']
         L.append(f"| {v} | {pc(o['scored_gross']['growth_gap_year'])} | {pc(o['scored']['growth_gap_year'])} | "
                  f"{pc(o['scored_cost_x2']['growth_gap_year'])} | {p(o['random']['median_cagr'])} / "
-                 f"{pc(o['random']['median_growth_gap_year'])} | {p(t['cost_year'])} | {p(t['one_way_turnover_year'])} | "
+                 f"{pc(o['random']['median_growth_gap_year'])} | {p(t['cost_year'])} | "
+                 f"{p(t['one_way_turnover_year'])} | "
                  f"{t['replaced_mean']:.1f} of {o['n']} | {t['trades_a_year']:.0f} |")
     L.append('')
 
-    L += ['## 3. By era (gap to SPY a year; the chosen N and schedule)', '',
-          '| Variant | Era | Gross | Net | Random median net | Strategy a year | SPY a year |', '|---|---|---|---|---|---|---|']
+    L += ['## 3. By era (gap to SPY a year; the chosen N and schedule)', ''] + hdr(
+        'Variant', 'Era', 'Gross', 'Net', 'Random median net', 'Strategy a year', 'SPY a year')
     for v, o in rs['variants'].items():
         for e in o['eras']:
             L.append(f"| {v} | {e['era']} | {pc(e['gap_year_gross'])} | {pc(e['gap_year_net'])} | "
@@ -73,9 +78,9 @@ def main():
           '2004 (52-week high), Ang et al. 2006 and Baker, Bradley & Wurgler 2011 (low volatility). Every era here is '
           'after the first three; 2005-2010 is before the 2011 low-volatility paper.', '']
 
-    L += ['## 4. Fitting years (Jan 2005 - Dec 2016): the 30 grid points', '',
-          '| Variant | Schedule | N | Gap a year net | Gross | Sharpe (SPY) | A year | Worst fall | Costs a year | Chosen |',
-          '|---|---|---|---|---|---|---|---|---|---|']
+    L += ['## 4. Fitting years (Jan 2005 - Dec 2016): the 30 grid points', ''] + hdr(
+        'Variant', 'Schedule', 'N', 'Gap a year net', 'Gross', 'Sharpe (SPY)', 'A year', 'Worst fall', 'Costs a year',
+        'Chosen')
     for g in tr['grid']:
         ch = tr['chosen'][g['variant']]
         mark = 'yes' if (ch['schedule'], ch['n']) == (g['schedule'], g['n']) else ''
@@ -86,8 +91,8 @@ def main():
           + '; '.join(f"{v} {p(c['fit_random']['share_growth'])} / {p(c['fit_random']['share_sharpe'])}"
                       for v, c in tr['chosen'].items()), '']
 
-    L += ['## 5. A $2,000 account: the last scored rebalance', '',
-          '| Variant | Date | Stocks | Slot on $2,000 | Picks priced above that slot | Picks |', '|---|---|---|---|---|---|']
+    L += ['## 5. A $2,000 account: the last scored rebalance', ''] + hdr(
+        'Variant', 'Date', 'Stocks', 'Slot on $2,000', 'Picks priced above that slot', 'Picks')
     for v, o in rs['variants'].items():
         lp = o['last_picks']
         L.append(f"| {v} | {lp['date']} | {o['n']} | {usd(lp['slot_on_2000'])} | {lp['above_2000_slot']} | "
@@ -121,12 +126,12 @@ def main():
           f"most {t['max']}; more than 10 on {p(t['share_over_10'])} of them, more than 20 on {p(t['share_over_20'])}. "
           f"Eligible stocks a signal day: about {c['eligible_a_day_scored']:.0f}.", '']
 
-    L += ['## 7. Reversal before and after its papers (Ken French, all US stocks, monthly, before costs)', '',
-          '| Span | Reversal factor (low minus high last month), % a year (t) | Big-stock losers minus the market (t) |',
-          '|---|---|---|']
+    L += ['## 7. Reversal before and after its papers (Ken French, all US stocks, monthly, before costs)', ''] + hdr(
+        'Span', 'Reversal factor (low minus high last month), % a year (t)', 'Big-stock losers minus the market (t)')
     for k, e in cx['eras'].items():
         a, b = e['reversal_factor'], e['big_losers_minus_market']
-        L.append(f"| {k} ({a['from']}-{a['to']}) | {a['pct_a_year']:+.2f} ({a['t']}) | {b['pct_a_year']:+.2f} ({b['t']}) |")
+        L.append(f"| {k} ({a['from']}-{a['to']}) | {a['pct_a_year']:+.2f} ({a['t']}) | "
+                 f"{b['pct_a_year']:+.2f} ({b['t']}) |")
     L.append('')
 
     L += ['## 8. Data checks', '',
