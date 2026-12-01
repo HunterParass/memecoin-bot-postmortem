@@ -89,7 +89,7 @@ def in_band(p, lo, hi, hi_incl):
     return lo <= p and (p <= hi if hi_incl else p < hi)
 
 
-CONSISTENT = True  # PLAN.md amendment Dec 1 ~03:20; --as-registered turns it off
+CONSISTENT = True  # PLAN.md amendment of Dec 1 ~03:05; --as-registered turns it off
 
 
 def entry_for(trades, start, lo, hi, hi_incl, after=None):
@@ -150,7 +150,7 @@ def market_entries(m, trades, rules):
             e = entry_for(trades, S - N * DAY, lo, hi, False)
             if e is not None:
                 cal[f"{N}d"].append((f"{lo:.2f}-{hi:.2f}", e[2], pay[e[1]]))
-        # snapshot (descriptive, added Dec 1 ~03:25): the last confirmation in the hour before S - N days
+        # snapshot (descriptive, added Dec 1 ~03:05): the last confirmation in the hour before S - N days
         t0 = S - N * DAY
         if closed > t0:
             last = [x for x in trades if t0 - HOUR <= x[0] < t0]

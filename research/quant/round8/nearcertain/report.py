@@ -118,7 +118,9 @@ def main():
     a = ap.parse_args()
     lines = ["# Near-certain contracts: all tables", "",
              "Made by report.py from results_fit.json and results_test.json. Prices are trade-confirmed (a real "
-             "taker buy of $10 or more). Percentages a year are simple, on the money locked.", ""]
+             "taker buy of $10 or more). Percentages a year are simple, on the money locked. 'All markets a year' = "
+             "each entry's capacity x its net return x the inverse of its stratum's sampling share, per year: what "
+             "taking every chance in the frame at its confirmed size would have made.", ""]
     for path, label in ((a.fit, "Fit (resolved Jan 2024 - Nov 2025)"), (a.test, "Test (resolved Dec 2025 - Nov 2026)")):
         if not path:
             continue
