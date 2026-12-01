@@ -583,6 +583,17 @@ Round 7+ queue (the owner's Nov 30 "don't stop": launch the top one whenever an 
     allowed; my decision, logged here), CEF rule 3 with an as-traded $2 screen and ex-energy, and paper-test power.
 60. (LAUNCHED Dec 1 as round8/cpinow/) Kalshi's economic-data markets (CPI, jobs) vs the Cleveland Fed's public
     inflation nowcast and other free forecasts: an information edge a careful amateur could have.
+61. (LAUNCHED Dec 1 as round8/auctions/) The Treasury auction cycle (Lou, Yan & Zhang 2013): bond prices dip in the
+    days before a Treasury auction and recover after; trading IEF/TLT around auction dates (fiscaldata's keyless
+    auction list), after costs, vs holding the bond fund and T-bills.
+62. (LAUNCHED Dec 1 as round8/rebalance/) Month-end and quarter-end rebalancing pressure (Harvey, Mazzoleni & Melone
+    2025): when stocks beat bonds during the month, balanced funds sell stocks near month-end; stepping out of SPY
+    (or into bonds) then, after costs, vs SPY and a 60/40 mix.
+63. Spin-offs (Cusatis, Miles & Woolridge 1993): new spin-off stocks after the index funds' forced selling; SEC Form
+    10-12B list from EDGAR full-text search, prices from Nasdaq; mind delisted spin-offs (survivorship).
+64. SPY/QQQ opening gaps: "gaps fill" day-trader folklore with daily open/high/low/close (round8/folklore did BTC's
+    CME gaps only); check round5/calendar first.
+65. FINRA's free daily short-volume files (cdn.finra.org regsho) as a stock signal (Boehmer, Jones & Zhang), if keyless.
 37. (LAUNCHED Dec 1 as round8/splits/) Stock-split and buyback announcement drift (Ikenberry et al.), after publication; Yahoo-heavy, run when it's free.
 
 Strategy and research
