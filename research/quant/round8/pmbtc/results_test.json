@@ -1,0 +1,1342 @@
+{
+ "label": "main",
+ "add_cent": false,
+ "obs": 7521,
+ "variants": {
+  "V1 daily": {
+   "X": 7,
+   "test_grid": {
+    "1": {
+     "bets": 329,
+     "mean_excess": 0.07626
+    },
+    "2": {
+     "bets": 220,
+     "mean_excess": -0.00791
+    },
+    "3": {
+     "bets": 128,
+     "mean_excess": -0.06327
+    },
+    "4": {
+     "bets": 78,
+     "mean_excess": -0.07582
+    },
+    "5": {
+     "bets": 39,
+     "mean_excess": 0.16652
+    },
+    "7": {
+     "bets": 11,
+     "mean_excess": 0.17546
+    },
+    "10": {
+     "bets": 3,
+     "mean_excess": -1.00011
+    },
+    "15": {
+     "bets": 1,
+     "mean_excess": -1.00012
+    },
+    "20": {
+     "bets": 0,
+     "mean_excess": null
+    }
+   },
+   "fit": {
+    "bets": 50,
+    "bets_per_week": 0.64,
+    "weeks_with_bets": 31,
+    "win_rate": 0.68,
+    "mean_ret": 0.35303,
+    "mean_excess": 0.35291,
+    "mean_tbill": 0.000116,
+    "mean_cost": 0.5221,
+    "median_gap_pts": 8.47,
+    "yes_share": 0.54,
+    "median_capacity_usd": 678.28,
+    "total_capacity_usd": 96588.0,
+    "ci90": [
+     0.1239,
+     0.58187
+    ],
+    "P_boot": 0.0059,
+    "null_mean_excess": 0.05301,
+    "P_null": 0.0328
+   },
+   "test": {
+    "bets": 11,
+    "bets_per_week": 0.5,
+    "weeks_with_bets": 8,
+    "win_rate": 0.6364,
+    "mean_ret": 0.17557,
+    "mean_excess": 0.17546,
+    "mean_tbill": 0.000108,
+    "mean_cost": 0.5439,
+    "median_gap_pts": 8.49,
+    "yes_share": 0.727,
+    "median_capacity_usd": 199.0,
+    "total_capacity_usd": 8172.0,
+    "ci90": [
+     -0.26423,
+     0.64508
+    ],
+    "P_boot": 0.2621,
+    "null_mean_excess": -0.02167,
+    "P_null": 0.2697
+   },
+   "account_2000": 2089.14,
+   "account_700": 742.34,
+   "passes": false
+  },
+  "V2 weekly horizon": {
+   "X": 1,
+   "test_grid": {
+    "1": {
+     "bets": 77,
+     "mean_excess": 1.77526
+    },
+    "2": {
+     "bets": 41,
+     "mean_excess": 0.40021
+    },
+    "3": {
+     "bets": 21,
+     "mean_excess": -0.3098
+    },
+    "4": {
+     "bets": 12,
+     "mean_excess": -0.57734
+    },
+    "5": {
+     "bets": 6,
+     "mean_excess": -0.52235
+    },
+    "7": {
+     "bets": 3,
+     "mean_excess": -0.4651
+    },
+    "10": {
+     "bets": 0,
+     "mean_excess": null
+    },
+    "15": {
+     "bets": 0,
+     "mean_excess": null
+    },
+    "20": {
+     "bets": 0,
+     "mean_excess": null
+    }
+   },
+   "fit": {
+    "bets": 216,
+    "bets_per_week": 2.77,
+    "weeks_with_bets": 55,
+    "win_rate": 0.5046,
+    "mean_ret": 0.88939,
+    "mean_excess": 0.88877,
+    "mean_tbill": 0.000627,
+    "mean_cost": 0.474,
+    "median_gap_pts": 1.88,
+    "yes_share": 0.454,
+    "median_capacity_usd": 15.8,
+    "total_capacity_usd": 25596.0,
+    "ci90": [
+     -0.02782,
+     1.90235
+    ],
+    "P_boot": 0.0589,
+    "null_mean_excess": 0.68597,
+    "P_null": 0.08
+   },
+   "test": {
+    "bets": 77,
+    "bets_per_week": 3.52,
+    "weeks_with_bets": 18,
+    "win_rate": 0.4935,
+    "mean_ret": 1.77593,
+    "mean_excess": 1.77526,
+    "mean_tbill": 0.000665,
+    "mean_cost": 0.5269,
+    "median_gap_pts": 2.16,
+    "yes_share": 0.675,
+    "median_capacity_usd": 12.38,
+    "total_capacity_usd": 8909.0,
+    "ci90": [
+     -0.30839,
+     4.13374
+    ],
+    "P_boot": 0.1221,
+    "null_mean_excess": 0.86708,
+    "P_null": 0.1057
+   },
+   "account_2000": 1689.5,
+   "account_700": 486.95,
+   "passes": false
+  },
+  "V3 near the money": {
+   "X": 7,
+   "test_grid": {
+    "1": {
+     "bets": 159,
+     "mean_excess": 0.10121
+    },
+    "2": {
+     "bets": 116,
+     "mean_excess": 0.05821
+    },
+    "3": {
+     "bets": 82,
+     "mean_excess": -0.00911
+    },
+    "4": {
+     "bets": 58,
+     "mean_excess": -0.03943
+    },
+    "5": {
+     "bets": 31,
+     "mean_excess": 0.2223
+    },
+    "7": {
+     "bets": 10,
+     "mean_excess": 0.17582
+    },
+    "10": {
+     "bets": 3,
+     "mean_excess": -1.00011
+    },
+    "15": {
+     "bets": 1,
+     "mean_excess": -1.00012
+    },
+    "20": {
+     "bets": 0,
+     "mean_excess": null
+    }
+   },
+   "fit": {
+    "bets": 43,
+    "bets_per_week": 0.55,
+    "weeks_with_bets": 29,
+    "win_rate": 0.6744,
+    "mean_ret": 0.42161,
+    "mean_excess": 0.42149,
+    "mean_tbill": 0.000117,
+    "mean_cost": 0.4823,
+    "median_gap_pts": 8.51,
+    "yes_share": 0.581,
+    "median_capacity_usd": 684.99,
+    "total_capacity_usd": 85610.0,
+    "ci90": [
+     0.17229,
+     0.66318
+    ],
+    "P_boot": 0.0035,
+    "null_mean_excess": 0.02916,
+    "P_null": 0.0063
+   },
+   "test": {
+    "bets": 10,
+    "bets_per_week": 0.46,
+    "weeks_with_bets": 8,
+    "win_rate": 0.6,
+    "mean_ret": 0.17593,
+    "mean_excess": 0.17582,
+    "mean_tbill": 0.000107,
+    "mean_cost": 0.513,
+    "median_gap_pts": 8.66,
+    "yes_share": 0.8,
+    "median_capacity_usd": 162.68,
+    "total_capacity_usd": 2077.0,
+    "ci90": [
+     -0.32548,
+     0.66416
+    ],
+    "P_boot": 0.2889,
+    "null_mean_excess": 0.01831,
+    "P_null": 0.3465
+   },
+   "account_2000": 2070.73,
+   "account_700": 736.05,
+   "passes": false
+  },
+  "V4 fixed 5 points": {
+   "X": 5,
+   "test_grid": {
+    "5": {
+     "bets": 39,
+     "mean_excess": 0.16652
+    }
+   },
+   "fit": {
+    "bets": 130,
+    "bets_per_week": 1.67,
+    "weeks_with_bets": 55,
+    "win_rate": 0.6231,
+    "mean_ret": 0.15874,
+    "mean_excess": 0.15862,
+    "mean_tbill": 0.000114,
+    "mean_cost": 0.5528,
+    "median_gap_pts": 6.64,
+    "yes_share": 0.577,
+    "median_capacity_usd": 607.91,
+    "total_capacity_usd": 198261.0,
+    "ci90": [
+     -0.01189,
+     0.32177
+    ],
+    "P_boot": 0.0625,
+    "null_mean_excess": 0.03399,
+    "P_null": 0.1118
+   },
+   "test": {
+    "bets": 39,
+    "bets_per_week": 1.78,
+    "weeks_with_bets": 16,
+    "win_rate": 0.6154,
+    "mean_ret": 0.16663,
+    "mean_excess": 0.16652,
+    "mean_tbill": 0.000108,
+    "mean_cost": 0.5181,
+    "median_gap_pts": 6.45,
+    "yes_share": 0.641,
+    "median_capacity_usd": 200.0,
+    "total_capacity_usd": 22801.0,
+    "ci90": [
+     -0.08622,
+     0.46006
+    ],
+    "P_boot": 0.1368,
+    "null_mean_excess": -0.04112,
+    "P_null": 0.108
+   },
+   "account_2000": 2663.64,
+   "account_700": 928.11,
+   "passes": false
+  },
+  "V5 the reverse": {
+   "X": 3,
+   "test_grid": {
+    "1": {
+     "bets": 310,
+     "mean_excess": 0.13309
+    },
+    "2": {
+     "bets": 208,
+     "mean_excess": 0.15377
+    },
+    "3": {
+     "bets": 123,
+     "mean_excess": 0.26007
+    },
+    "4": {
+     "bets": 74,
+     "mean_excess": 0.26475
+    },
+    "5": {
+     "bets": 38,
+     "mean_excess": -0.2237
+    },
+    "7": {
+     "bets": 11,
+     "mean_excess": -0.22111
+    },
+    "10": {
+     "bets": 3,
+     "mean_excess": 1.1794
+    },
+    "15": {
+     "bets": 1,
+     "mean_excess": 0.84326
+    },
+    "20": {
+     "bets": 0,
+     "mean_excess": null
+    }
+   },
+   "fit": {
+    "bets": 316,
+    "bets_per_week": 4.05,
+    "weeks_with_bets": 70,
+    "win_rate": 0.4146,
+    "mean_ret": -0.00069,
+    "mean_excess": -0.0008,
+    "mean_tbill": 0.000113,
+    "mean_cost": 0.4098,
+    "median_gap_pts": -4.57,
+    "yes_share": 0.446,
+    "median_capacity_usd": 444.83,
+    "total_capacity_usd": 287155.0,
+    "ci90": [
+     -0.15198,
+     0.15762
+    ],
+    "P_boot": 0.5083,
+    "null_mean_excess": -0.00803,
+    "P_null": 0.4574
+   },
+   "test": {
+    "bets": 123,
+    "bets_per_week": 5.63,
+    "weeks_with_bets": 22,
+    "win_rate": 0.439,
+    "mean_ret": 0.26017,
+    "mean_excess": 0.26007,
+    "mean_tbill": 0.000108,
+    "mean_cost": 0.3877,
+    "median_gap_pts": -4.24,
+    "yes_share": 0.293,
+    "median_capacity_usd": 96.25,
+    "total_capacity_usd": 50480.0,
+    "ci90": [
+     -0.02284,
+     0.56202
+    ],
+    "P_boot": 0.0682,
+    "null_mean_excess": 0.08525,
+    "P_null": 0.0733
+   },
+   "account_2000": 3637.61,
+   "account_700": 1364.03,
+   "passes": false
+  }
+ },
+ "calibration": {
+  "daily_fit": {
+   "n": 1604,
+   "brier_market": 0.15693,
+   "brier_options": 0.15751,
+   "logloss_market": 0.4716,
+   "logloss_options": 0.4725,
+   "share_boot_options_better": 0.2152,
+   "brier_diff_ci90": [
+    -0.00182,
+    0.00062
+   ],
+   "abs_gap_pts": {
+    "median": 1.77,
+    "p75": 3.02,
+    "p90": 4.74,
+    "share_gt2": 0.443,
+    "share_gt5": 0.091,
+    "share_gt10": 0.004
+   },
+   "mean_options_minus_market_pts": 0.13,
+   "table": [
+    {
+     "source": "market",
+     "bin": "0.00-0.05",
+     "n": 83,
+     "mean_prob": 0.0331,
+     "won": 0.0361
+    },
+    {
+     "source": "market",
+     "bin": "0.05-0.15",
+     "n": 200,
+     "mean_prob": 0.0887,
+     "won": 0.06
+    },
+    {
+     "source": "market",
+     "bin": "0.15-0.25",
+     "n": 90,
+     "mean_prob": 0.1993,
+     "won": 0.1667
+    },
+    {
+     "source": "market",
+     "bin": "0.25-0.35",
+     "n": 93,
+     "mean_prob": 0.3022,
+     "won": 0.3118
+    },
+    {
+     "source": "market",
+     "bin": "0.35-0.45",
+     "n": 163,
+     "mean_prob": 0.4067,
+     "won": 0.3374
+    },
+    {
+     "source": "market",
+     "bin": "0.45-0.55",
+     "n": 291,
+     "mean_prob": 0.4997,
+     "won": 0.4983
+    },
+    {
+     "source": "market",
+     "bin": "0.55-0.65",
+     "n": 177,
+     "mean_prob": 0.5908,
+     "won": 0.6215
+    },
+    {
+     "source": "market",
+     "bin": "0.65-0.75",
+     "n": 76,
+     "mean_prob": 0.6997,
+     "won": 0.6447
+    },
+    {
+     "source": "market",
+     "bin": "0.75-0.85",
+     "n": 95,
+     "mean_prob": 0.8008,
+     "won": 0.7579
+    },
+    {
+     "source": "market",
+     "bin": "0.85-0.95",
+     "n": 180,
+     "mean_prob": 0.9052,
+     "won": 0.9
+    },
+    {
+     "source": "market",
+     "bin": "0.95-1.00",
+     "n": 156,
+     "mean_prob": 0.9707,
+     "won": 0.9808
+    },
+    {
+     "source": "options",
+     "bin": "0.00-0.05",
+     "n": 125,
+     "mean_prob": 0.0327,
+     "won": 0.04
+    },
+    {
+     "source": "options",
+     "bin": "0.05-0.15",
+     "n": 174,
+     "mean_prob": 0.0874,
+     "won": 0.0805
+    },
+    {
+     "source": "options",
+     "bin": "0.15-0.25",
+     "n": 83,
+     "mean_prob": 0.1975,
+     "won": 0.1566
+    },
+    {
+     "source": "options",
+     "bin": "0.25-0.35",
+     "n": 93,
+     "mean_prob": 0.3022,
+     "won": 0.3011
+    },
+    {
+     "source": "options",
+     "bin": "0.35-0.45",
+     "n": 150,
+     "mean_prob": 0.4071,
+     "won": 0.4
+    },
+    {
+     "source": "options",
+     "bin": "0.45-0.55",
+     "n": 277,
+     "mean_prob": 0.4999,
+     "won": 0.4657
+    },
+    {
+     "source": "options",
+     "bin": "0.55-0.65",
+     "n": 170,
+     "mean_prob": 0.594,
+     "won": 0.5941
+    },
+    {
+     "source": "options",
+     "bin": "0.65-0.75",
+     "n": 90,
+     "mean_prob": 0.6959,
+     "won": 0.6667
+    },
+    {
+     "source": "options",
+     "bin": "0.75-0.85",
+     "n": 92,
+     "mean_prob": 0.805,
+     "won": 0.7826
+    },
+    {
+     "source": "options",
+     "bin": "0.85-0.95",
+     "n": 194,
+     "mean_prob": 0.9108,
+     "won": 0.8814
+    },
+    {
+     "source": "options",
+     "bin": "0.95-1.00",
+     "n": 156,
+     "mean_prob": 0.9672,
+     "won": 0.9744
+    }
+   ]
+  },
+  "daily_test": {
+   "n": 551,
+   "brier_market": 0.1616,
+   "brier_options": 0.16214,
+   "logloss_market": 0.4853,
+   "logloss_options": 0.4909,
+   "share_boot_options_better": 0.3619,
+   "brier_diff_ci90": [
+    -0.00272,
+    0.00147
+   ],
+   "abs_gap_pts": {
+    "median": 1.84,
+    "p75": 3.16,
+    "p90": 4.6,
+    "share_gt2": 0.474,
+    "share_gt5": 0.08,
+    "share_gt10": 0.004
+   },
+   "mean_options_minus_market_pts": 0.48,
+   "table": [
+    {
+     "source": "market",
+     "bin": "0.00-0.05",
+     "n": 30,
+     "mean_prob": 0.0339,
+     "won": 0.0667
+    },
+    {
+     "source": "market",
+     "bin": "0.05-0.15",
+     "n": 78,
+     "mean_prob": 0.0968,
+     "won": 0.1154
+    },
+    {
+     "source": "market",
+     "bin": "0.15-0.25",
+     "n": 21,
+     "mean_prob": 0.1978,
+     "won": 0.0952
+    },
+    {
+     "source": "market",
+     "bin": "0.25-0.35",
+     "n": 27,
+     "mean_prob": 0.2959,
+     "won": 0.3333
+    },
+    {
+     "source": "market",
+     "bin": "0.35-0.45",
+     "n": 49,
+     "mean_prob": 0.4094,
+     "won": 0.3878
+    },
+    {
+     "source": "market",
+     "bin": "0.45-0.55",
+     "n": 105,
+     "mean_prob": 0.4972,
+     "won": 0.581
+    },
+    {
+     "source": "market",
+     "bin": "0.55-0.65",
+     "n": 58,
+     "mean_prob": 0.5943,
+     "won": 0.569
+    },
+    {
+     "source": "market",
+     "bin": "0.65-0.75",
+     "n": 27,
+     "mean_prob": 0.6996,
+     "won": 0.5556
+    },
+    {
+     "source": "market",
+     "bin": "0.75-0.85",
+     "n": 30,
+     "mean_prob": 0.8038,
+     "won": 0.8
+    },
+    {
+     "source": "market",
+     "bin": "0.85-0.95",
+     "n": 67,
+     "mean_prob": 0.9134,
+     "won": 0.9104
+    },
+    {
+     "source": "market",
+     "bin": "0.95-1.00",
+     "n": 59,
+     "mean_prob": 0.9684,
+     "won": 0.9661
+    },
+    {
+     "source": "options",
+     "bin": "0.00-0.05",
+     "n": 45,
+     "mean_prob": 0.0321,
+     "won": 0.0444
+    },
+    {
+     "source": "options",
+     "bin": "0.05-0.15",
+     "n": 66,
+     "mean_prob": 0.0898,
+     "won": 0.1515
+    },
+    {
+     "source": "options",
+     "bin": "0.15-0.25",
+     "n": 19,
+     "mean_prob": 0.1934,
+     "won": 0.1579
+    },
+    {
+     "source": "options",
+     "bin": "0.25-0.35",
+     "n": 28,
+     "mean_prob": 0.2943,
+     "won": 0.2857
+    },
+    {
+     "source": "options",
+     "bin": "0.35-0.45",
+     "n": 44,
+     "mean_prob": 0.4124,
+     "won": 0.3864
+    },
+    {
+     "source": "options",
+     "bin": "0.45-0.55",
+     "n": 94,
+     "mean_prob": 0.4993,
+     "won": 0.5426
+    },
+    {
+     "source": "options",
+     "bin": "0.55-0.65",
+     "n": 63,
+     "mean_prob": 0.5898,
+     "won": 0.619
+    },
+    {
+     "source": "options",
+     "bin": "0.65-0.75",
+     "n": 29,
+     "mean_prob": 0.7003,
+     "won": 0.4828
+    },
+    {
+     "source": "options",
+     "bin": "0.75-0.85",
+     "n": 28,
+     "mean_prob": 0.8004,
+     "won": 0.8214
+    },
+    {
+     "source": "options",
+     "bin": "0.85-0.95",
+     "n": 60,
+     "mean_prob": 0.9112,
+     "won": 0.8833
+    },
+    {
+     "source": "options",
+     "bin": "0.95-1.00",
+     "n": 75,
+     "mean_prob": 0.9669,
+     "won": 0.96
+    }
+   ]
+  },
+  "weekly_fit": {
+   "n": 1027,
+   "brier_market": 0.13922,
+   "brier_options": 0.13877,
+   "logloss_market": 0.4356,
+   "logloss_options": 0.4315,
+   "share_boot_options_better": 0.7368,
+   "brier_diff_ci90": [
+    -0.00069,
+    0.00167
+   ],
+   "abs_gap_pts": {
+    "median": 1.36,
+    "p75": 2.28,
+    "p90": 3.42,
+    "share_gt2": 0.322,
+    "share_gt5": 0.021,
+    "share_gt10": 0.0
+   },
+   "mean_options_minus_market_pts": -0.18,
+   "table": [
+    {
+     "source": "market",
+     "bin": "0.00-0.05",
+     "n": 39,
+     "mean_prob": 0.0369,
+     "won": 0.0
+    },
+    {
+     "source": "market",
+     "bin": "0.05-0.15",
+     "n": 131,
+     "mean_prob": 0.0963,
+     "won": 0.0305
+    },
+    {
+     "source": "market",
+     "bin": "0.15-0.25",
+     "n": 88,
+     "mean_prob": 0.1946,
+     "won": 0.125
+    },
+    {
+     "source": "market",
+     "bin": "0.25-0.35",
+     "n": 85,
+     "mean_prob": 0.2968,
+     "won": 0.1412
+    },
+    {
+     "source": "market",
+     "bin": "0.35-0.45",
+     "n": 69,
+     "mean_prob": 0.402,
+     "won": 0.3043
+    },
+    {
+     "source": "market",
+     "bin": "0.45-0.55",
+     "n": 72,
+     "mean_prob": 0.4995,
+     "won": 0.3889
+    },
+    {
+     "source": "market",
+     "bin": "0.55-0.65",
+     "n": 76,
+     "mean_prob": 0.5986,
+     "won": 0.5526
+    },
+    {
+     "source": "market",
+     "bin": "0.65-0.75",
+     "n": 74,
+     "mean_prob": 0.6959,
+     "won": 0.5811
+    },
+    {
+     "source": "market",
+     "bin": "0.75-0.85",
+     "n": 87,
+     "mean_prob": 0.8016,
+     "won": 0.7701
+    },
+    {
+     "source": "market",
+     "bin": "0.85-0.95",
+     "n": 175,
+     "mean_prob": 0.9046,
+     "won": 0.84
+    },
+    {
+     "source": "market",
+     "bin": "0.95-1.00",
+     "n": 131,
+     "mean_prob": 0.9688,
+     "won": 0.9542
+    },
+    {
+     "source": "options",
+     "bin": "0.00-0.05",
+     "n": 56,
+     "mean_prob": 0.0345,
+     "won": 0.0
+    },
+    {
+     "source": "options",
+     "bin": "0.05-0.15",
+     "n": 114,
+     "mean_prob": 0.0979,
+     "won": 0.0351
+    },
+    {
+     "source": "options",
+     "bin": "0.15-0.25",
+     "n": 100,
+     "mean_prob": 0.1969,
+     "won": 0.11
+    },
+    {
+     "source": "options",
+     "bin": "0.25-0.35",
+     "n": 77,
+     "mean_prob": 0.3073,
+     "won": 0.1818
+    },
+    {
+     "source": "options",
+     "bin": "0.35-0.45",
+     "n": 61,
+     "mean_prob": 0.4069,
+     "won": 0.2787
+    },
+    {
+     "source": "options",
+     "bin": "0.45-0.55",
+     "n": 75,
+     "mean_prob": 0.5001,
+     "won": 0.4
+    },
+    {
+     "source": "options",
+     "bin": "0.55-0.65",
+     "n": 71,
+     "mean_prob": 0.6024,
+     "won": 0.5493
+    },
+    {
+     "source": "options",
+     "bin": "0.65-0.75",
+     "n": 77,
+     "mean_prob": 0.6963,
+     "won": 0.5584
+    },
+    {
+     "source": "options",
+     "bin": "0.75-0.85",
+     "n": 98,
+     "mean_prob": 0.8045,
+     "won": 0.7857
+    },
+    {
+     "source": "options",
+     "bin": "0.85-0.95",
+     "n": 196,
+     "mean_prob": 0.9068,
+     "won": 0.8469
+    },
+    {
+     "source": "options",
+     "bin": "0.95-1.00",
+     "n": 102,
+     "mean_prob": 0.9652,
+     "won": 0.9706
+    }
+   ]
+  },
+  "weekly_test": {
+   "n": 301,
+   "brier_market": 0.12702,
+   "brier_options": 0.12895,
+   "logloss_market": 0.4262,
+   "logloss_options": 0.4261,
+   "share_boot_options_better": 0.069,
+   "brier_diff_ci90": [
+    -0.00421,
+    0.00019
+   ],
+   "abs_gap_pts": {
+    "median": 1.35,
+    "p75": 2.44,
+    "p90": 3.76,
+    "share_gt2": 0.336,
+    "share_gt5": 0.03,
+    "share_gt10": 0.0
+   },
+   "mean_options_minus_market_pts": 0.24,
+   "table": [
+    {
+     "source": "market",
+     "bin": "0.00-0.05",
+     "n": 15,
+     "mean_prob": 0.034,
+     "won": 0.0667
+    },
+    {
+     "source": "market",
+     "bin": "0.05-0.15",
+     "n": 37,
+     "mean_prob": 0.0931,
+     "won": 0.0811
+    },
+    {
+     "source": "market",
+     "bin": "0.15-0.25",
+     "n": 19,
+     "mean_prob": 0.1864,
+     "won": 0.1579
+    },
+    {
+     "source": "market",
+     "bin": "0.25-0.35",
+     "n": 14,
+     "mean_prob": 0.2945,
+     "won": 0.2857
+    },
+    {
+     "source": "market",
+     "bin": "0.35-0.45",
+     "n": 9,
+     "mean_prob": 0.4072,
+     "won": 0.4444
+    },
+    {
+     "source": "market",
+     "bin": "0.45-0.55",
+     "n": 20,
+     "mean_prob": 0.4919,
+     "won": 0.55
+    },
+    {
+     "source": "market",
+     "bin": "0.55-0.65",
+     "n": 24,
+     "mean_prob": 0.5911,
+     "won": 0.5833
+    },
+    {
+     "source": "market",
+     "bin": "0.65-0.75",
+     "n": 22,
+     "mean_prob": 0.7017,
+     "won": 0.7727
+    },
+    {
+     "source": "market",
+     "bin": "0.75-0.85",
+     "n": 24,
+     "mean_prob": 0.7934,
+     "won": 0.9167
+    },
+    {
+     "source": "market",
+     "bin": "0.85-0.95",
+     "n": 46,
+     "mean_prob": 0.9122,
+     "won": 0.913
+    },
+    {
+     "source": "market",
+     "bin": "0.95-1.00",
+     "n": 71,
+     "mean_prob": 0.9716,
+     "won": 0.9014
+    },
+    {
+     "source": "options",
+     "bin": "0.00-0.05",
+     "n": 25,
+     "mean_prob": 0.0338,
+     "won": 0.08
+    },
+    {
+     "source": "options",
+     "bin": "0.05-0.15",
+     "n": 30,
+     "mean_prob": 0.1029,
+     "won": 0.1
+    },
+    {
+     "source": "options",
+     "bin": "0.15-0.25",
+     "n": 17,
+     "mean_prob": 0.2045,
+     "won": 0.1176
+    },
+    {
+     "source": "options",
+     "bin": "0.25-0.35",
+     "n": 12,
+     "mean_prob": 0.2949,
+     "won": 0.3333
+    },
+    {
+     "source": "options",
+     "bin": "0.35-0.45",
+     "n": 7,
+     "mean_prob": 0.3956,
+     "won": 0.4286
+    },
+    {
+     "source": "options",
+     "bin": "0.45-0.55",
+     "n": 21,
+     "mean_prob": 0.4989,
+     "won": 0.5238
+    },
+    {
+     "source": "options",
+     "bin": "0.55-0.65",
+     "n": 21,
+     "mean_prob": 0.6018,
+     "won": 0.5238
+    },
+    {
+     "source": "options",
+     "bin": "0.65-0.75",
+     "n": 25,
+     "mean_prob": 0.705,
+     "won": 0.76
+    },
+    {
+     "source": "options",
+     "bin": "0.75-0.85",
+     "n": 24,
+     "mean_prob": 0.7973,
+     "won": 0.9167
+    },
+    {
+     "source": "options",
+     "bin": "0.85-0.95",
+     "n": 60,
+     "mean_prob": 0.9148,
+     "won": 0.9
+    },
+    {
+     "source": "options",
+     "bin": "0.95-1.00",
+     "n": 59,
+     "mean_prob": 0.966,
+     "won": 0.9153
+    }
+   ]
+  }
+ },
+ "persistence": {
+  "fit": {
+   "n": 130,
+   "threshold_pts": 5,
+   "median_gap_t0": 6.64,
+   "priced_1h": 129,
+   "median_gap_1h": 1.59,
+   "still_above_1h": 21,
+   "priced_4h": 123,
+   "median_gap_4h": 0.14,
+   "still_above_4h": 11,
+   "not_priced_1h": 1,
+   "not_priced_4h": 7
+  },
+  "test": {
+   "n": 39,
+   "threshold_pts": 5,
+   "median_gap_t0": 6.45,
+   "priced_1h": 38,
+   "median_gap_1h": 1.11,
+   "still_above_1h": 5,
+   "priced_4h": 38,
+   "median_gap_4h": 0.48,
+   "still_above_4h": 5,
+   "not_priced_1h": 1,
+   "not_priced_4h": 1
+  }
+ },
+ "kalshi": {
+  "obs": 300,
+  "with_outcome": 300,
+  "V1 rule, X frozen": {
+   "bets": 7,
+   "bets_per_week": 0.32,
+   "weeks_with_bets": 3,
+   "win_rate": 0.4286,
+   "mean_ret": -0.29165,
+   "mean_excess": -0.29176,
+   "mean_tbill": 0.000109,
+   "mean_cost": 0.341,
+   "median_gap_pts": 7.53,
+   "yes_share": 0.714,
+   "median_capacity_usd": 0.0,
+   "total_capacity_usd": 0.0,
+   "ci90": [
+    -1.00011,
+    0.41659
+   ],
+   "P_boot": 0.7378,
+   "null_mean_excess": -0.31773,
+   "P_null": 0.4747,
+   "X": 7,
+   "account_2000": 2000.0
+  },
+  "X = 5": {
+   "bets": 15,
+   "bets_per_week": 0.69,
+   "weeks_with_bets": 4,
+   "win_rate": 0.4667,
+   "mean_ret": 0.21192,
+   "mean_excess": 0.21181,
+   "mean_tbill": 0.000109,
+   "mean_cost": 0.3645,
+   "median_gap_pts": 6.61,
+   "yes_share": 0.667,
+   "median_capacity_usd": 0.0,
+   "total_capacity_usd": 0.0,
+   "ci90": [
+    -0.58832,
+    1.00024
+   ],
+   "P_boot": 0.2903,
+   "null_mean_excess": -0.07978,
+   "P_null": 0.2426,
+   "X": 5,
+   "account_2000": 2000.0
+  },
+  "calibration": {
+   "n": 300,
+   "brier_market": 0.19713,
+   "brier_options": 0.19678,
+   "logloss_market": 0.5798,
+   "logloss_options": 0.5781,
+   "share_boot_options_better": 0.5353,
+   "brier_diff_ci90": [
+    -0.00354,
+    0.00505
+   ],
+   "abs_gap_pts": {
+    "median": 2.39,
+    "p75": 3.95,
+    "p90": 5.56,
+    "share_gt2": 0.577,
+    "share_gt5": 0.137,
+    "share_gt10": 0.0
+   },
+   "mean_options_minus_market_pts": 1.22,
+   "table": [
+    {
+     "source": "market",
+     "bin": "0.05-0.15",
+     "n": 6,
+     "mean_prob": 0.1167,
+     "won": 0.1667
+    },
+    {
+     "source": "market",
+     "bin": "0.15-0.25",
+     "n": 50,
+     "mean_prob": 0.2048,
+     "won": 0.06
+    },
+    {
+     "source": "market",
+     "bin": "0.25-0.35",
+     "n": 38,
+     "mean_prob": 0.3129,
+     "won": 0.3421
+    },
+    {
+     "source": "market",
+     "bin": "0.35-0.45",
+     "n": 35,
+     "mean_prob": 0.3887,
+     "won": 0.2857
+    },
+    {
+     "source": "market",
+     "bin": "0.45-0.55",
+     "n": 50,
+     "mean_prob": 0.4976,
+     "won": 0.44
+    },
+    {
+     "source": "market",
+     "bin": "0.55-0.65",
+     "n": 43,
+     "mean_prob": 0.613,
+     "won": 0.6047
+    },
+    {
+     "source": "market",
+     "bin": "0.65-0.75",
+     "n": 28,
+     "mean_prob": 0.7027,
+     "won": 0.6786
+    },
+    {
+     "source": "market",
+     "bin": "0.75-0.85",
+     "n": 46,
+     "mean_prob": 0.7884,
+     "won": 0.7609
+    },
+    {
+     "source": "market",
+     "bin": "0.85-0.95",
+     "n": 4,
+     "mean_prob": 0.8875,
+     "won": 0.5
+    },
+    {
+     "source": "options",
+     "bin": "0.05-0.15",
+     "n": 3,
+     "mean_prob": 0.1227,
+     "won": 0.0
+    },
+    {
+     "source": "options",
+     "bin": "0.15-0.25",
+     "n": 54,
+     "mean_prob": 0.1971,
+     "won": 0.0741
+    },
+    {
+     "source": "options",
+     "bin": "0.25-0.35",
+     "n": 34,
+     "mean_prob": 0.3147,
+     "won": 0.2941
+    },
+    {
+     "source": "options",
+     "bin": "0.35-0.45",
+     "n": 35,
+     "mean_prob": 0.3913,
+     "won": 0.3143
+    },
+    {
+     "source": "options",
+     "bin": "0.45-0.55",
+     "n": 48,
+     "mean_prob": 0.5049,
+     "won": 0.4583
+    },
+    {
+     "source": "options",
+     "bin": "0.55-0.65",
+     "n": 31,
+     "mean_prob": 0.6156,
+     "won": 0.5484
+    },
+    {
+     "source": "options",
+     "bin": "0.65-0.75",
+     "n": 36,
+     "mean_prob": 0.6836,
+     "won": 0.6111
+    },
+    {
+     "source": "options",
+     "bin": "0.75-0.85",
+     "n": 55,
+     "mean_prob": 0.8008,
+     "won": 0.7636
+    },
+    {
+     "source": "options",
+     "bin": "0.85-0.95",
+     "n": 4,
+     "mean_prob": 0.8606,
+     "won": 0.75
+    }
+   ]
+  }
+ }
+}
