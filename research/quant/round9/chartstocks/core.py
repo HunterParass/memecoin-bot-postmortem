@@ -360,11 +360,12 @@ def normalized_returns(P, d_lo, d_hi):
     ok &= rows[:, None]
     ok[:, P.is_etf] = False
     x = np.where(ok, lr, np.nan)
-    with np.errstate(invalid='ignore'):
-        m = np.nanmean(x, 0)
-        s = np.nanstd(x, 0)
+    few = np.sum(ok, 0) < 60          # stocks with under 60 member days in the period are left out
+    m = np.full(P.N, np.nan)
+    s = np.full(P.N, np.nan)
+    m[~few] = np.nanmean(x[:, ~few], 0)
+    s[~few] = np.nanstd(x[:, ~few], 0)
     z = (x - m) / s
-    z[:, (np.sum(ok, 0) < 60)] = np.nan
     return z, lr, m, s
 
 
