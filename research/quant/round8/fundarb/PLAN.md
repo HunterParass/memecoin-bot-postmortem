@@ -221,3 +221,6 @@ panels in scratch; `checks.py` writes `checks.json` (commit). 4. `selftest.py` c
 
 | When (UTC) | Change | Before any of its data was read? |
 |---|---|---|
+| Dec 1, 01:53 | Record: this plan was committed at 01:53 UTC (a73d2ba), not "~02:30" as its header guessed. | - |
+| Dec 1, ~01:58 | Engine detail: no transfer is made for an imbalance under $5 (HL's minimum deposit) or under 1% of the slot (the legs then run slightly off 2x); after netting a day's transfers across slots, a residual under $5 is treated as a re-split of margin inside each venue (no fee). Without it the engine paid $1 to move 75 cents (self-test). | Yes: written while only made-up test data had been used; no funding, price or volume read. |
+| Dec 1, ~02:02 | **Universe (universe.json)**, from names and HL volumes only: 174 shared candidates after removing 33 memecoin names and 2 pegged tokens; 33 lacked BN funding files for Jul-Oct 2025, 17 did not trade on HL every ranking day. **Top 10 by HL notional volume, Jul 3 - Sep 30, 2025: ETH, BTC, SOL, HYPE, XRP, ENA, SUI, LINK, AVAX, AAVE** (next: BNB, CRV, ADA, WLD, LTC). HL max leverage today: BTC 40x, ETH 25x, SOL and XRP 20x, the others 10x (so HL maintenance margin 2%, 2%, 2.5%, 5%). | Yes: no funding of any coin had been read. |

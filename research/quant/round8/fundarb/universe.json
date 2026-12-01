@@ -1,0 +1,1502 @@
+{
+ "rule": "PLAN.md section 2: shared HL/BN perps, memecoins and pegged tokens excluded, traded on HL every day Jul 3 - Sep 30, 2025, BN funding files Jul-Oct 2025; top 10 by HL notional volume (base volume x close, summed over those 90 days)",
+ "top10": [
+  "ETH",
+  "BTC",
+  "SOL",
+  "HYPE",
+  "XRP",
+  "ENA",
+  "SUI",
+  "LINK",
+  "AVAX",
+  "AAVE"
+ ],
+ "core": [
+  "BTC",
+  "ETH",
+  "SOL"
+ ],
+ "ranked": [
+  {
+   "name": "ETH",
+   "binance": "ETHUSDT",
+   "hl_notional_volume_90d_usd": 351493582742,
+   "hl_max_leverage": 25,
+   "hl_sz_decimals": 4,
+   "rank": 1
+  },
+  {
+   "name": "BTC",
+   "binance": "BTCUSDT",
+   "hl_notional_volume_90d_usd": 296577584175,
+   "hl_max_leverage": 40,
+   "hl_sz_decimals": 5,
+   "rank": 2
+  },
+  {
+   "name": "SOL",
+   "binance": "SOLUSDT",
+   "hl_notional_volume_90d_usd": 94850408900,
+   "hl_max_leverage": 20,
+   "hl_sz_decimals": 2,
+   "rank": 3
+  },
+  {
+   "name": "HYPE",
+   "binance": "HYPEUSDT",
+   "hl_notional_volume_90d_usd": 57019901164,
+   "hl_max_leverage": 10,
+   "hl_sz_decimals": 2,
+   "rank": 4
+  },
+  {
+   "name": "XRP",
+   "binance": "XRPUSDT",
+   "hl_notional_volume_90d_usd": 26486139792,
+   "hl_max_leverage": 20,
+   "hl_sz_decimals": 0,
+   "rank": 5
+  },
+  {
+   "name": "ENA",
+   "binance": "ENAUSDT",
+   "hl_notional_volume_90d_usd": 11178787700,
+   "hl_max_leverage": 10,
+   "hl_sz_decimals": 0,
+   "rank": 6
+  },
+  {
+   "name": "SUI",
+   "binance": "SUIUSDT",
+   "hl_notional_volume_90d_usd": 6603217374,
+   "hl_max_leverage": 10,
+   "hl_sz_decimals": 1,
+   "rank": 7
+  },
+  {
+   "name": "LINK",
+   "binance": "LINKUSDT",
+   "hl_notional_volume_90d_usd": 5464691819,
+   "hl_max_leverage": 10,
+   "hl_sz_decimals": 1,
+   "rank": 8
+  },
+  {
+   "name": "AVAX",
+   "binance": "AVAXUSDT",
+   "hl_notional_volume_90d_usd": 3512058492,
+   "hl_max_leverage": 10,
+   "hl_sz_decimals": 2,
+   "rank": 9
+  },
+  {
+   "name": "AAVE",
+   "binance": "AAVEUSDT",
+   "hl_notional_volume_90d_usd": 3220931893,
+   "hl_max_leverage": 10,
+   "hl_sz_decimals": 2,
+   "rank": 10
+  },
+  {
+   "name": "BNB",
+   "binance": "BNBUSDT",
+   "hl_notional_volume_90d_usd": 2868127387,
+   "hl_max_leverage": 10,
+   "hl_sz_decimals": 3,
+   "rank": 11
+  },
+  {
+   "name": "CRV",
+   "binance": "CRVUSDT",
+   "hl_notional_volume_90d_usd": 2343242074,
+   "hl_max_leverage": 10,
+   "hl_sz_decimals": 1,
+   "rank": 12
+  },
+  {
+   "name": "ADA",
+   "binance": "ADAUSDT",
+   "hl_notional_volume_90d_usd": 2223054929,
+   "hl_max_leverage": 10,
+   "hl_sz_decimals": 0,
+   "rank": 13
+  },
+  {
+   "name": "WLD",
+   "binance": "WLDUSDT",
+   "hl_notional_volume_90d_usd": 2147625935,
+   "hl_max_leverage": 10,
+   "hl_sz_decimals": 1,
+   "rank": 14
+  },
+  {
+   "name": "LTC",
+   "binance": "LTCUSDT",
+   "hl_notional_volume_90d_usd": 1906906397,
+   "hl_max_leverage": 10,
+   "hl_sz_decimals": 2,
+   "rank": 15
+  },
+  {
+   "name": "ARB",
+   "binance": "ARBUSDT",
+   "hl_notional_volume_90d_usd": 1398569881,
+   "hl_max_leverage": 10,
+   "hl_sz_decimals": 1,
+   "rank": 16
+  },
+  {
+   "name": "SEI",
+   "binance": "SEIUSDT",
+   "hl_notional_volume_90d_usd": 1187247323,
+   "hl_max_leverage": 5,
+   "hl_sz_decimals": 0,
+   "rank": 17
+  },
+  {
+   "name": "LDO",
+   "binance": "LDOUSDT",
+   "hl_notional_volume_90d_usd": 1182379224,
+   "hl_max_leverage": 5,
+   "hl_sz_decimals": 1,
+   "rank": 18
+  },
+  {
+   "name": "IP",
+   "binance": "IPUSDT",
+   "hl_notional_volume_90d_usd": 947509328,
+   "hl_max_leverage": 3,
+   "hl_sz_decimals": 1,
+   "rank": 19
+  },
+  {
+   "name": "ZORA",
+   "binance": "ZORAUSDT",
+   "hl_notional_volume_90d_usd": 850804505,
+   "hl_max_leverage": 3,
+   "hl_sz_decimals": 0,
+   "rank": 20
+  },
+  {
+   "name": "ONDO",
+   "binance": "ONDOUSDT",
+   "hl_notional_volume_90d_usd": 764817400,
+   "hl_max_leverage": 10,
+   "hl_sz_decimals": 0,
+   "rank": 21
+  },
+  {
+   "name": "TON",
+   "binance": "TONUSDT",
+   "hl_notional_volume_90d_usd": 754945174,
+   "hl_max_leverage": 10,
+   "hl_sz_decimals": 1,
+   "rank": 22
+  },
+  {
+   "name": "UNI",
+   "binance": "UNIUSDT",
+   "hl_notional_volume_90d_usd": 705037188,
+   "hl_max_leverage": 10,
+   "hl_sz_decimals": 1,
+   "rank": 23
+  },
+  {
+   "name": "PENDLE",
+   "binance": "PENDLEUSDT",
+   "hl_notional_volume_90d_usd": 680882453,
+   "hl_max_leverage": 5,
+   "hl_sz_decimals": 0,
+   "rank": 24
+  },
+  {
+   "name": "TIA",
+   "binance": "TIAUSDT",
+   "hl_notional_volume_90d_usd": 538730275,
+   "hl_max_leverage": 5,
+   "hl_sz_decimals": 1,
+   "rank": 25
+  },
+  {
+   "name": "TAO",
+   "binance": "TAOUSDT",
+   "hl_notional_volume_90d_usd": 511818078,
+   "hl_max_leverage": 5,
+   "hl_sz_decimals": 3,
+   "rank": 26
+  },
+  {
+   "name": "TRX",
+   "binance": "TRXUSDT",
+   "hl_notional_volume_90d_usd": 492866300,
+   "hl_max_leverage": 10,
+   "hl_sz_decimals": 0,
+   "rank": 27
+  },
+  {
+   "name": "JUP",
+   "binance": "JUPUSDT",
+   "hl_notional_volume_90d_usd": 485298888,
+   "hl_max_leverage": 10,
+   "hl_sz_decimals": 0,
+   "rank": 28
+  },
+  {
+   "name": "BERA",
+   "binance": "BERAUSDT",
+   "hl_notional_volume_90d_usd": 466775181,
+   "hl_max_leverage": 5,
+   "hl_sz_decimals": 1,
+   "rank": 29
+  },
+  {
+   "name": "BIO",
+   "binance": "BIOUSDT",
+   "hl_notional_volume_90d_usd": 460185822,
+   "hl_max_leverage": 3,
+   "hl_sz_decimals": 0,
+   "rank": 30
+  },
+  {
+   "name": "XLM",
+   "binance": "XLMUSDT",
+   "hl_notional_volume_90d_usd": 453914921,
+   "hl_max_leverage": 5,
+   "hl_sz_decimals": 0,
+   "rank": 31
+  },
+  {
+   "name": "VIRTUAL",
+   "binance": "VIRTUALUSDT",
+   "hl_notional_volume_90d_usd": 450563962,
+   "hl_max_leverage": 5,
+   "hl_sz_decimals": 1,
+   "rank": 32
+  },
+  {
+   "name": "APT",
+   "binance": "APTUSDT",
+   "hl_notional_volume_90d_usd": 421902338,
+   "hl_max_leverage": 10,
+   "hl_sz_decimals": 2,
+   "rank": 33
+  },
+  {
+   "name": "BCH",
+   "binance": "BCHUSDT",
+   "hl_notional_volume_90d_usd": 419224095,
+   "hl_max_leverage": 10,
+   "hl_sz_decimals": 3,
+   "rank": 34
+  },
+  {
+   "name": "EIGEN",
+   "binance": "EIGENUSDT",
+   "hl_notional_volume_90d_usd": 406543516,
+   "hl_max_leverage": 5,
+   "hl_sz_decimals": 2,
+   "rank": 35
+  },
+  {
+   "name": "ETHFI",
+   "binance": "ETHFIUSDT",
+   "hl_notional_volume_90d_usd": 399399347,
+   "hl_max_leverage": 5,
+   "hl_sz_decimals": 1,
+   "rank": 36
+  },
+  {
+   "name": "NEAR",
+   "binance": "NEARUSDT",
+   "hl_notional_volume_90d_usd": 388924852,
+   "hl_max_leverage": 10,
+   "hl_sz_decimals": 1,
+   "rank": 37
+  },
+  {
+   "name": "OP",
+   "binance": "OPUSDT",
+   "hl_notional_volume_90d_usd": 379812320,
+   "hl_max_leverage": 5,
+   "hl_sz_decimals": 1,
+   "rank": 38
+  },
+  {
+   "name": "SYRUP",
+   "binance": "SYRUPUSDT",
+   "hl_notional_volume_90d_usd": 341100579,
+   "hl_max_leverage": 3,
+   "hl_sz_decimals": 0,
+   "rank": 39
+  },
+  {
+   "name": "HBAR",
+   "binance": "HBARUSDT",
+   "hl_notional_volume_90d_usd": 336193834,
+   "hl_max_leverage": 5,
+   "hl_sz_decimals": 0,
+   "rank": 40
+  },
+  {
+   "name": "INJ",
+   "binance": "INJUSDT",
+   "hl_notional_volume_90d_usd": 306797808,
+   "hl_max_leverage": 5,
+   "hl_sz_decimals": 1,
+   "rank": 41
+  },
+  {
+   "name": "HYPER",
+   "binance": "HYPERUSDT",
+   "hl_notional_volume_90d_usd": 280887673,
+   "hl_max_leverage": 3,
+   "hl_sz_decimals": 0,
+   "rank": 42
+  },
+  {
+   "name": "DOT",
+   "binance": "DOTUSDT",
+   "hl_notional_volume_90d_usd": 275663640,
+   "hl_max_leverage": 10,
+   "hl_sz_decimals": 1,
+   "rank": 43
+  },
+  {
+   "name": "PYTH",
+   "binance": "PYTHUSDT",
+   "hl_notional_volume_90d_usd": 267912382,
+   "hl_max_leverage": 5,
+   "hl_sz_decimals": 0,
+   "rank": 44
+  },
+  {
+   "name": "KAITO",
+   "binance": "KAITOUSDT",
+   "hl_notional_volume_90d_usd": 266540475,
+   "hl_max_leverage": 5,
+   "hl_sz_decimals": 0,
+   "rank": 45
+  },
+  {
+   "name": "GRASS",
+   "binance": "GRASSUSDT",
+   "hl_notional_volume_90d_usd": 246605629,
+   "hl_max_leverage": 3,
+   "hl_sz_decimals": 1,
+   "rank": 46
+  },
+  {
+   "name": "ZRO",
+   "binance": "ZROUSDT",
+   "hl_notional_volume_90d_usd": 226804291,
+   "hl_max_leverage": 5,
+   "hl_sz_decimals": 1,
+   "rank": 47
+  },
+  {
+   "name": "S",
+   "binance": "SUSDT",
+   "hl_notional_volume_90d_usd": 214292279,
+   "hl_max_leverage": 5,
+   "hl_sz_decimals": 0,
+   "rank": 48
+  },
+  {
+   "name": "CFX",
+   "binance": "CFXUSDT",
+   "hl_notional_volume_90d_usd": 198768771,
+   "hl_max_leverage": 5,
+   "hl_sz_decimals": 0,
+   "rank": 49
+  },
+  {
+   "name": "RESOLV",
+   "binance": "RESOLVUSDT",
+   "hl_notional_volume_90d_usd": 196574710,
+   "hl_max_leverage": 3,
+   "hl_sz_decimals": 0,
+   "rank": 50
+  },
+  {
+   "name": "JTO",
+   "binance": "JTOUSDT",
+   "hl_notional_volume_90d_usd": 187372206,
+   "hl_max_leverage": 5,
+   "hl_sz_decimals": 0,
+   "rank": 51
+  },
+  {
+   "name": "PROMPT",
+   "binance": "PROMPTUSDT",
+   "hl_notional_volume_90d_usd": 176661813,
+   "hl_max_leverage": 3,
+   "hl_sz_decimals": 0,
+   "rank": 52
+  },
+  {
+   "name": "MORPHO",
+   "binance": "MORPHOUSDT",
+   "hl_notional_volume_90d_usd": 174765381,
+   "hl_max_leverage": 5,
+   "hl_sz_decimals": 1,
+   "rank": 53
+  },
+  {
+   "name": "INIT",
+   "binance": "INITUSDT",
+   "hl_notional_volume_90d_usd": 163606081,
+   "hl_max_leverage": 3,
+   "hl_sz_decimals": 0,
+   "rank": 54
+  },
+  {
+   "name": "FXS",
+   "binance": "FXSUSDT",
+   "hl_notional_volume_90d_usd": 162153645,
+   "hl_max_leverage": 5,
+   "hl_sz_decimals": 1,
+   "rank": 55
+  },
+  {
+   "name": "POL",
+   "binance": "POLUSDT",
+   "hl_notional_volume_90d_usd": 149876566,
+   "hl_max_leverage": 5,
+   "hl_sz_decimals": 0,
+   "rank": 56
+  },
+  {
+   "name": "W",
+   "binance": "WUSDT",
+   "hl_notional_volume_90d_usd": 140554275,
+   "hl_max_leverage": 5,
+   "hl_sz_decimals": 1,
+   "rank": 57
+  },
+  {
+   "name": "GMX",
+   "binance": "GMXUSDT",
+   "hl_notional_volume_90d_usd": 127347119,
+   "hl_max_leverage": 3,
+   "hl_sz_decimals": 2,
+   "rank": 58
+  },
+  {
+   "name": "FET",
+   "binance": "FETUSDT",
+   "hl_notional_volume_90d_usd": 126354289,
+   "hl_max_leverage": 5,
+   "hl_sz_decimals": 0,
+   "rank": 59
+  },
+  {
+   "name": "ENS",
+   "binance": "ENSUSDT",
+   "hl_notional_volume_90d_usd": 123664143,
+   "hl_max_leverage": 5,
+   "hl_sz_decimals": 2,
+   "rank": 60
+  },
+  {
+   "name": "OM",
+   "binance": "OMUSDT",
+   "hl_notional_volume_90d_usd": 118507367,
+   "hl_max_leverage": 3,
+   "hl_sz_decimals": 1,
+   "rank": 61
+  },
+  {
+   "name": "MERL",
+   "binance": "MERLUSDT",
+   "hl_notional_volume_90d_usd": 105270777,
+   "hl_max_leverage": 3,
+   "hl_sz_decimals": 0,
+   "rank": 62
+  },
+  {
+   "name": "ORDI",
+   "binance": "ORDIUSDT",
+   "hl_notional_volume_90d_usd": 98771090,
+   "hl_max_leverage": 3,
+   "hl_sz_decimals": 2,
+   "rank": 63
+  },
+  {
+   "name": "ALGO",
+   "binance": "ALGOUSDT",
+   "hl_notional_volume_90d_usd": 93810736,
+   "hl_max_leverage": 5,
+   "hl_sz_decimals": 0,
+   "rank": 64
+  },
+  {
+   "name": "ETC",
+   "binance": "ETCUSDT",
+   "hl_notional_volume_90d_usd": 92369228,
+   "hl_max_leverage": 5,
+   "hl_sz_decimals": 2,
+   "rank": 65
+  },
+  {
+   "name": "STRK",
+   "binance": "STRKUSDT",
+   "hl_notional_volume_90d_usd": 90945807,
+   "hl_max_leverage": 5,
+   "hl_sz_decimals": 1,
+   "rank": 66
+  },
+  {
+   "name": "SOPH",
+   "binance": "SOPHUSDT",
+   "hl_notional_volume_90d_usd": 85371801,
+   "hl_max_leverage": 3,
+   "hl_sz_decimals": 0,
+   "rank": 67
+  },
+  {
+   "name": "CAKE",
+   "binance": "CAKEUSDT",
+   "hl_notional_volume_90d_usd": 82296644,
+   "hl_max_leverage": 3,
+   "hl_sz_decimals": 1,
+   "rank": 68
+  },
+  {
+   "name": "RENDER",
+   "binance": "RENDERUSDT",
+   "hl_notional_volume_90d_usd": 79668328,
+   "hl_max_leverage": 5,
+   "hl_sz_decimals": 1,
+   "rank": 69
+  },
+  {
+   "name": "ATOM",
+   "binance": "ATOMUSDT",
+   "hl_notional_volume_90d_usd": 78718605,
+   "hl_max_leverage": 5,
+   "hl_sz_decimals": 2,
+   "rank": 70
+  },
+  {
+   "name": "MOVE",
+   "binance": "MOVEUSDT",
+   "hl_notional_volume_90d_usd": 78696197,
+   "hl_max_leverage": 3,
+   "hl_sz_decimals": 0,
+   "rank": 71
+  },
+  {
+   "name": "SNX",
+   "binance": "SNXUSDT",
+   "hl_notional_volume_90d_usd": 77426484,
+   "hl_max_leverage": 3,
+   "hl_sz_decimals": 1,
+   "rank": 72
+  },
+  {
+   "name": "ZK",
+   "binance": "ZKUSDT",
+   "hl_notional_volume_90d_usd": 72617624,
+   "hl_max_leverage": 5,
+   "hl_sz_decimals": 0,
+   "rank": 73
+  },
+  {
+   "name": "SUSHI",
+   "binance": "SUSHIUSDT",
+   "hl_notional_volume_90d_usd": 67285107,
+   "hl_max_leverage": 3,
+   "hl_sz_decimals": 1,
+   "rank": 74
+  },
+  {
+   "name": "APE",
+   "binance": "APEUSDT",
+   "hl_notional_volume_90d_usd": 63903756,
+   "hl_max_leverage": 5,
+   "hl_sz_decimals": 1,
+   "rank": 75
+  },
+  {
+   "name": "STX",
+   "binance": "STXUSDT",
+   "hl_notional_volume_90d_usd": 61842891,
+   "hl_max_leverage": 5,
+   "hl_sz_decimals": 1,
+   "rank": 76
+  },
+  {
+   "name": "ME",
+   "binance": "MEUSDT",
+   "hl_notional_volume_90d_usd": 58463205,
+   "hl_max_leverage": 3,
+   "hl_sz_decimals": 1,
+   "rank": 77
+  },
+  {
+   "name": "IMX",
+   "binance": "IMXUSDT",
+   "hl_notional_volume_90d_usd": 57303110,
+   "hl_max_leverage": 5,
+   "hl_sz_decimals": 1,
+   "rank": 78
+  },
+  {
+   "name": "AR",
+   "binance": "ARUSDT",
+   "hl_notional_volume_90d_usd": 56914681,
+   "hl_max_leverage": 5,
+   "hl_sz_decimals": 2,
+   "rank": 79
+  },
+  {
+   "name": "IO",
+   "binance": "IOUSDT",
+   "hl_notional_volume_90d_usd": 56759630,
+   "hl_max_leverage": 3,
+   "hl_sz_decimals": 1,
+   "rank": 80
+  },
+  {
+   "name": "SUPER",
+   "binance": "SUPERUSDT",
+   "hl_notional_volume_90d_usd": 55328510,
+   "hl_max_leverage": 3,
+   "hl_sz_decimals": 0,
+   "rank": 81
+  },
+  {
+   "name": "NXPC",
+   "binance": "NXPCUSDT",
+   "hl_notional_volume_90d_usd": 54297627,
+   "hl_max_leverage": 3,
+   "hl_sz_decimals": 0,
+   "rank": 82
+  },
+  {
+   "name": "TRB",
+   "binance": "TRBUSDT",
+   "hl_notional_volume_90d_usd": 53020118,
+   "hl_max_leverage": 3,
+   "hl_sz_decimals": 2,
+   "rank": 83
+  },
+  {
+   "name": "BABY",
+   "binance": "BABYUSDT",
+   "hl_notional_volume_90d_usd": 52871979,
+   "hl_max_leverage": 3,
+   "hl_sz_decimals": 0,
+   "rank": 84
+  },
+  {
+   "name": "RUNE",
+   "binance": "RUNEUSDT",
+   "hl_notional_volume_90d_usd": 51177939,
+   "hl_max_leverage": 5,
+   "hl_sz_decimals": 1,
+   "rank": 85
+  },
+  {
+   "name": "FIL",
+   "binance": "FILUSDT",
+   "hl_notional_volume_90d_usd": 50237731,
+   "hl_max_leverage": 5,
+   "hl_sz_decimals": 1,
+   "rank": 86
+  },
+  {
+   "name": "MAV",
+   "binance": "MAVUSDT",
+   "hl_notional_volume_90d_usd": 47169107,
+   "hl_max_leverage": 3,
+   "hl_sz_decimals": 0,
+   "rank": 87
+  },
+  {
+   "name": "ALT",
+   "binance": "ALTUSDT",
+   "hl_notional_volume_90d_usd": 46268544,
+   "hl_max_leverage": 3,
+   "hl_sz_decimals": 0,
+   "rank": 88
+  },
+  {
+   "name": "USUAL",
+   "binance": "USUALUSDT",
+   "hl_notional_volume_90d_usd": 44878711,
+   "hl_max_leverage": 3,
+   "hl_sz_decimals": 1,
+   "rank": 89
+  },
+  {
+   "name": "KAS",
+   "binance": "KASUSDT",
+   "hl_notional_volume_90d_usd": 44148938,
+   "hl_max_leverage": 3,
+   "hl_sz_decimals": 0,
+   "rank": 90
+  },
+  {
+   "name": "NEO",
+   "binance": "NEOUSDT",
+   "hl_notional_volume_90d_usd": 43632555,
+   "hl_max_leverage": 5,
+   "hl_sz_decimals": 2,
+   "rank": 91
+  },
+  {
+   "name": "BANANA",
+   "binance": "BANANAUSDT",
+   "hl_notional_volume_90d_usd": 43386150,
+   "hl_max_leverage": 3,
+   "hl_sz_decimals": 1,
+   "rank": 92
+  },
+  {
+   "name": "COMP",
+   "binance": "COMPUSDT",
+   "hl_notional_volume_90d_usd": 42998449,
+   "hl_max_leverage": 5,
+   "hl_sz_decimals": 2,
+   "rank": 93
+  },
+  {
+   "name": "BLUR",
+   "binance": "BLURUSDT",
+   "hl_notional_volume_90d_usd": 42568605,
+   "hl_max_leverage": 3,
+   "hl_sz_decimals": 0,
+   "rank": 94
+  },
+  {
+   "name": "GALA",
+   "binance": "GALAUSDT",
+   "hl_notional_volume_90d_usd": 42199311,
+   "hl_max_leverage": 3,
+   "hl_sz_decimals": 0,
+   "rank": 95
+  },
+  {
+   "name": "DYDX",
+   "binance": "DYDXUSDT",
+   "hl_notional_volume_90d_usd": 39792672,
+   "hl_max_leverage": 5,
+   "hl_sz_decimals": 1,
+   "rank": 96
+  },
+  {
+   "name": "SAND",
+   "binance": "SANDUSDT",
+   "hl_notional_volume_90d_usd": 33341217,
+   "hl_max_leverage": 5,
+   "hl_sz_decimals": 0,
+   "rank": 97
+  },
+  {
+   "name": "ARK",
+   "binance": "ARKUSDT",
+   "hl_notional_volume_90d_usd": 32580342,
+   "hl_max_leverage": 3,
+   "hl_sz_decimals": 0,
+   "rank": 98
+  },
+  {
+   "name": "ACE",
+   "binance": "ACEUSDT",
+   "hl_notional_volume_90d_usd": 32294702,
+   "hl_max_leverage": 3,
+   "hl_sz_decimals": 2,
+   "rank": 99
+  },
+  {
+   "name": "LAYER",
+   "binance": "LAYERUSDT",
+   "hl_notional_volume_90d_usd": 31707914,
+   "hl_max_leverage": 3,
+   "hl_sz_decimals": 0,
+   "rank": 100
+  },
+  {
+   "name": "UMA",
+   "binance": "UMAUSDT",
+   "hl_notional_volume_90d_usd": 31619838,
+   "hl_max_leverage": 3,
+   "hl_sz_decimals": 1,
+   "rank": 101
+  },
+  {
+   "name": "MAVIA",
+   "binance": "MAVIAUSDT",
+   "hl_notional_volume_90d_usd": 30791168,
+   "hl_max_leverage": 3,
+   "hl_sz_decimals": 1,
+   "rank": 102
+  },
+  {
+   "name": "BIGTIME",
+   "binance": "BIGTIMEUSDT",
+   "hl_notional_volume_90d_usd": 30303960,
+   "hl_max_leverage": 3,
+   "hl_sz_decimals": 0,
+   "rank": 103
+  },
+  {
+   "name": "SAGA",
+   "binance": "SAGAUSDT",
+   "hl_notional_volume_90d_usd": 27499602,
+   "hl_max_leverage": 3,
+   "hl_sz_decimals": 1,
+   "rank": 104
+  },
+  {
+   "name": "NIL",
+   "binance": "NILUSDT",
+   "hl_notional_volume_90d_usd": 27343584,
+   "hl_max_leverage": 3,
+   "hl_sz_decimals": 0,
+   "rank": 105
+  },
+  {
+   "name": "REZ",
+   "binance": "REZUSDT",
+   "hl_notional_volume_90d_usd": 26722642,
+   "hl_max_leverage": 3,
+   "hl_sz_decimals": 0,
+   "rank": 106
+  },
+  {
+   "name": "YGG",
+   "binance": "YGGUSDT",
+   "hl_notional_volume_90d_usd": 26127117,
+   "hl_max_leverage": 3,
+   "hl_sz_decimals": 0,
+   "rank": 107
+  },
+  {
+   "name": "WCT",
+   "binance": "WCTUSDT",
+   "hl_notional_volume_90d_usd": 25883806,
+   "hl_max_leverage": 3,
+   "hl_sz_decimals": 0,
+   "rank": 108
+  },
+  {
+   "name": "ZEN",
+   "binance": "ZENUSDT",
+   "hl_notional_volume_90d_usd": 25369373,
+   "hl_max_leverage": 5,
+   "hl_sz_decimals": 2,
+   "rank": 109
+  },
+  {
+   "name": "XAI",
+   "binance": "XAIUSDT",
+   "hl_notional_volume_90d_usd": 24334368,
+   "hl_max_leverage": 3,
+   "hl_sz_decimals": 1,
+   "rank": 110
+  },
+  {
+   "name": "DYM",
+   "binance": "DYMUSDT",
+   "hl_notional_volume_90d_usd": 24035781,
+   "hl_max_leverage": 3,
+   "hl_sz_decimals": 1,
+   "rank": 111
+  },
+  {
+   "name": "BSV",
+   "binance": "BSVUSDT",
+   "hl_notional_volume_90d_usd": 23612928,
+   "hl_max_leverage": 3,
+   "hl_sz_decimals": 2,
+   "rank": 112
+  },
+  {
+   "name": "SCR",
+   "binance": "SCRUSDT",
+   "hl_notional_volume_90d_usd": 22871706,
+   "hl_max_leverage": 3,
+   "hl_sz_decimals": 1,
+   "rank": 113
+  },
+  {
+   "name": "GMT",
+   "binance": "GMTUSDT",
+   "hl_notional_volume_90d_usd": 21732135,
+   "hl_max_leverage": 3,
+   "hl_sz_decimals": 0,
+   "rank": 114
+  },
+  {
+   "name": "GAS",
+   "binance": "GASUSDT",
+   "hl_notional_volume_90d_usd": 19157846,
+   "hl_max_leverage": 3,
+   "hl_sz_decimals": 1,
+   "rank": 115
+  },
+  {
+   "name": "CELO",
+   "binance": "CELOUSDT",
+   "hl_notional_volume_90d_usd": 17830332,
+   "hl_max_leverage": 3,
+   "hl_sz_decimals": 0,
+   "rank": 116
+  },
+  {
+   "name": "RSR",
+   "binance": "RSRUSDT",
+   "hl_notional_volume_90d_usd": 16899717,
+   "hl_max_leverage": 3,
+   "hl_sz_decimals": 0,
+   "rank": 117
+  },
+  {
+   "name": "ZETA",
+   "binance": "ZETAUSDT",
+   "hl_notional_volume_90d_usd": 16755538,
+   "hl_max_leverage": 3,
+   "hl_sz_decimals": 1,
+   "rank": 118
+  },
+  {
+   "name": "MINA",
+   "binance": "MINAUSDT",
+   "hl_notional_volume_90d_usd": 16209330,
+   "hl_max_leverage": 3,
+   "hl_sz_decimals": 0,
+   "rank": 119
+  },
+  {
+   "name": "MANTA",
+   "binance": "MANTAUSDT",
+   "hl_notional_volume_90d_usd": 14164507,
+   "hl_max_leverage": 3,
+   "hl_sz_decimals": 1,
+   "rank": 120
+  },
+  {
+   "name": "TNSR",
+   "binance": "TNSRUSDT",
+   "hl_notional_volume_90d_usd": 12029418,
+   "hl_max_leverage": 3,
+   "hl_sz_decimals": 1,
+   "rank": 121
+  },
+  {
+   "name": "IOTA",
+   "binance": "IOTAUSDT",
+   "hl_notional_volume_90d_usd": 11826414,
+   "hl_max_leverage": 3,
+   "hl_sz_decimals": 0,
+   "rank": 122
+  },
+  {
+   "name": "POLYX",
+   "binance": "POLYXUSDT",
+   "hl_notional_volume_90d_usd": 8571179,
+   "hl_max_leverage": 3,
+   "hl_sz_decimals": 0,
+   "rank": 123
+  },
+  {
+   "name": "VVV",
+   "binance": "VVVUSDT",
+   "hl_notional_volume_90d_usd": 8460636,
+   "hl_max_leverage": 3,
+   "hl_sz_decimals": 2,
+   "rank": 124
+  }
+ ],
+ "skipped": [
+  {
+   "name": "DOGE",
+   "why": "memecoin (fixed list)"
+  },
+  {
+   "name": "kPEPE",
+   "why": "no Binance USD-M <NAME>USDT contract"
+  },
+  {
+   "name": "HPOS",
+   "why": "no Binance USD-M <NAME>USDT contract"
+  },
+  {
+   "name": "RLB",
+   "why": "no Binance USD-M <NAME>USDT contract"
+  },
+  {
+   "name": "UNIBOT",
+   "why": "no Binance USD-M <NAME>USDT contract"
+  },
+  {
+   "name": "kSHIB",
+   "why": "no Binance USD-M <NAME>USDT contract"
+  },
+  {
+   "name": "OX",
+   "why": "no Binance USD-M <NAME>USDT contract"
+  },
+  {
+   "name": "FRIEND",
+   "why": "no Binance USD-M <NAME>USDT contract"
+  },
+  {
+   "name": "SHIA",
+   "why": "no Binance USD-M <NAME>USDT contract"
+  },
+  {
+   "name": "CANTO",
+   "why": "no Binance USD-M <NAME>USDT contract"
+  },
+  {
+   "name": "REQ",
+   "why": "no Binance USD-M <NAME>USDT contract"
+  },
+  {
+   "name": "MEME",
+   "why": "memecoin (fixed list)"
+  },
+  {
+   "name": "kBONK",
+   "why": "no Binance USD-M <NAME>USDT contract"
+  },
+  {
+   "name": "USTC",
+   "why": "stablecoin or gold token"
+  },
+  {
+   "name": "NFTI",
+   "why": "no Binance USD-M <NAME>USDT contract"
+  },
+  {
+   "name": "kLUNC",
+   "why": "no Binance USD-M <NAME>USDT contract"
+  },
+  {
+   "name": "WIF",
+   "why": "memecoin (fixed list)"
+  },
+  {
+   "name": "PEOPLE",
+   "why": "memecoin (fixed list)"
+  },
+  {
+   "name": "PANDORA",
+   "why": "no Binance USD-M <NAME>USDT contract"
+  },
+  {
+   "name": "MYRO",
+   "why": "memecoin (fixed list)"
+  },
+  {
+   "name": "kFLOKI",
+   "why": "no Binance USD-M <NAME>USDT contract"
+  },
+  {
+   "name": "BOME",
+   "why": "memecoin (fixed list)"
+  },
+  {
+   "name": "MNT",
+   "why": "no Binance USD-M <NAME>USDT contract"
+  },
+  {
+   "name": "POPCAT",
+   "why": "memecoin (fixed list)"
+  },
+  {
+   "name": "NOT",
+   "why": "memecoin (fixed list)"
+  },
+  {
+   "name": "TURBO",
+   "why": "memecoin (fixed list)"
+  },
+  {
+   "name": "BRETT",
+   "why": "memecoin (fixed list)"
+  },
+  {
+   "name": "BLAST",
+   "why": "no Binance USD-M <NAME>USDT contract"
+  },
+  {
+   "name": "MEW",
+   "why": "memecoin (fixed list)"
+  },
+  {
+   "name": "kDOGS",
+   "why": "no Binance USD-M <NAME>USDT contract"
+  },
+  {
+   "name": "CATI",
+   "why": "memecoin (fixed list)"
+  },
+  {
+   "name": "HMSTR",
+   "why": "memecoin (fixed list)"
+  },
+  {
+   "name": "NEIROETH",
+   "why": "memecoin (fixed list)"
+  },
+  {
+   "name": "kNEIRO",
+   "why": "no Binance USD-M <NAME>USDT contract"
+  },
+  {
+   "name": "GOAT",
+   "why": "memecoin (fixed list)"
+  },
+  {
+   "name": "MOODENG",
+   "why": "memecoin (fixed list)"
+  },
+  {
+   "name": "PURR",
+   "why": "no Binance USD-M <NAME>USDT contract"
+  },
+  {
+   "name": "PNUT",
+   "why": "memecoin (fixed list)"
+  },
+  {
+   "name": "CHILLGUY",
+   "why": "memecoin (fixed list)"
+  },
+  {
+   "name": "PENGU",
+   "why": "memecoin (fixed list)"
+  },
+  {
+   "name": "FARTCOIN",
+   "why": "memecoin (fixed list)"
+  },
+  {
+   "name": "AI16Z",
+   "why": "memecoin (fixed list)"
+  },
+  {
+   "name": "AIXBT",
+   "why": "memecoin (fixed list)"
+  },
+  {
+   "name": "ZEREBRO",
+   "why": "memecoin (fixed list)"
+  },
+  {
+   "name": "GRIFFAIN",
+   "why": "memecoin (fixed list)"
+  },
+  {
+   "name": "SPX",
+   "why": "memecoin (fixed list)"
+  },
+  {
+   "name": "TRUMP",
+   "why": "memecoin (fixed list)"
+  },
+  {
+   "name": "MELANIA",
+   "why": "memecoin (fixed list)"
+  },
+  {
+   "name": "ANIME",
+   "why": "memecoin (fixed list)"
+  },
+  {
+   "name": "VINE",
+   "why": "memecoin (fixed list)"
+  },
+  {
+   "name": "JELLY",
+   "why": "no Binance USD-M <NAME>USDT contract"
+  },
+  {
+   "name": "TST",
+   "why": "memecoin (fixed list)"
+  },
+  {
+   "name": "PAXG",
+   "why": "stablecoin or gold token"
+  },
+  {
+   "name": "DOOD",
+   "why": "memecoin (fixed list)"
+  },
+  {
+   "name": "LAUNCHCOIN",
+   "why": "no Binance USD-M <NAME>USDT contract"
+  },
+  {
+   "name": "PUMP",
+   "why": "memecoin (fixed list)"
+  },
+  {
+   "name": "YZY",
+   "why": "no Binance USD-M <NAME>USDT contract"
+  },
+  {
+   "name": "APEX",
+   "why": "no Binance USD-M <NAME>USDT contract"
+  },
+  {
+   "name": "CASHCAT",
+   "why": "no Binance USD-M <NAME>USDT contract"
+  },
+  {
+   "name": "USELESS",
+   "why": "memecoin (fixed list)"
+  },
+  {
+   "name": "XTEN",
+   "why": "no Binance USD-M <NAME>USDT contract"
+  },
+  {
+   "name": "MATIC",
+   "why": "HL traded on 0 of 90 ranking days"
+  },
+  {
+   "name": "RNDR",
+   "why": "no BN funding files for all of Jul-Oct 2025"
+  },
+  {
+   "name": "FTM",
+   "why": "no BN funding files for all of Jul-Oct 2025"
+  },
+  {
+   "name": "MKR",
+   "why": "no BN funding files for all of Jul-Oct 2025"
+  },
+  {
+   "name": "CYBER",
+   "why": "HL traded on 0 of 90 ranking days"
+  },
+  {
+   "name": "BLZ",
+   "why": "no BN funding files for all of Jul-Oct 2025"
+  },
+  {
+   "name": "FTT",
+   "why": "no BN funding files for all of Jul-Oct 2025"
+  },
+  {
+   "name": "LOOM",
+   "why": "no BN funding files for all of Jul-Oct 2025"
+  },
+  {
+   "name": "OGN",
+   "why": "HL traded on 33 of 90 ranking days"
+  },
+  {
+   "name": "RDNT",
+   "why": "HL traded on 0 of 90 ranking days"
+  },
+  {
+   "name": "BNT",
+   "why": "HL traded on 0 of 90 ranking days"
+  },
+  {
+   "name": "ORBS",
+   "why": "no BN funding files for all of Jul-Oct 2025"
+  },
+  {
+   "name": "STG",
+   "why": "HL traded on 33 of 90 ranking days"
+  },
+  {
+   "name": "STRAX",
+   "why": "no BN funding files for all of Jul-Oct 2025"
+  },
+  {
+   "name": "BADGER",
+   "why": "no BN funding files for all of Jul-Oct 2025"
+  },
+  {
+   "name": "ILV",
+   "why": "HL traded on 0 of 90 ranking days"
+  },
+  {
+   "name": "NTRN",
+   "why": "HL traded on 0 of 90 ranking days"
+  },
+  {
+   "name": "PIXEL",
+   "why": "HL traded on 0 of 90 ranking days"
+  },
+  {
+   "name": "AI",
+   "why": "HL traded on 0 of 90 ranking days"
+  },
+  {
+   "name": "OMNI",
+   "why": "no BN funding files for all of Jul-Oct 2025"
+  },
+  {
+   "name": "LISTA",
+   "why": "HL traded on 0 of 90 ranking days"
+  },
+  {
+   "name": "PROVE",
+   "why": "no BN funding files for all of Jul-Oct 2025"
+  },
+  {
+   "name": "XPL",
+   "why": "no BN funding files for all of Jul-Oct 2025"
+  },
+  {
+   "name": "WLFI",
+   "why": "no BN funding files for all of Jul-Oct 2025"
+  },
+  {
+   "name": "LINEA",
+   "why": "no BN funding files for all of Jul-Oct 2025"
+  },
+  {
+   "name": "SKY",
+   "why": "no BN funding files for all of Jul-Oct 2025"
+  },
+  {
+   "name": "ASTER",
+   "why": "no BN funding files for all of Jul-Oct 2025"
+  },
+  {
+   "name": "AVNT",
+   "why": "no BN funding files for all of Jul-Oct 2025"
+  },
+  {
+   "name": "STBL",
+   "why": "no BN funding files for all of Jul-Oct 2025"
+  },
+  {
+   "name": "0G",
+   "why": "no BN funding files for all of Jul-Oct 2025"
+  },
+  {
+   "name": "HEMI",
+   "why": "no BN funding files for all of Jul-Oct 2025"
+  },
+  {
+   "name": "2Z",
+   "why": "no BN funding files for all of Jul-Oct 2025"
+  },
+  {
+   "name": "ZEC",
+   "why": "HL traded on 0 of 90 ranking days"
+  },
+  {
+   "name": "MON",
+   "why": "no BN funding files for all of Jul-Oct 2025"
+  },
+  {
+   "name": "MET",
+   "why": "no BN funding files for all of Jul-Oct 2025"
+  },
+  {
+   "name": "MEGA",
+   "why": "no BN funding files for all of Jul-Oct 2025"
+  },
+  {
+   "name": "CC",
+   "why": "no BN funding files for all of Jul-Oct 2025"
+  },
+  {
+   "name": "ICP",
+   "why": "HL traded on 0 of 90 ranking days"
+  },
+  {
+   "name": "AERO",
+   "why": "HL traded on 0 of 90 ranking days"
+  },
+  {
+   "name": "STABLE",
+   "why": "no BN funding files for all of Jul-Oct 2025"
+  },
+  {
+   "name": "FOGO",
+   "why": "no BN funding files for all of Jul-Oct 2025"
+  },
+  {
+   "name": "LIT",
+   "why": "no BN funding files for all of Jul-Oct 2025"
+  },
+  {
+   "name": "XMR",
+   "why": "HL traded on 0 of 90 ranking days"
+  },
+  {
+   "name": "AXS",
+   "why": "HL traded on 0 of 90 ranking days"
+  },
+  {
+   "name": "DASH",
+   "why": "HL traded on 0 of 90 ranking days"
+  },
+  {
+   "name": "SKR",
+   "why": "no BN funding files for all of Jul-Oct 2025"
+  },
+  {
+   "name": "AZTEC",
+   "why": "no BN funding files for all of Jul-Oct 2025"
+  },
+  {
+   "name": "CHIP",
+   "why": "no BN funding files for all of Jul-Oct 2025"
+  },
+  {
+   "name": "GRAM",
+   "why": "no BN funding files for all of Jul-Oct 2025"
+  },
+  {
+   "name": "PONS",
+   "why": "no BN funding files for all of Jul-Oct 2025"
+  }
+ ],
+ "hl_meta": {
+  "BTC": {
+   "maxLeverage": 40,
+   "szDecimals": 5
+  },
+  "ETH": {
+   "maxLeverage": 25,
+   "szDecimals": 4
+  },
+  "SOL": {
+   "maxLeverage": 20,
+   "szDecimals": 2
+  },
+  "AVAX": {
+   "maxLeverage": 10,
+   "szDecimals": 2
+  },
+  "SUI": {
+   "maxLeverage": 10,
+   "szDecimals": 1
+  },
+  "LINK": {
+   "maxLeverage": 10,
+   "szDecimals": 1
+  },
+  "XRP": {
+   "maxLeverage": 20,
+   "szDecimals": 0
+  },
+  "AAVE": {
+   "maxLeverage": 10,
+   "szDecimals": 2
+  },
+  "ENA": {
+   "maxLeverage": 10,
+   "szDecimals": 0
+  },
+  "HYPE": {
+   "maxLeverage": 10,
+   "szDecimals": 2
+  }
+ }
+}

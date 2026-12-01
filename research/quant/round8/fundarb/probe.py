@@ -40,9 +40,11 @@ print("Binance USD-M symbols with monthly funding files:", len(syms))
 (d / "binance_funding_symbols.json").write_text(json.dumps(syms))
 for sym in ("BTCUSDT", "ETHUSDT", "SOLUSDT"):
     keys = [k for k in s3_list(f"data/futures/um/monthly/fundingRate/{sym}/", delimiter=False) if k.endswith(".zip")]
-    print(sym, "funding months:", len(keys), keys[0][-11:-4] if keys else None, "..", keys[-1][-11:-4] if keys else None)
+    span = (keys[0][-11:-4], keys[-1][-11:-4]) if keys else None
+    print(sym, "funding months:", len(keys), span)
     for kind, pre in (("klines 1d daily Nov", f"data/futures/um/daily/klines/{sym}/1d/{sym}-1d-2026-11-3"),
-                      ("premium 1m daily Nov", f"data/futures/um/daily/premiumIndexKlines/{sym}/1m/{sym}-1m-2026-11-3"),
+                      ("premium 1m daily Nov",
+                       f"data/futures/um/daily/premiumIndexKlines/{sym}/1m/{sym}-1m-2026-11-3"),
                       ("klines 1d monthly Nov", f"data/futures/um/monthly/klines/{sym}/1d/{sym}-1d-2026-11")):
         ks = [k for k in s3_list(pre, delimiter=False) if k.endswith(".zip")]
         print("  ", kind, [k.rsplit("/", 1)[1] for k in ks])
