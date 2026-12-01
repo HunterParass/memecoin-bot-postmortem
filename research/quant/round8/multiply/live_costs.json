@@ -1,0 +1,158 @@
+{
+ "sweeps": 3,
+ "first_utc": "2026-12-01 00:15",
+ "last_utc": "2026-12-01 00:22",
+ "note": "cost in bps of the value paid, at pool value; negative = received more value than paid",
+ "cost_bps_median": {
+  "JitoSOL->SOL@10": 8.1,
+  "JitoSOL->SOL@100": 8.27,
+  "JitoSOL->SOL@20": 8.13,
+  "JitoSOL->SOL@40": 8.2,
+  "SOL->JitoSOL@10": -7.43,
+  "SOL->JitoSOL@100": -7.37,
+  "SOL->JitoSOL@20": -7.43,
+  "SOL->JitoSOL@40": -7.43,
+  "SOL->jupSOL@10": -8.56,
+  "SOL->jupSOL@100": -8.39,
+  "SOL->jupSOL@20": -8.54,
+  "SOL->jupSOL@40": -8.49,
+  "SOL->mSOL@10": -7.42,
+  "SOL->mSOL@100": -7.35,
+  "SOL->mSOL@20": -7.42,
+  "SOL->mSOL@40": -7.4,
+  "jupSOL->SOL@10": 10.36,
+  "jupSOL->SOL@100": 10.51,
+  "jupSOL->SOL@20": 10.38,
+  "jupSOL->SOL@40": 10.42,
+  "mSOL->SOL@10": 9.45,
+  "mSOL->SOL@100": 9.52,
+  "mSOL->SOL@20": 9.44,
+  "mSOL->SOL@40": 9.46
+ },
+ "cost_bps_max": {
+  "JitoSOL->SOL@10": 8.1,
+  "JitoSOL->SOL@100": 8.28,
+  "JitoSOL->SOL@20": 8.14,
+  "JitoSOL->SOL@40": 8.2,
+  "SOL->JitoSOL@10": -7.43,
+  "SOL->JitoSOL@100": -7.05,
+  "SOL->JitoSOL@20": -7.43,
+  "SOL->JitoSOL@40": -7.13,
+  "SOL->jupSOL@10": -8.56,
+  "SOL->jupSOL@100": -8.39,
+  "SOL->jupSOL@20": -8.54,
+  "SOL->jupSOL@40": -8.49,
+  "SOL->mSOL@10": -7.39,
+  "SOL->mSOL@100": -7.32,
+  "SOL->mSOL@20": -7.39,
+  "SOL->mSOL@40": -7.37,
+  "jupSOL->SOL@10": 10.36,
+  "jupSOL->SOL@100": 10.51,
+  "jupSOL->SOL@20": 10.38,
+  "jupSOL->SOL@40": 10.42,
+  "mSOL->SOL@10": 9.5,
+  "mSOL->SOL@100": 9.57,
+  "mSOL->SOL@20": 9.5,
+  "mSOL->SOL@40": 9.52
+ },
+ "routes": {
+  "JitoSOL->SOL@10": [
+   "JupLend AMM"
+  ],
+  "JitoSOL->SOL@100": [
+   "JupLend AMM",
+   "Manifest"
+  ],
+  "JitoSOL->SOL@20": [
+   "BisonFi",
+   "Hylo Exchange",
+   "JupLend AMM",
+   "Whirlpool"
+  ],
+  "JitoSOL->SOL@40": [
+   "JupLend AMM"
+  ],
+  "SOL->JitoSOL@10": [
+   "Manifest"
+  ],
+  "SOL->JitoSOL@100": [
+   "JupLend AMM",
+   "Manifest"
+  ],
+  "SOL->JitoSOL@20": [
+   "Manifest"
+  ],
+  "SOL->JitoSOL@40": [
+   "Manifest"
+  ],
+  "SOL->jupSOL@10": [
+   "Sanctum Prop S"
+  ],
+  "SOL->jupSOL@100": [
+   "Sanctum Prop S",
+   "Whirlpool"
+  ],
+  "SOL->jupSOL@20": [
+   "Sanctum Prop S"
+  ],
+  "SOL->jupSOL@40": [
+   "Sanctum Prop S",
+   "Whirlpool"
+  ],
+  "SOL->mSOL@10": [
+   "Raydium CLMM"
+  ],
+  "SOL->mSOL@100": [
+   "Meteora",
+   "Raydium CLMM"
+  ],
+  "SOL->mSOL@20": [
+   "Manifest",
+   "Meteora",
+   "Raydium CLMM",
+   "Whirlpool"
+  ],
+  "SOL->mSOL@40": [
+   "Meteora",
+   "Raydium CLMM"
+  ],
+  "jupSOL->SOL@10": [
+   "Sanctum Prop S"
+  ],
+  "jupSOL->SOL@100": [
+   "JupLend AMM",
+   "Sanctum Prop S",
+   "Whirlpool"
+  ],
+  "jupSOL->SOL@20": [
+   "JupLend AMM",
+   "Sanctum Prop S",
+   "Whirlpool"
+  ],
+  "jupSOL->SOL@40": [
+   "Sanctum Prop S",
+   "Whirlpool"
+  ],
+  "mSOL->SOL@10": [
+   "Raydium CLMM"
+  ],
+  "mSOL->SOL@100": [
+   "Meteora",
+   "Raydium CLMM"
+  ],
+  "mSOL->SOL@20": [
+   "BisonFi",
+   "Manifest",
+   "Meteora",
+   "Raydium CLMM",
+   "Whirlpool"
+  ],
+  "mSOL->SOL@40": [
+   "BisonFi",
+   "Manifest",
+   "Meteora",
+   "Raydium CLMM",
+   "Whirlpool"
+  ]
+ }
+}

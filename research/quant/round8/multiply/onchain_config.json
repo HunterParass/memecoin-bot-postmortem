@@ -1,0 +1,881 @@
+{
+ "slot": 475959308,
+ "read_utc": "2026-12-01 00:12:38",
+ "reserves": {
+  "main_SOL": {
+   "name": "SOL",
+   "lending_market": "1xicmasnFb9Q2bmvkr2UcrNwPWiwe2uhGptdp8KNBuj",
+   "protocol_take_rate_pct": 15,
+   "protocol_liquidation_fee_pct": 50,
+   "loan_to_value_pct": 74,
+   "liquidation_threshold_pct": 80,
+   "min_liquidation_bonus_bps": 100,
+   "max_liquidation_bonus_bps": 1000,
+   "bad_debt_liquidation_bonus_bps": 99,
+   "borrow_fee": 0.0,
+   "flash_loan_fee": 9.999999999999593e-06,
+   "borrow_rate_curve_bps": [
+    [
+     0,
+     119
+    ],
+    [
+     7000,
+     358
+    ],
+    [
+     8500,
+     441
+    ],
+    [
+     9000,
+     488
+    ],
+    [
+     9300,
+     723
+    ],
+    [
+     9500,
+     1792
+    ],
+    [
+     9700,
+     2391
+    ],
+    [
+     10000,
+     3586
+    ],
+    [
+     10000,
+     3586
+    ],
+    [
+     10000,
+     3586
+    ],
+    [
+     10000,
+     3586
+    ]
+   ],
+   "borrow_factor_pct": 125,
+   "max_twap_divergence_bps": 1000,
+   "max_age_price_seconds": 120,
+   "scope_price_feed": "3t4JZcueEzTbVP6kLxXrL3VpWx45jDer4eqysweBchNH",
+   "scope_price_chain": [
+    3
+   ],
+   "scope_twap_chain": [
+    455
+   ],
+   "switchboard_price": "11111111111111111111111111111111",
+   "pyth_price": "11111111111111111111111111111111",
+   "elevation_groups": [
+    2,
+    4,
+    7
+   ],
+   "scope_links": [
+    {
+     "index": 3,
+     "oracle_type_code": 28,
+     "reads_account": "HFn8GnPADiny6XqUoWE8uRPPxb29ikn4yTuPa9MF2fWJ",
+     "what": "other (a price feed)",
+     "price": 72.25834756,
+     "updated_utc": "2026-12-01 00:12:30"
+    }
+   ],
+   "scope_mappings": "4zh6bmb77qX2CL7t5AJYCqa6YqFafbz3QJNeFvZjLowg"
+  },
+  "main_JitoSOL": {
+   "name": "JITOSOL",
+   "lending_market": "1xicn9gm2nKSub1bMQLQixrbcnUBUy5oRfLnKSVjuH3",
+   "protocol_take_rate_pct": 20,
+   "protocol_liquidation_fee_pct": 50,
+   "loan_to_value_pct": 65,
+   "liquidation_threshold_pct": 73,
+   "min_liquidation_bonus_bps": 100,
+   "max_liquidation_bonus_bps": 1500,
+   "bad_debt_liquidation_bonus_bps": 99,
+   "borrow_fee": 0.0,
+   "flash_loan_fee": 0.0,
+   "borrow_rate_curve_bps": [
+    [
+     0,
+     1
+    ],
+    [
+     5500,
+     300
+    ],
+    [
+     6000,
+     424
+    ],
+    [
+     6500,
+     600
+    ],
+    [
+     7000,
+     848
+    ],
+    [
+     7500,
+     1200
+    ],
+    [
+     8000,
+     1697
+    ],
+    [
+     8500,
+     2400
+    ],
+    [
+     9000,
+     3394
+    ],
+    [
+     9500,
+     4800
+    ],
+    [
+     10000,
+     6788
+    ]
+   ],
+   "borrow_factor_pct": 125,
+   "max_twap_divergence_bps": 1000,
+   "max_age_price_seconds": 120,
+   "scope_price_feed": "3t4JZcueEzTbVP6kLxXrL3VpWx45jDer4eqysweBchNH",
+   "scope_price_chain": [
+    210,
+    3
+   ],
+   "scope_twap_chain": [
+    210,
+    455
+   ],
+   "switchboard_price": "11111111111111111111111111111111",
+   "pyth_price": "11111111111111111111111111111111",
+   "elevation_groups": [
+    2
+   ],
+   "scope_links": [
+    {
+     "index": 210,
+     "oracle_type_code": 5,
+     "reads_account": "Jito4APyf642JPZPx3hGc6WWJ8zPKtRbRs4P815Awbb",
+     "what": "Jito stake pool (JitoSOL pool value)",
+     "price": 1.314266005316772,
+     "updated_utc": "2026-12-01 00:12:05"
+    },
+    {
+     "index": 3,
+     "oracle_type_code": 28,
+     "reads_account": "HFn8GnPADiny6XqUoWE8uRPPxb29ikn4yTuPa9MF2fWJ",
+     "what": "other (a price feed)",
+     "price": 72.25834756,
+     "updated_utc": "2026-12-01 00:12:30"
+    }
+   ],
+   "scope_mappings": "4zh6bmb77qX2CL7t5AJYCqa6YqFafbz3QJNeFvZjLowg"
+  },
+  "main_mSOL": {
+   "name": "MSOL",
+   "lending_market": "1xicn9gm2nKSub1bMQLQixrbcnUBUy5oRfLnKSVjuH3",
+   "protocol_take_rate_pct": 20,
+   "protocol_liquidation_fee_pct": 50,
+   "loan_to_value_pct": 65,
+   "liquidation_threshold_pct": 73,
+   "min_liquidation_bonus_bps": 100,
+   "max_liquidation_bonus_bps": 1500,
+   "bad_debt_liquidation_bonus_bps": 99,
+   "borrow_fee": 0.0,
+   "flash_loan_fee": 0.0,
+   "borrow_rate_curve_bps": [
+    [
+     0,
+     1
+    ],
+    [
+     5500,
+     300
+    ],
+    [
+     6000,
+     424
+    ],
+    [
+     6500,
+     600
+    ],
+    [
+     7000,
+     848
+    ],
+    [
+     7500,
+     1200
+    ],
+    [
+     8000,
+     1697
+    ],
+    [
+     8500,
+     2400
+    ],
+    [
+     9000,
+     3394
+    ],
+    [
+     9500,
+     4800
+    ],
+    [
+     10000,
+     6788
+    ]
+   ],
+   "borrow_factor_pct": 125,
+   "max_twap_divergence_bps": 1000,
+   "max_age_price_seconds": 120,
+   "scope_price_feed": "3t4JZcueEzTbVP6kLxXrL3VpWx45jDer4eqysweBchNH",
+   "scope_price_chain": [
+    235,
+    3
+   ],
+   "scope_twap_chain": [
+    235,
+    455
+   ],
+   "switchboard_price": "11111111111111111111111111111111",
+   "pyth_price": "11111111111111111111111111111111",
+   "elevation_groups": [
+    2
+   ],
+   "scope_links": [
+    {
+     "index": 235,
+     "oracle_type_code": 8,
+     "reads_account": "8szGkuLTAux9XMgZ2vtY39jVSowEcpBfFfD8hXSEqdGC",
+     "what": "Marinade state (mSOL pool value)",
+     "price": 1.421173719630043,
+     "updated_utc": "2026-12-01 00:12:29"
+    },
+    {
+     "index": 3,
+     "oracle_type_code": 28,
+     "reads_account": "HFn8GnPADiny6XqUoWE8uRPPxb29ikn4yTuPa9MF2fWJ",
+     "what": "other (a price feed)",
+     "price": 72.25834756,
+     "updated_utc": "2026-12-01 00:12:30"
+    }
+   ],
+   "scope_mappings": "4zh6bmb77qX2CL7t5AJYCqa6YqFafbz3QJNeFvZjLowg"
+  },
+  "main_jupSOL": {
+   "name": "JupSOL",
+   "lending_market": "1xicn9gm2nKSub1bMQLQixrbcnUBUy5oRfLnKSVjuH3",
+   "protocol_take_rate_pct": 20,
+   "protocol_liquidation_fee_pct": 50,
+   "loan_to_value_pct": 65,
+   "liquidation_threshold_pct": 73,
+   "min_liquidation_bonus_bps": 100,
+   "max_liquidation_bonus_bps": 1500,
+   "bad_debt_liquidation_bonus_bps": 99,
+   "borrow_fee": 0.0,
+   "flash_loan_fee": 0.0,
+   "borrow_rate_curve_bps": [
+    [
+     0,
+     1
+    ],
+    [
+     5500,
+     300
+    ],
+    [
+     6000,
+     424
+    ],
+    [
+     6500,
+     600
+    ],
+    [
+     7000,
+     848
+    ],
+    [
+     7500,
+     1200
+    ],
+    [
+     8000,
+     1697
+    ],
+    [
+     8500,
+     2400
+    ],
+    [
+     9000,
+     3394
+    ],
+    [
+     9500,
+     4800
+    ],
+    [
+     10000,
+     6788
+    ]
+   ],
+   "borrow_factor_pct": 125,
+   "max_twap_divergence_bps": 1000,
+   "max_age_price_seconds": 120,
+   "scope_price_feed": "3t4JZcueEzTbVP6kLxXrL3VpWx45jDer4eqysweBchNH",
+   "scope_price_chain": [
+    224,
+    3
+   ],
+   "scope_twap_chain": [
+    224,
+    455
+   ],
+   "switchboard_price": "11111111111111111111111111111111",
+   "pyth_price": "11111111111111111111111111111111",
+   "elevation_groups": [
+    2
+   ],
+   "scope_links": [
+    {
+     "index": 224,
+     "oracle_type_code": 5,
+     "reads_account": "8VpRhuxa7sUUepdY3kQiTmX9rS5vx4WgaXiAnXq4KCtr",
+     "what": "jupSOL stake pool (jupSOL pool value)",
+     "price": 1.22221740760885,
+     "updated_utc": "2026-12-01 00:11:41"
+    },
+    {
+     "index": 3,
+     "oracle_type_code": 28,
+     "reads_account": "HFn8GnPADiny6XqUoWE8uRPPxb29ikn4yTuPa9MF2fWJ",
+     "what": "other (a price feed)",
+     "price": 72.25834756,
+     "updated_utc": "2026-12-01 00:12:30"
+    }
+   ],
+   "scope_mappings": "4zh6bmb77qX2CL7t5AJYCqa6YqFafbz3QJNeFvZjLowg"
+  },
+  "jito_JitoSOL": {
+   "name": "JITOSOL",
+   "lending_market": "1xicn9gm2nXuy9VSQ4kr13cmJJy2Gc7PkdpJamCXHSx",
+   "protocol_take_rate_pct": 20,
+   "protocol_liquidation_fee_pct": 0,
+   "loan_to_value_pct": 45,
+   "liquidation_threshold_pct": 55,
+   "min_liquidation_bonus_bps": 250,
+   "max_liquidation_bonus_bps": 1500,
+   "bad_debt_liquidation_bonus_bps": 99,
+   "borrow_fee": 0.0,
+   "flash_loan_fee": 0.0,
+   "borrow_rate_curve_bps": [
+    [
+     0,
+     1
+    ],
+    [
+     9000,
+     8
+    ],
+    [
+     9200,
+     100
+    ],
+    [
+     9500,
+     300
+    ],
+    [
+     10000,
+     800
+    ],
+    [
+     10000,
+     800
+    ],
+    [
+     10000,
+     800
+    ],
+    [
+     10000,
+     800
+    ],
+    [
+     10000,
+     800
+    ],
+    [
+     10000,
+     800
+    ],
+    [
+     10000,
+     800
+    ]
+   ],
+   "borrow_factor_pct": 125,
+   "max_twap_divergence_bps": 1000,
+   "max_age_price_seconds": 120,
+   "scope_price_feed": "3t4JZcueEzTbVP6kLxXrL3VpWx45jDer4eqysweBchNH",
+   "scope_price_chain": [
+    210,
+    3
+   ],
+   "scope_twap_chain": [
+    210,
+    455
+   ],
+   "switchboard_price": "11111111111111111111111111111111",
+   "pyth_price": "11111111111111111111111111111111",
+   "elevation_groups": [
+    1,
+    2,
+    3
+   ],
+   "scope_links": [
+    {
+     "index": 210,
+     "oracle_type_code": 5,
+     "reads_account": "Jito4APyf642JPZPx3hGc6WWJ8zPKtRbRs4P815Awbb",
+     "what": "Jito stake pool (JitoSOL pool value)",
+     "price": 1.314266005316772,
+     "updated_utc": "2026-12-01 00:12:05"
+    },
+    {
+     "index": 3,
+     "oracle_type_code": 28,
+     "reads_account": "HFn8GnPADiny6XqUoWE8uRPPxb29ikn4yTuPa9MF2fWJ",
+     "what": "other (a price feed)",
+     "price": 72.25834756,
+     "updated_utc": "2026-12-01 00:12:30"
+    }
+   ],
+   "scope_mappings": "4zh6bmb77qX2CL7t5AJYCqa6YqFafbz3QJNeFvZjLowg"
+  },
+  "jito_SOL": {
+   "name": "SOL",
+   "lending_market": "1xickfBpFTd4CN3xTsPvzkYPc3pV3bekScdNXJN5gCx",
+   "protocol_take_rate_pct": 10,
+   "protocol_liquidation_fee_pct": 50,
+   "loan_to_value_pct": 0,
+   "liquidation_threshold_pct": 0,
+   "min_liquidation_bonus_bps": 250,
+   "max_liquidation_bonus_bps": 1000,
+   "bad_debt_liquidation_bonus_bps": 99,
+   "borrow_fee": 0.0,
+   "flash_loan_fee": 9.999999999999593e-06,
+   "borrow_rate_curve_bps": [
+    [
+     0,
+     119
+    ],
+    [
+     7000,
+     299
+    ],
+    [
+     9000,
+     457
+    ],
+    [
+     9500,
+     599
+    ],
+    [
+     9700,
+     1548
+    ],
+    [
+     10000,
+     2397
+    ],
+    [
+     10000,
+     2397
+    ],
+    [
+     10000,
+     2397
+    ],
+    [
+     10000,
+     2397
+    ],
+    [
+     10000,
+     2397
+    ],
+    [
+     10000,
+     2397
+    ]
+   ],
+   "borrow_factor_pct": 100,
+   "max_twap_divergence_bps": 1000,
+   "max_age_price_seconds": 120,
+   "scope_price_feed": "3t4JZcueEzTbVP6kLxXrL3VpWx45jDer4eqysweBchNH",
+   "scope_price_chain": [
+    3
+   ],
+   "scope_twap_chain": [
+    455
+   ],
+   "switchboard_price": "11111111111111111111111111111111",
+   "pyth_price": "11111111111111111111111111111111",
+   "elevation_groups": [
+    1,
+    4
+   ],
+   "scope_links": [
+    {
+     "index": 3,
+     "oracle_type_code": 28,
+     "reads_account": "HFn8GnPADiny6XqUoWE8uRPPxb29ikn4yTuPa9MF2fWJ",
+     "what": "other (a price feed)",
+     "price": 72.25834756,
+     "updated_utc": "2026-12-01 00:12:30"
+    }
+   ],
+   "scope_mappings": "4zh6bmb77qX2CL7t5AJYCqa6YqFafbz3QJNeFvZjLowg"
+  },
+  "mnde_mSOL": {
+   "name": "MSOL",
+   "lending_market": "1xicn9gm2nX5hbMRuJNp7wLKSUEov6JYPnNrntrPxds",
+   "protocol_take_rate_pct": 20,
+   "protocol_liquidation_fee_pct": 0,
+   "loan_to_value_pct": 45,
+   "liquidation_threshold_pct": 55,
+   "min_liquidation_bonus_bps": 250,
+   "max_liquidation_bonus_bps": 1500,
+   "bad_debt_liquidation_bonus_bps": 99,
+   "borrow_fee": 0.0,
+   "flash_loan_fee": 9.999999999999593e-06,
+   "borrow_rate_curve_bps": [
+    [
+     0,
+     1
+    ],
+    [
+     9000,
+     8
+    ],
+    [
+     9200,
+     100
+    ],
+    [
+     9500,
+     300
+    ],
+    [
+     10000,
+     800
+    ],
+    [
+     10000,
+     800
+    ],
+    [
+     10000,
+     800
+    ],
+    [
+     10000,
+     800
+    ],
+    [
+     10000,
+     800
+    ],
+    [
+     10000,
+     800
+    ],
+    [
+     10000,
+     800
+    ]
+   ],
+   "borrow_factor_pct": 125,
+   "max_twap_divergence_bps": 1000,
+   "max_age_price_seconds": 120,
+   "scope_price_feed": "3t4JZcueEzTbVP6kLxXrL3VpWx45jDer4eqysweBchNH",
+   "scope_price_chain": [
+    235,
+    3
+   ],
+   "scope_twap_chain": [
+    235,
+    455
+   ],
+   "switchboard_price": "11111111111111111111111111111111",
+   "pyth_price": "11111111111111111111111111111111",
+   "elevation_groups": [
+    1
+   ],
+   "scope_links": [
+    {
+     "index": 235,
+     "oracle_type_code": 8,
+     "reads_account": "8szGkuLTAux9XMgZ2vtY39jVSowEcpBfFfD8hXSEqdGC",
+     "what": "Marinade state (mSOL pool value)",
+     "price": 1.421173719630043,
+     "updated_utc": "2026-12-01 00:12:29"
+    },
+    {
+     "index": 3,
+     "oracle_type_code": 28,
+     "reads_account": "HFn8GnPADiny6XqUoWE8uRPPxb29ikn4yTuPa9MF2fWJ",
+     "what": "other (a price feed)",
+     "price": 72.25834756,
+     "updated_utc": "2026-12-01 00:12:30"
+    }
+   ],
+   "scope_mappings": "4zh6bmb77qX2CL7t5AJYCqa6YqFafbz3QJNeFvZjLowg"
+  },
+  "mnde_SOL": {
+   "name": "SOL",
+   "lending_market": "1xicmtmmayFy7sX35xRCytPZhXdLXrDwxgAyUJE3YZT",
+   "protocol_take_rate_pct": 10,
+   "protocol_liquidation_fee_pct": 50,
+   "loan_to_value_pct": 0,
+   "liquidation_threshold_pct": 0,
+   "min_liquidation_bonus_bps": 250,
+   "max_liquidation_bonus_bps": 1000,
+   "bad_debt_liquidation_bonus_bps": 99,
+   "borrow_fee": 0.0,
+   "flash_loan_fee": 9.999999999999593e-06,
+   "borrow_rate_curve_bps": [
+    [
+     0,
+     118
+    ],
+    [
+     7000,
+     297
+    ],
+    [
+     9000,
+     498
+    ],
+    [
+     9500,
+     594
+    ],
+    [
+     9700,
+     1070
+    ],
+    [
+     10000,
+     2378
+    ],
+    [
+     10000,
+     2378
+    ],
+    [
+     10000,
+     2378
+    ],
+    [
+     10000,
+     2378
+    ],
+    [
+     10000,
+     2378
+    ],
+    [
+     10000,
+     2378
+    ]
+   ],
+   "borrow_factor_pct": 100,
+   "max_twap_divergence_bps": 1000,
+   "max_age_price_seconds": 120,
+   "scope_price_feed": "3t4JZcueEzTbVP6kLxXrL3VpWx45jDer4eqysweBchNH",
+   "scope_price_chain": [
+    3
+   ],
+   "scope_twap_chain": [
+    455
+   ],
+   "switchboard_price": "11111111111111111111111111111111",
+   "pyth_price": "11111111111111111111111111111111",
+   "elevation_groups": [
+    1
+   ],
+   "scope_links": [
+    {
+     "index": 3,
+     "oracle_type_code": 28,
+     "reads_account": "HFn8GnPADiny6XqUoWE8uRPPxb29ikn4yTuPa9MF2fWJ",
+     "what": "other (a price feed)",
+     "price": 72.25834756,
+     "updated_utc": "2026-12-01 00:12:30"
+    }
+   ],
+   "scope_mappings": "4zh6bmb77qX2CL7t5AJYCqa6YqFafbz3QJNeFvZjLowg"
+  }
+ },
+ "markets": {
+  "main": {
+   "liquidation_max_debt_close_factor_pct": 10,
+   "insolvency_risk_unhealthy_ltv_pct": 95,
+   "min_full_liquidation_value_threshold": 2,
+   "elevation_groups": [
+    {
+     "id": 1,
+     "ltv_pct": 85,
+     "liquidation_threshold_pct": 92,
+     "max_liquidation_bonus_bps": 500,
+     "allow_new_loans": 1,
+     "max_reserves_as_collateral": 1,
+     "debt_reserve": "D6q6wuQSrifJKZYpR1M8R4YawnLDtDsMmWM1NbBmgJ59"
+    },
+    {
+     "id": 2,
+     "ltv_pct": 87,
+     "liquidation_threshold_pct": 92,
+     "max_liquidation_bonus_bps": 500,
+     "allow_new_loans": 1,
+     "max_reserves_as_collateral": 2,
+     "debt_reserve": "d4A2prbA2whesmvHaL88BH6Ewn5N4bTSU2Ze8P6Bc4Q"
+    },
+    {
+     "id": 3,
+     "ltv_pct": 85,
+     "liquidation_threshold_pct": 92,
+     "max_liquidation_bonus_bps": 500,
+     "allow_new_loans": 1,
+     "max_reserves_as_collateral": 1,
+     "debt_reserve": "H3t6qZ1JkguCNTi9uzVKqQ7dvt2cum4XiXWom6Gn5e5S"
+    },
+    {
+     "id": 4,
+     "ltv_pct": 74,
+     "liquidation_threshold_pct": 80,
+     "max_liquidation_bonus_bps": 1000,
+     "allow_new_loans": 1,
+     "max_reserves_as_collateral": 1,
+     "debt_reserve": "2gc9Dm1eB6UgVYFBUN9bWks6Kes9PbWSaPaa9DqyvEiN"
+    },
+    {
+     "id": 5,
+     "ltv_pct": 70,
+     "liquidation_threshold_pct": 80,
+     "max_liquidation_bonus_bps": 1000,
+     "allow_new_loans": 1,
+     "max_reserves_as_collateral": 1,
+     "debt_reserve": "2gc9Dm1eB6UgVYFBUN9bWks6Kes9PbWSaPaa9DqyvEiN"
+    },
+    {
+     "id": 6,
+     "ltv_pct": 79,
+     "liquidation_threshold_pct": 80,
+     "max_liquidation_bonus_bps": 1000,
+     "allow_new_loans": 1,
+     "max_reserves_as_collateral": 1,
+     "debt_reserve": "D6q6wuQSrifJKZYpR1M8R4YawnLDtDsMmWM1NbBmgJ59"
+    },
+    {
+     "id": 7,
+     "ltv_pct": 79,
+     "liquidation_threshold_pct": 80,
+     "max_liquidation_bonus_bps": 1000,
+     "allow_new_loans": 1,
+     "max_reserves_as_collateral": 1,
+     "debt_reserve": "d4A2prbA2whesmvHaL88BH6Ewn5N4bTSU2Ze8P6Bc4Q"
+    },
+    {
+     "id": 8,
+     "ltv_pct": 90,
+     "liquidation_threshold_pct": 95,
+     "max_liquidation_bonus_bps": 300,
+     "allow_new_loans": 1,
+     "max_reserves_as_collateral": 1,
+     "debt_reserve": "2gc9Dm1eB6UgVYFBUN9bWks6Kes9PbWSaPaa9DqyvEiN"
+    }
+   ]
+  },
+  "jito": {
+   "liquidation_max_debt_close_factor_pct": 10,
+   "insolvency_risk_unhealthy_ltv_pct": 98,
+   "min_full_liquidation_value_threshold": 2,
+   "elevation_groups": [
+    {
+     "id": 1,
+     "ltv_pct": 92,
+     "liquidation_threshold_pct": 95,
+     "max_liquidation_bonus_bps": 500,
+     "allow_new_loans": 1,
+     "max_reserves_as_collateral": 1,
+     "debt_reserve": "6gTJfuPHEg6uRAijRkMqNc9kan4sVZejKMxmvx2grT1p"
+    },
+    {
+     "id": 2,
+     "ltv_pct": 90,
+     "liquidation_threshold_pct": 95,
+     "max_liquidation_bonus_bps": 500,
+     "allow_new_loans": 1,
+     "max_reserves_as_collateral": 2,
+     "debt_reserve": "F9HdecRG8GPs9LEn4S5VfeJVEZVqrDJFR6bvmQTi22na"
+    },
+    {
+     "id": 3,
+     "ltv_pct": 90,
+     "liquidation_threshold_pct": 95,
+     "max_liquidation_bonus_bps": 500,
+     "allow_new_loans": 0,
+     "max_reserves_as_collateral": 1,
+     "debt_reserve": "F9HdecRG8GPs9LEn4S5VfeJVEZVqrDJFR6bvmQTi22na"
+    },
+    {
+     "id": 4,
+     "ltv_pct": 90,
+     "liquidation_threshold_pct": 95,
+     "max_liquidation_bonus_bps": 500,
+     "allow_new_loans": 1,
+     "max_reserves_as_collateral": 1,
+     "debt_reserve": "6gTJfuPHEg6uRAijRkMqNc9kan4sVZejKMxmvx2grT1p"
+    }
+   ]
+  },
+  "marinade": {
+   "liquidation_max_debt_close_factor_pct": 10,
+   "insolvency_risk_unhealthy_ltv_pct": 98,
+   "min_full_liquidation_value_threshold": 2,
+   "elevation_groups": [
+    {
+     "id": 1,
+     "ltv_pct": 90,
+     "liquidation_threshold_pct": 95,
+     "max_liquidation_bonus_bps": 500,
+     "allow_new_loans": 1,
+     "max_reserves_as_collateral": 1,
+     "debt_reserve": "DQ126djx5db6SMCbejHLNxoosonVes3qW5eVVUQuT93v"
+    }
+   ]
+  }
+ }
+}

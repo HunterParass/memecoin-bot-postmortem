@@ -1,0 +1,71 @@
+{
+ "positions": 30,
+ "quiet_position_days": 20810,
+ "leverage_of_real_loops": {
+  "median": 3.890452789785483,
+  "p10": 2.766230590604922,
+  "p90": 5.000580470300674
+ },
+ "all": {
+  "real_debt_growth_pct_a_year": 7.172946624184197,
+  "model_pct_a_year": 7.188229073158308,
+  "stated_apy_pct_a_year": 7.120424447521372,
+  "kamino_jitosol_value_vs_pool_median_bps": 1.4093595828068572
+ },
+ "by_quarter": {
+  "2024Q4": {
+   "days": 1499,
+   "real": 8.654,
+   "model": 8.65,
+   "stated": 8.236
+  },
+  "2025Q1": {
+   "days": 2249,
+   "real": 8.434,
+   "model": 8.481,
+   "stated": 8.139
+  },
+  "2025Q2": {
+   "days": 2407,
+   "real": 7.082,
+   "model": 7.075,
+   "stated": 7.074
+  },
+  "2025Q3": {
+   "days": 2562,
+   "real": 7.729,
+   "model": 7.739,
+   "stated": 7.73
+  },
+  "2025Q4": {
+   "days": 2545,
+   "real": 6.234,
+   "model": 6.283,
+   "stated": 6.28
+  },
+  "2026Q1": {
+   "days": 2469,
+   "real": 6.344,
+   "model": 6.336,
+   "stated": 6.333
+  },
+  "2026Q2": {
+   "days": 2638,
+   "real": 6.877,
+   "model": 6.887,
+   "stated": 6.896
+  },
+  "2026Q3": {
+   "days": 2668,
+   "real": 7.822,
+   "model": 7.802,
+   "stated": 7.797
+  },
+  "2026Q4": {
+   "days": 1773,
+   "real": 5.65,
+   "model": 5.723,
+   "stated": 5.721
+  }
+ }
+}
