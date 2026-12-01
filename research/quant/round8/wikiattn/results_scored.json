@@ -1,0 +1,355 @@
+{
+ "scored_weeks": [
+  "2024-01-01",
+  "2026-11-23"
+ ],
+ "n_weeks": 152,
+ "tests": {
+  "T1": {
+   "test": {
+    "kind": "btc",
+    "s": -1,
+    "ratio": 2.0,
+    "name": "BTC timing, fixed spike level (2x)"
+   },
+   "decisions": [
+    "2024-01-01",
+    "2026-11-23"
+   ],
+   "rule": {
+    "weeks": 152,
+    "growth_total": 0.4171695128463593,
+    "yearly": 0.1271457743290192,
+    "worst_fall": -0.5175259516929992,
+    "sharpe": 0.39057985184828725,
+    "usd_2000": 2834.3390256927187
+   },
+   "benchmark": {
+    "weeks": 152,
+    "growth_total": 0.4171695128463593,
+    "yearly": 0.1271457743290192,
+    "worst_fall": -0.5175259516929992,
+    "sharpe": 0.39057985184828725,
+    "usd_2000": 2834.3390256927187
+   },
+   "mean_weekly_log_diff": 0.0,
+   "P_bootstrap": 1.0,
+   "P_bootstrap_recentred": 1.0,
+   "random_null": {
+    "P_share_at_least_as_good": 1.0,
+    "median_growth": 0.4171695128463595,
+    "p05_growth": 0.4171695128463595,
+    "p95_growth": 0.4171695128463595
+   },
+   "passes": false,
+   "trades": {
+    "names_in_or_out_per_week": 0.006578947368421052,
+    "turnover_per_week": 0.006578947368421052,
+    "weeks_with_any_change": 0.006578947368421052
+   },
+   "sensitivity": {
+    "block_2": 1.0,
+    "block_8": 1.0,
+    "costs_doubled_mean_weekly_log_diff": 0.0,
+    "costs_doubled_P": 1.0,
+    "without_best_2_weeks": {
+     "rule_growth": -0.06012790635021825,
+     "benchmark_growth": -0.06012790635021825
+    }
+   },
+   "weeks_out": 0,
+   "switches": 0
+  },
+  "T2": {
+   "test": {
+    "kind": "btc",
+    "s": -1,
+    "ratio": 1.5,
+    "name": "BTC timing, fitted spike level"
+   },
+   "decisions": [
+    "2024-01-01",
+    "2026-11-23"
+   ],
+   "rule": {
+    "weeks": 152,
+    "growth_total": 0.37986892928769755,
+    "yearly": 0.11687235860474354,
+    "worst_fall": -0.5175259516929993,
+    "sharpe": 0.3698457843763302,
+    "usd_2000": 2759.737858575395
+   },
+   "benchmark": {
+    "weeks": 152,
+    "growth_total": 0.4171695128463593,
+    "yearly": 0.1271457743290192,
+    "worst_fall": -0.5175259516929992,
+    "sharpe": 0.39057985184828725,
+    "usd_2000": 2834.3390256927187
+   },
+   "mean_weekly_log_diff": -0.00017548069507537147,
+   "P_bootstrap": 0.6984,
+   "P_bootstrap_recentred": 0.7167,
+   "random_null": {
+    "P_share_at_least_as_good": 0.7547,
+    "median_growth": 0.432372202684838,
+    "p05_growth": 0.301501717661832,
+    "p95_growth": 0.7120701103439495
+   },
+   "passes": false,
+   "trades": {
+    "names_in_or_out_per_week": 0.03289473684210526,
+    "turnover_per_week": 0.03289473684210526,
+    "weeks_with_any_change": 0.03289473684210526
+   },
+   "sensitivity": {
+    "block_2": 0.609,
+    "block_8": 0.8083,
+    "costs_doubled_mean_weekly_log_diff": -0.00021504340281304577,
+    "costs_doubled_P": 0.6885,
+    "without_best_2_weeks": {
+     "rule_growth": -0.08486579214711576,
+     "benchmark_growth": -0.06012790635021825
+    }
+   },
+   "weeks_out": 3,
+   "switches": 4
+  },
+  "T3": {
+   "test": {
+    "kind": "xs",
+    "s": 1,
+    "q": 0.3333333333333333,
+    "base": 8,
+    "name": "Cross-section long-only, fixed (a third, 8-week baseline)"
+   },
+   "decisions": [
+    "2024-01-01",
+    "2026-11-23"
+   ],
+   "rule": {
+    "weeks": 152,
+    "growth_total": -0.6822102274253048,
+    "yearly": -0.32532510054834873,
+    "worst_fall": -0.8122808616756974,
+    "sharpe": -0.26144367701784654,
+    "usd_2000": 635.5795451493905
+   },
+   "benchmark": {
+    "weeks": 152,
+    "growth_total": -0.4553191637826235,
+    "yearly": -0.18824898801953038,
+    "worst_fall": -0.725333946003359,
+    "sharpe": -0.03111487237204631,
+    "usd_2000": 1089.361672434753
+   },
+   "mean_weekly_log_diff": -0.0035448021702018905,
+   "P_bootstrap": 0.9831,
+   "P_bootstrap_recentred": 0.9784,
+   "random_null": {
+    "P_share_at_least_as_good": 0.8073,
+    "median_growth": -0.579309394808624,
+    "p05_growth": -0.7485537639038071,
+    "p95_growth": -0.287572140422394
+   },
+   "passes": false,
+   "trades": {
+    "names_in_or_out_per_week": 5.605263157894737,
+    "turnover_per_week": 0.8438502131231889,
+    "weeks_with_any_change": 0.993421052631579
+   },
+   "sensitivity": {
+    "block_2": 0.9789,
+    "block_8": 0.992,
+    "costs_doubled_mean_weekly_log_diff": -0.005234999906112091,
+    "costs_doubled_P": 0.9997,
+    "without_best_2_weeks": {
+     "rule_growth": -0.825466502597686,
+     "benchmark_growth": -0.6765508617755931
+    },
+    "vs_btc": {
+     "mean_weekly_log_diff": -0.009835702558454994,
+     "P": 0.9912,
+     "btc": {
+      "weeks": 152,
+      "growth_total": 0.4171695128463593,
+      "yearly": 0.1271457743290192,
+      "worst_fall": -0.5175259516929992,
+      "sharpe": 0.39057985184828725,
+      "usd_2000": 2834.3390256927187
+     }
+    }
+   }
+  },
+  "T4": {
+   "test": {
+    "kind": "ls",
+    "s": -1,
+    "name": "Long-short perpetuals (thirds), funding paid"
+   },
+   "decisions": [
+    "2024-01-01",
+    "2026-10-19"
+   ],
+   "rule": {
+    "weeks": 147,
+    "growth_total": -0.001114315299620916,
+    "yearly": -0.00039567543839069685,
+    "worst_fall": -0.1749846335365276,
+    "sharpe": -0.130301737819247,
+    "usd_2000": 1997.7713694007582
+   },
+   "benchmark": {
+    "weeks": 147,
+    "growth_total": 0.12867335271271596,
+    "yearly": 0.043901297928257144,
+    "worst_fall": 0.0,
+    "sharpe": null,
+    "usd_2000": 2257.346705425432
+   },
+   "mean_weekly_log_diff": -0.0008310058195952437,
+   "P_bootstrap": 0.6696,
+   "P_bootstrap_recentred": 0.6408,
+   "random_null": {
+    "P_share_at_least_as_good": 0.1869,
+    "median_growth": -0.2337277096248519,
+    "p05_growth": -0.5300954449064352,
+    "p95_growth": 0.24628311860987284
+   },
+   "passes": false,
+   "trades": {
+    "names_in_or_out_per_week": 7.7687074829931975,
+    "turnover_per_week": 0.8877692046644428,
+    "weeks_with_any_change": 1.0
+   },
+   "sensitivity": {
+    "block_2": 0.6615,
+    "block_8": 0.6794,
+    "costs_doubled_mean_weekly_log_diff": -0.0024604213922171077,
+    "costs_doubled_P": 0.871,
+    "without_best_2_weeks": {
+     "rule_growth": -0.19643720884180793,
+     "benchmark_growth": 0.1270037391386165
+    }
+   },
+   "weeks_trading": 147,
+   "perp_universe_median": 20.0,
+   "funding_paid_total": -0.0221241274047619
+  },
+  "T5": {
+   "test": {
+    "kind": "xs",
+    "s": -1,
+    "q": 0.5,
+    "base": 13,
+    "name": "Cross-section long-only, fitted (baseline, share, sign)"
+   },
+   "decisions": [
+    "2024-01-01",
+    "2026-11-23"
+   ],
+   "rule": {
+    "weeks": 152,
+    "growth_total": -0.5315854456870777,
+    "yearly": -0.22921372579346433,
+    "worst_fall": -0.7345741539827915,
+    "sharpe": -0.10150999128840978,
+    "usd_2000": 936.8291086258447
+   },
+   "benchmark": {
+    "weeks": 152,
+    "growth_total": -0.4553191637826235,
+    "yearly": -0.18824898801953038,
+    "worst_fall": -0.725333946003359,
+    "sharpe": -0.03111487237204631,
+    "usd_2000": 1089.361672434753
+   },
+   "mean_weekly_log_diff": -0.0009924098543288293,
+   "P_bootstrap": 0.7344,
+   "P_bootstrap_recentred": 0.7225,
+   "random_null": {
+    "P_share_at_least_as_good": 0.4668,
+    "median_growth": -0.5406055025014448,
+    "p05_growth": -0.6876982103460926,
+    "p95_growth": -0.32359685110611713
+   },
+   "passes": false,
+   "trades": {
+    "names_in_or_out_per_week": 6.006578947368421,
+    "turnover_per_week": 0.6435838812665897,
+    "weeks_with_any_change": 0.9868421052631579
+   },
+   "sensitivity": {
+    "block_2": 0.7327,
+    "block_8": 0.7396,
+    "costs_doubled_mean_weekly_log_diff": -0.0022182983916333786,
+    "costs_doubled_P": 0.9106,
+    "without_best_2_weeks": {
+     "rule_growth": -0.715921502339367,
+     "benchmark_growth": -0.6810514754618783
+    },
+    "vs_btc": {
+     "mean_weekly_log_diff": -0.007283310242581935,
+     "P": 0.9399,
+     "btc": {
+      "weeks": 152,
+      "growth_total": 0.4171695128463593,
+      "yearly": 0.1271457743290192,
+      "worst_fall": -0.5175259516929992,
+      "sharpe": 0.39057985184828725,
+      "usd_2000": 2834.3390256927187
+     }
+    }
+   }
+  }
+ },
+ "options": {
+  "T-bills": {
+   "weeks": 152,
+   "growth_total": 0.1330910734946531,
+   "yearly": 0.04382580927284896,
+   "worst_fall": 0.0,
+   "sharpe": null,
+   "usd_2000": 2266.182146989306
+  },
+  "hold BTC": {
+   "weeks": 152,
+   "growth_total": 0.4171695128463593,
+   "yearly": 0.1271457743290192,
+   "worst_fall": -0.5175259516929992,
+   "sharpe": 0.39057985184828725,
+   "usd_2000": 2834.3390256927187
+  },
+  "equal-weight universe": {
+   "weeks": 152,
+   "growth_total": -0.4553191637826235,
+   "yearly": -0.18824898801953038,
+   "worst_fall": -0.725333946003359,
+   "sharpe": -0.03111487237204631,
+   "usd_2000": 1089.361672434753
+  },
+  "hold SOL": {
+   "weeks": 152,
+   "growth_total": -0.29922419386551313,
+   "yearly": -0.11490399252365113,
+   "worst_fall": -0.73687334309342,
+   "sharpe": 0.18197239661415088,
+   "usd_2000": 1401.5516122689737
+  },
+  "SOL staked (~5% a year added)": {
+   "weeks": 152,
+   "growth_total": -0.192197710544033,
+   "yearly": -0.07064919214983567,
+   "worst_fall": -0.7182029093461838,
+   "sharpe": 0.24299565738122114,
+   "usd_2000": 1615.604578911934
+  }
+ },
+ "spy": {
+  "from_close": "2023-12-29",
+  "to_close": "2026-11-27",
+  "usd_2000": 3164.8995916830113,
+  "yearly": 0.17064710920222992,
+  "worst_fall": -0.18755242410695117
+ }
+}

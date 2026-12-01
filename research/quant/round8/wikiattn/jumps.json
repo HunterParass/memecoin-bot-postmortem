@@ -1,0 +1,10 @@
+{
+ "note": "same-symbol day-over-day close changes beyond 20x either way (checked by hand)",
+ "jumps": [
+  [
+   "LUNA",
+   "2022-05-12",
+   0.0003
+  ]
+ ]
+}

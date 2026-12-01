@@ -1,0 +1,38 @@
+{
+ "note": "Chosen on the fit weeks only (best mean weekly log return against each test's benchmark; ties go to the order listed: reversal first, then the fixed values). k = 5; bar P < 0.01.",
+ "score_start": "2024-01-01",
+ "last_decision": "2026-11-23",
+ "tests": {
+  "T1": {
+   "kind": "btc",
+   "s": -1,
+   "ratio": 2.0,
+   "name": "BTC timing, fixed spike level (2x)"
+  },
+  "T2": {
+   "kind": "btc",
+   "s": -1,
+   "ratio": 1.5,
+   "name": "BTC timing, fitted spike level"
+  },
+  "T3": {
+   "kind": "xs",
+   "s": 1,
+   "q": 0.3333333333333333,
+   "base": 8,
+   "name": "Cross-section long-only, fixed (a third, 8-week baseline)"
+  },
+  "T4": {
+   "kind": "ls",
+   "s": -1,
+   "name": "Long-short perpetuals (thirds), funding paid"
+  },
+  "T5": {
+   "kind": "xs",
+   "s": -1,
+   "q": 0.5,
+   "base": 13,
+   "name": "Cross-section long-only, fitted (baseline, share, sign)"
+  }
+ }
+}

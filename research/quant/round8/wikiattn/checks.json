@@ -1,0 +1,998 @@
+{
+ "spot": {
+  "BTCUSDT": {
+   "coin": "BTC",
+   "first": "2017-08-17",
+   "last": "2026-11-29",
+   "days": 3392,
+   "missing_days_inside": 0
+  },
+  "ETHUSDT": {
+   "coin": "ETH",
+   "first": "2017-08-17",
+   "last": "2026-11-29",
+   "days": 3392,
+   "missing_days_inside": 0
+  },
+  "XRPUSDT": {
+   "coin": "XRP",
+   "first": "2018-05-04",
+   "last": "2026-11-29",
+   "days": 3132,
+   "missing_days_inside": 0
+  },
+  "LTCUSDT": {
+   "coin": "LTC",
+   "first": "2017-12-13",
+   "last": "2026-11-29",
+   "days": 3274,
+   "missing_days_inside": 0
+  },
+  "BCCUSDT": {
+   "coin": "BCH",
+   "first": "2017-11-11",
+   "last": "2018-11-20",
+   "days": 371,
+   "missing_days_inside": 4
+  },
+  "BCHABCUSDT": {
+   "coin": "BCH",
+   "first": "2018-11-16",
+   "last": "2019-11-28",
+   "days": 378,
+   "missing_days_inside": 0
+  },
+  "BCHUSDT": {
+   "coin": "BCH",
+   "first": "2019-11-28",
+   "last": "2026-11-29",
+   "days": 2559,
+   "missing_days_inside": 0
+  },
+  "BCHSVUSDT": {
+   "coin": "BSV",
+   "first": "2018-11-16",
+   "last": "2019-04-22",
+   "days": 158,
+   "missing_days_inside": 0
+  },
+  "EOSUSDT": {
+   "coin": "EOS",
+   "first": "2018-05-28",
+   "last": "2025-05-26",
+   "days": 2556,
+   "missing_days_inside": 0
+  },
+  "AUSDT": {
+   "coin": "EOS",
+   "first": "2025-05-28",
+   "last": "2026-11-29",
+   "days": 551,
+   "missing_days_inside": 0
+  },
+  "BNBUSDT": {
+   "coin": "BNB",
+   "first": "2017-11-06",
+   "last": "2026-11-29",
+   "days": 3311,
+   "missing_days_inside": 0
+  },
+  "ADAUSDT": {
+   "coin": "ADA",
+   "first": "2018-04-17",
+   "last": "2026-11-29",
+   "days": 3149,
+   "missing_days_inside": 0
+  },
+  "XLMUSDT": {
+   "coin": "XLM",
+   "first": "2018-05-31",
+   "last": "2026-11-29",
+   "days": 3105,
+   "missing_days_inside": 0
+  },
+  "TRXUSDT": {
+   "coin": "TRX",
+   "first": "2018-06-11",
+   "last": "2026-11-29",
+   "days": 3094,
+   "missing_days_inside": 0
+  },
+  "XMRUSDT": {
+   "coin": "XMR",
+   "first": "2019-03-15",
+   "last": "2024-02-20",
+   "days": 1804,
+   "missing_days_inside": 0
+  },
+  "DASHUSDT": {
+   "coin": "DASH",
+   "first": "2019-03-28",
+   "last": "2026-11-29",
+   "days": 2804,
+   "missing_days_inside": 0
+  },
+  "ETCUSDT": {
+   "coin": "ETC",
+   "first": "2018-06-12",
+   "last": "2026-11-29",
+   "days": 3093,
+   "missing_days_inside": 0
+  },
+  "NEOUSDT": {
+   "coin": "NEO",
+   "first": "2017-11-20",
+   "last": "2026-11-29",
+   "days": 3297,
+   "missing_days_inside": 0
+  },
+  "IOTAUSDT": {
+   "coin": "IOTA",
+   "first": "2018-05-31",
+   "last": "2026-11-29",
+   "days": 3105,
+   "missing_days_inside": 0
+  },
+  "ZECUSDT": {
+   "coin": "ZEC",
+   "first": "2019-03-21",
+   "last": "2026-11-29",
+   "days": 2811,
+   "missing_days_inside": 0
+  },
+  "XTZUSDT": {
+   "coin": "XTZ",
+   "first": "2019-09-24",
+   "last": "2026-11-29",
+   "days": 2624,
+   "missing_days_inside": 0
+  },
+  "DOGEUSDT": {
+   "coin": "DOGE",
+   "first": "2019-07-05",
+   "last": "2026-11-29",
+   "days": 2705,
+   "missing_days_inside": 0
+  },
+  "LINKUSDT": {
+   "coin": "LINK",
+   "first": "2019-01-16",
+   "last": "2026-11-29",
+   "days": 2875,
+   "missing_days_inside": 0
+  },
+  "DOTUSDT": {
+   "coin": "DOT",
+   "first": "2020-08-18",
+   "last": "2026-11-29",
+   "days": 2295,
+   "missing_days_inside": 0
+  },
+  "SOLUSDT": {
+   "coin": "SOL",
+   "first": "2020-08-11",
+   "last": "2026-11-29",
+   "days": 2302,
+   "missing_days_inside": 0
+  },
+  "AVAXUSDT": {
+   "coin": "AVAX",
+   "first": "2020-09-22",
+   "last": "2026-11-29",
+   "days": 2260,
+   "missing_days_inside": 0
+  },
+  "MATICUSDT": {
+   "coin": "POL",
+   "first": "2019-04-26",
+   "last": "2024-09-10",
+   "days": 1965,
+   "missing_days_inside": 0
+  },
+  "POLUSDT": {
+   "coin": "POL",
+   "first": "2024-09-13",
+   "last": "2026-11-29",
+   "days": 808,
+   "missing_days_inside": 0
+  },
+  "SHIBUSDT": {
+   "coin": "SHIB",
+   "first": "2021-05-10",
+   "last": "2026-11-29",
+   "days": 2030,
+   "missing_days_inside": 0
+  },
+  "ALGOUSDT": {
+   "coin": "ALGO",
+   "first": "2019-06-22",
+   "last": "2026-11-29",
+   "days": 2718,
+   "missing_days_inside": 0
+  },
+  "ATOMUSDT": {
+   "coin": "ATOM",
+   "first": "2019-04-29",
+   "last": "2026-11-29",
+   "days": 2772,
+   "missing_days_inside": 0
+  },
+  "FILUSDT": {
+   "coin": "FIL",
+   "first": "2020-10-15",
+   "last": "2026-11-29",
+   "days": 2237,
+   "missing_days_inside": 0
+  },
+  "LUNAUSDT": {
+   "coin": "LUNA",
+   "first": "2020-08-21",
+   "last": "2026-11-29",
+   "days": 2275,
+   "missing_days_inside": 17
+  },
+  "LUNCUSDT": {
+   "coin": "LUNA",
+   "first": "2022-09-09",
+   "last": "2026-11-29",
+   "days": 1543,
+   "missing_days_inside": 0
+  },
+  "HBARUSDT": {
+   "coin": "HBAR",
+   "first": "2019-09-29",
+   "last": "2026-11-29",
+   "days": 2619,
+   "missing_days_inside": 0
+  },
+  "NEARUSDT": {
+   "coin": "NEAR",
+   "first": "2020-10-14",
+   "last": "2026-11-29",
+   "days": 2238,
+   "missing_days_inside": 0
+  },
+  "TONUSDT": {
+   "coin": "TON",
+   "first": "2024-08-08",
+   "last": "2026-06-30",
+   "days": 692,
+   "missing_days_inside": 0
+  },
+  "GRAMUSDT": {
+   "coin": "TON",
+   "first": "2026-07-02",
+   "last": "2026-11-29",
+   "days": 151,
+   "missing_days_inside": 0
+  },
+  "SUIUSDT": {
+   "coin": "SUI",
+   "first": "2023-05-03",
+   "last": "2026-11-29",
+   "days": 1307,
+   "missing_days_inside": 0
+  },
+  "NANOUSDT": {
+   "coin": "XNO",
+   "first": "2019-04-03",
+   "last": "2022-01-24",
+   "days": 1028,
+   "missing_days_inside": 0
+  },
+  "XNOUSDT": {
+   "coin": "XNO",
+   "first": "2022-01-28",
+   "last": "2026-11-29",
+   "days": 1767,
+   "missing_days_inside": 0
+  },
+  "GRTUSDT": {
+   "coin": "GRT",
+   "first": "2020-12-17",
+   "last": "2026-11-29",
+   "days": 2174,
+   "missing_days_inside": 0
+  },
+  "CHZUSDT": {
+   "coin": "CHZ",
+   "first": "2019-09-06",
+   "last": "2026-11-29",
+   "days": 2642,
+   "missing_days_inside": 0
+  },
+  "INJUSDT": {
+   "coin": "INJ",
+   "first": "2020-10-21",
+   "last": "2026-11-29",
+   "days": 2231,
+   "missing_days_inside": 0
+  },
+  "STXUSDT": {
+   "coin": "STX",
+   "first": "2019-10-25",
+   "last": "2026-11-29",
+   "days": 2593,
+   "missing_days_inside": 0
+  },
+  "XVGUSDT": {
+   "coin": "XVG",
+   "first": "2021-06-06",
+   "last": "2026-11-29",
+   "days": 2003,
+   "missing_days_inside": 0
+  },
+  "BTGUSDT": {
+   "coin": "BTG",
+   "first": "2021-04-16",
+   "last": "2022-10-24",
+   "days": 557,
+   "missing_days_inside": 0
+  },
+  "XZCUSDT": {
+   "coin": "FIRO",
+   "first": "2020-04-07",
+   "last": "2021-01-25",
+   "days": 294,
+   "missing_days_inside": 0
+  },
+  "FIROUSDT": {
+   "coin": "FIRO",
+   "first": "2021-01-29",
+   "last": "2025-04-16",
+   "days": 1539,
+   "missing_days_inside": 0
+  },
+  "TRUMPUSDT": {
+   "coin": "TRUMP",
+   "first": "2025-01-19",
+   "last": "2026-11-29",
+   "days": 680,
+   "missing_days_inside": 0
+  },
+  "ASTRUSDT": {
+   "coin": "ASTR",
+   "first": "2022-02-28",
+   "last": "2026-11-29",
+   "days": 1736,
+   "missing_days_inside": 0
+  },
+  "PYTHUSDT": {
+   "coin": "PYTH",
+   "first": "2024-02-02",
+   "last": "2026-11-29",
+   "days": 1032,
+   "missing_days_inside": 0
+  }
+ },
+ "vision_check": {
+  "files": 16,
+  "candles": 483,
+  "close_identical": 483,
+  "quote_volume_within_0.1pct": 483
+ },
+ "views": {
+  "BTC": {
+   "article": "Bitcoin",
+   "moves_since_2017_06": 0,
+   "former_titles_used": 0,
+   "first_day_with_views": "2017-06-01",
+   "zero_days_after_first": 1
+  },
+  "ETH": {
+   "article": "Ethereum",
+   "moves_since_2017_06": 0,
+   "former_titles_used": 0,
+   "first_day_with_views": "2017-06-01",
+   "zero_days_after_first": 1
+  },
+  "XRP": {
+   "article": "XRP Ledger",
+   "moves_since_2017_06": 10,
+   "former_titles_used": 3,
+   "first_day_with_views": "2017-06-01",
+   "zero_days_after_first": 1
+  },
+  "LTC": {
+   "article": "Litecoin",
+   "moves_since_2017_06": 0,
+   "former_titles_used": 0,
+   "first_day_with_views": "2017-06-01",
+   "zero_days_after_first": 1
+  },
+  "BCH": {
+   "article": "Bitcoin Cash",
+   "moves_since_2017_06": 0,
+   "former_titles_used": 0,
+   "first_day_with_views": "2017-07-28",
+   "zero_days_after_first": 1
+  },
+  "BSV": {
+   "article": "Bitcoin Satoshi Vision",
+   "moves_since_2017_06": 1,
+   "former_titles_used": 0,
+   "first_day_with_views": "2024-09-25",
+   "zero_days_after_first": 1
+  },
+  "EOS": {
+   "article": "EOS.IO",
+   "moves_since_2017_06": 4,
+   "former_titles_used": 2,
+   "first_day_with_views": "2017-12-26",
+   "zero_days_after_first": 1
+  },
+  "BNB": {
+   "article": "BNB Smart Chain (blockchain platform)",
+   "moves_since_2017_06": 0,
+   "former_titles_used": 0,
+   "first_day_with_views": "2025-10-08",
+   "zero_days_after_first": 2
+  },
+  "ADA": {
+   "article": "Cardano (blockchain platform)",
+   "moves_since_2017_06": 6,
+   "former_titles_used": 2,
+   "first_day_with_views": "2018-12-20",
+   "zero_days_after_first": 667
+  },
+  "XLM": {
+   "article": "Stellar (payment network)",
+   "moves_since_2017_06": 0,
+   "former_titles_used": 0,
+   "first_day_with_views": "2017-06-01",
+   "zero_days_after_first": 1
+  },
+  "TRX": {
+   "article": "Tron (blockchain)",
+   "moves_since_2017_06": 3,
+   "former_titles_used": 2,
+   "first_day_with_views": "2020-01-05",
+   "zero_days_after_first": 1
+  },
+  "XMR": {
+   "article": "Monero",
+   "moves_since_2017_06": 1,
+   "former_titles_used": 1,
+   "first_day_with_views": "2017-06-01",
+   "zero_days_after_first": 1
+  },
+  "DASH": {
+   "article": "Dash (cryptocurrency)",
+   "moves_since_2017_06": 0,
+   "former_titles_used": 0,
+   "first_day_with_views": "2017-06-01",
+   "zero_days_after_first": 1
+  },
+  "ETC": {
+   "article": "Ethereum Classic",
+   "moves_since_2017_06": 0,
+   "former_titles_used": 0,
+   "first_day_with_views": "2017-06-01",
+   "zero_days_after_first": 1
+  },
+  "NEO": {
+   "article": "NEO (blockchain)",
+   "moves_since_2017_06": 1,
+   "former_titles_used": 1,
+   "first_day_with_views": "2017-12-27",
+   "zero_days_after_first": 1
+  },
+  "IOTA": {
+   "article": "IOTA (technology)",
+   "moves_since_2017_06": 7,
+   "former_titles_used": 4,
+   "first_day_with_views": "2017-07-05",
+   "zero_days_after_first": 681
+  },
+  "ZEC": {
+   "article": "Zcash",
+   "moves_since_2017_06": 0,
+   "former_titles_used": 0,
+   "first_day_with_views": "2017-06-01",
+   "zero_days_after_first": 1
+  },
+  "XTZ": {
+   "article": "Tezos",
+   "moves_since_2017_06": 0,
+   "former_titles_used": 0,
+   "first_day_with_views": "2017-10-25",
+   "zero_days_after_first": 470
+  },
+  "DOGE": {
+   "article": "Dogecoin",
+   "moves_since_2017_06": 0,
+   "former_titles_used": 0,
+   "first_day_with_views": "2017-06-01",
+   "zero_days_after_first": 1
+  },
+  "LINK": {
+   "article": "Chainlink (blockchain oracle)",
+   "moves_since_2017_06": 3,
+   "former_titles_used": 3,
+   "first_day_with_views": "2021-04-19",
+   "zero_days_after_first": 1
+  },
+  "DOT": {
+   "article": "Polkadot (blockchain platform)",
+   "moves_since_2017_06": 3,
+   "former_titles_used": 3,
+   "first_day_with_views": "2017-12-19",
+   "zero_days_after_first": 1075
+  },
+  "SOL": {
+   "article": "Solana (blockchain platform)",
+   "moves_since_2017_06": 0,
+   "former_titles_used": 0,
+   "first_day_with_views": "2021-09-10",
+   "zero_days_after_first": 1
+  },
+  "AVAX": {
+   "article": "Avalanche (blockchain platform)",
+   "moves_since_2017_06": 3,
+   "former_titles_used": 2,
+   "first_day_with_views": "2021-05-07",
+   "zero_days_after_first": 1
+  },
+  "POL": {
+   "article": "Polygon (blockchain)",
+   "moves_since_2017_06": 2,
+   "former_titles_used": 1,
+   "first_day_with_views": "2022-08-05",
+   "zero_days_after_first": 10
+  },
+  "SHIB": {
+   "article": "Shiba Inu (cryptocurrency)",
+   "moves_since_2017_06": 1,
+   "former_titles_used": 1,
+   "first_day_with_views": "2021-05-13",
+   "zero_days_after_first": 1
+  },
+  "ALGO": {
+   "article": "Algorand",
+   "moves_since_2017_06": 2,
+   "former_titles_used": 1,
+   "first_day_with_views": "2021-06-19",
+   "zero_days_after_first": 1
+  },
+  "ATOM": {
+   "article": "Cosmos (network)",
+   "moves_since_2017_06": 0,
+   "former_titles_used": 0,
+   "first_day_with_views": "2026-04-10",
+   "zero_days_after_first": 26
+  },
+  "FIL": {
+   "article": "Filecoin",
+   "moves_since_2017_06": 0,
+   "former_titles_used": 0,
+   "first_day_with_views": "2017-08-11",
+   "zero_days_after_first": 1
+  },
+  "LUNA": {
+   "article": "Terra (blockchain)",
+   "moves_since_2017_06": 2,
+   "former_titles_used": 0,
+   "first_day_with_views": "2022-05-17",
+   "zero_days_after_first": 1
+  },
+  "HBAR": {
+   "article": "Hedera (distributed ledger)",
+   "moves_since_2017_06": 1,
+   "former_titles_used": 1,
+   "first_day_with_views": "2017-06-01",
+   "zero_days_after_first": 85
+  },
+  "NEAR": {
+   "article": "NEAR (blockchain platform)",
+   "moves_since_2017_06": 0,
+   "former_titles_used": 0,
+   "first_day_with_views": "2025-10-13",
+   "zero_days_after_first": 1
+  },
+  "TON": {
+   "article": "TON (blockchain)",
+   "moves_since_2017_06": 5,
+   "former_titles_used": 5,
+   "first_day_with_views": "2018-05-12",
+   "zero_days_after_first": 64
+  },
+  "SUI": {
+   "article": "Sui (blockchain platform)",
+   "moves_since_2017_06": 1,
+   "former_titles_used": 0,
+   "first_day_with_views": "2026-07-26",
+   "zero_days_after_first": 11
+  },
+  "XNO": {
+   "article": "Nano (cryptocurrency)",
+   "moves_since_2017_06": 2,
+   "former_titles_used": 0,
+   "first_day_with_views": "2020-02-10",
+   "zero_days_after_first": 1
+  },
+  "GRT": {
+   "article": "The Graph",
+   "moves_since_2017_06": 1,
+   "former_titles_used": 1,
+   "first_day_with_views": "2023-08-21",
+   "zero_days_after_first": 1
+  },
+  "CHZ": {
+   "article": "Chiliz",
+   "moves_since_2017_06": 0,
+   "former_titles_used": 0,
+   "first_day_with_views": "2023-02-13",
+   "zero_days_after_first": 1
+  },
+  "INJ": {
+   "article": "Injective (blockchain)",
+   "moves_since_2017_06": 1,
+   "former_titles_used": 1,
+   "first_day_with_views": "2023-09-28",
+   "zero_days_after_first": 37
+  },
+  "STX": {
+   "article": "Stacks blockchain",
+   "moves_since_2017_06": 0,
+   "former_titles_used": 0,
+   "first_day_with_views": "2021-06-22",
+   "zero_days_after_first": 13
+  },
+  "XVG": {
+   "article": "Verge (cryptocurrency)",
+   "moves_since_2017_06": 0,
+   "former_titles_used": 0,
+   "first_day_with_views": "2017-12-23",
+   "zero_days_after_first": 1
+  },
+  "BTG": {
+   "article": "Bitcoin Gold",
+   "moves_since_2017_06": 0,
+   "former_titles_used": 0,
+   "first_day_with_views": "2017-10-15",
+   "zero_days_after_first": 1
+  },
+  "FIRO": {
+   "article": "Firo (cryptocurrency)",
+   "moves_since_2017_06": 2,
+   "former_titles_used": 2,
+   "first_day_with_views": "2017-06-05",
+   "zero_days_after_first": 444
+  },
+  "TRUMP": {
+   "article": "$Trump",
+   "moves_since_2017_06": 0,
+   "former_titles_used": 0,
+   "first_day_with_views": "2025-01-18",
+   "zero_days_after_first": 1
+  },
+  "ASTR": {
+   "article": "Astar Network",
+   "moves_since_2017_06": 3,
+   "former_titles_used": 1,
+   "first_day_with_views": "2022-09-26",
+   "zero_days_after_first": 167
+  },
+  "PYTH": {
+   "article": "Pyth Network",
+   "moves_since_2017_06": 2,
+   "former_titles_used": 1,
+   "first_day_with_views": "2026-06-25",
+   "zero_days_after_first": 55
+  }
+ },
+ "tbill": {
+  "2017": {
+   "days": 250,
+   "columns_13w": [
+    "13 WEEKS BANK DISCOUNT",
+    "13 WEEKS COUPON EQUIVALENT"
+   ]
+  },
+  "2018": {
+   "days": 249,
+   "columns_13w": [
+    "13 WEEKS BANK DISCOUNT",
+    "13 WEEKS COUPON EQUIVALENT"
+   ]
+  },
+  "2019": {
+   "days": 250,
+   "columns_13w": [
+    "13 WEEKS BANK DISCOUNT",
+    "13 WEEKS COUPON EQUIVALENT"
+   ]
+  },
+  "2020": {
+   "days": 251,
+   "columns_13w": [
+    "13 WEEKS BANK DISCOUNT",
+    "13 WEEKS COUPON EQUIVALENT"
+   ]
+  },
+  "2021": {
+   "days": 251,
+   "columns_13w": [
+    "13 WEEKS BANK DISCOUNT",
+    "13 WEEKS COUPON EQUIVALENT"
+   ]
+  },
+  "2022": {
+   "days": 249,
+   "columns_13w": [
+    "13 WEEKS BANK DISCOUNT",
+    "13 WEEKS COUPON EQUIVALENT"
+   ]
+  },
+  "2023": {
+   "days": 250,
+   "columns_13w": [
+    "13 WEEKS BANK DISCOUNT",
+    "13 WEEKS COUPON EQUIVALENT"
+   ]
+  },
+  "2024": {
+   "days": 250,
+   "columns_13w": [
+    "13 WEEKS BANK DISCOUNT",
+    "13 WEEKS COUPON EQUIVALENT"
+   ]
+  },
+  "2025": {
+   "days": 249,
+   "columns_13w": [
+    "13 WEEKS BANK DISCOUNT",
+    "13 WEEKS COUPON EQUIVALENT"
+   ]
+  },
+  "2026": {
+   "days": 228,
+   "columns_13w": [
+    "13 WEEKS BANK DISCOUNT",
+    "13 WEEKS COUPON EQUIVALENT"
+   ]
+  }
+ },
+ "perps": {
+  "ADAUSDT": {
+   "candles": 2466,
+   "first": "2020-01-31",
+   "last": "2026-10-31",
+   "funding_records": 7432
+  },
+  "ALGOUSDT": {
+   "candles": 2329,
+   "first": "2020-06-16",
+   "last": "2026-10-31",
+   "funding_records": 7032
+  },
+  "AVAXUSDT": {
+   "candles": 2230,
+   "first": "2020-09-23",
+   "last": "2026-10-31",
+   "funding_records": 6691
+  },
+  "BCHUSDT": {
+   "candles": 2496,
+   "first": "2020-01-01",
+   "last": "2026-10-31",
+   "funding_records": 7488
+  },
+  "BNBUSDT": {
+   "candles": 2456,
+   "first": "2020-02-10",
+   "last": "2026-10-31",
+   "funding_records": 7367
+  },
+  "BTCUSDT": {
+   "candles": 2496,
+   "first": "2020-01-01",
+   "last": "2026-10-31",
+   "funding_records": 7488
+  },
+  "CHZUSDT": {
+   "candles": 2110,
+   "first": "2021-01-21",
+   "last": "2026-10-31",
+   "funding_records": 6390
+  },
+  "DASHUSDT": {
+   "candles": 2462,
+   "first": "2020-02-04",
+   "last": "2026-10-31",
+   "funding_records": 7385
+  },
+  "DOGEUSDT": {
+   "candles": 2305,
+   "first": "2020-07-10",
+   "last": "2026-10-31",
+   "funding_records": 6914
+  },
+  "DOTUSDT": {
+   "candles": 2262,
+   "first": "2020-08-22",
+   "last": "2026-10-31",
+   "funding_records": 6791
+  },
+  "EOSUSDT": {
+   "candles": 1961,
+   "first": "2020-01-08",
+   "last": "2025-05-21",
+   "funding_records": 5912
+  },
+  "AUSDT": {
+   "candles": 522,
+   "first": "2025-05-28",
+   "last": "2026-10-31",
+   "funding_records": 3129
+  },
+  "ETCUSDT": {
+   "candles": 2481,
+   "first": "2020-01-16",
+   "last": "2026-10-31",
+   "funding_records": 7442
+  },
+  "ETHUSDT": {
+   "candles": 2496,
+   "first": "2020-01-01",
+   "last": "2026-10-31",
+   "funding_records": 7488
+  },
+  "FILUSDT": {
+   "candles": 2202,
+   "first": "2020-10-16",
+   "last": "2026-10-31",
+   "funding_records": 6620
+  },
+  "GRTUSDT": {
+   "candles": 2138,
+   "first": "2020-12-19",
+   "last": "2026-10-31",
+   "funding_records": 6428
+  },
+  "HBARUSDT": {
+   "candles": 2050,
+   "first": "2021-03-17",
+   "last": "2026-10-31",
+   "funding_records": 6164
+  },
+  "INJUSDT": {
+   "candles": 1537,
+   "first": "2022-08-17",
+   "last": "2026-10-31",
+   "funding_records": 4612
+  },
+  "IOTAUSDT": {
+   "candles": 2449,
+   "first": "2020-02-12",
+   "last": "2026-10-31",
+   "funding_records": 7361
+  },
+  "LINKUSDT": {
+   "candles": 2480,
+   "first": "2020-01-17",
+   "last": "2026-10-31",
+   "funding_records": 7439
+  },
+  "LTCUSDT": {
+   "candles": 2483,
+   "first": "2020-01-09",
+   "last": "2026-10-31",
+   "funding_records": 7463
+  },
+  "LUNAUSDT": {
+   "candles": 466,
+   "first": "2021-01-28",
+   "last": "2022-05-13",
+   "funding_records": 1410
+  },
+  "1000LUNCUSDT": {
+   "candles": 1514,
+   "first": "2022-09-09",
+   "last": "2026-10-31",
+   "funding_records": 4540
+  },
+  "NEARUSDT": {
+   "candles": 2203,
+   "first": "2020-10-15",
+   "last": "2026-10-31",
+   "funding_records": 6625
+  },
+  "NEOUSDT": {
+   "candles": 2449,
+   "first": "2020-02-17",
+   "last": "2026-10-31",
+   "funding_records": 7346
+  },
+  "MATICUSDT": {
+   "candles": 1421,
+   "first": "2020-10-22",
+   "last": "2024-09-11",
+   "funding_records": 4319
+  },
+  "POLUSDT": {
+   "candles": 779,
+   "first": "2024-09-13",
+   "last": "2026-10-31",
+   "funding_records": 4669
+  },
+  "1000SHIBUSDT": {
+   "candles": 2001,
+   "first": "2021-05-10",
+   "last": "2026-10-31",
+   "funding_records": 6001
+  },
+  "SOLUSDT": {
+   "candles": 2234,
+   "first": "2020-09-14",
+   "last": "2026-10-31",
+   "funding_records": 6793
+  },
+  "STXUSDT": {
+   "candles": 1349,
+   "first": "2023-02-21",
+   "last": "2026-10-31",
+   "funding_records": 4046
+  },
+  "TONUSDT": {
+   "candles": 975,
+   "first": "2024-03-01",
+   "last": "2026-10-31",
+   "funding_records": 5064
+  },
+  "GRAMUSDT": {
+   "candles": 122,
+   "first": "2026-07-02",
+   "last": "2026-10-31",
+   "funding_records": 730
+  },
+  "TRUMPUSDT": {
+   "candles": 652,
+   "first": "2025-01-18",
+   "last": "2026-10-31",
+   "funding_records": 3907
+  },
+  "TRXUSDT": {
+   "candles": 2477,
+   "first": "2020-01-15",
+   "last": "2026-10-31",
+   "funding_records": 7445
+  },
+  "XLMUSDT": {
+   "candles": 2472,
+   "first": "2020-01-20",
+   "last": "2026-10-31",
+   "funding_records": 7432
+  },
+  "XMRUSDT": {
+   "candles": 2463,
+   "first": "2020-02-03",
+   "last": "2026-10-31",
+   "funding_records": 7395
+  },
+  "XRPUSDT": {
+   "candles": 2486,
+   "first": "2020-01-06",
+   "last": "2026-10-31",
+   "funding_records": 7472
+  },
+  "XTZUSDT": {
+   "candles": 2460,
+   "first": "2020-02-06",
+   "last": "2026-10-31",
+   "funding_records": 8829
+  },
+  "XVGUSDT": {
+   "candles": 1215,
+   "first": "2023-07-05",
+   "last": "2026-10-31",
+   "funding_records": 3660
+  },
+  "ZECUSDT": {
+   "candles": 2456,
+   "first": "2020-02-05",
+   "last": "2026-10-31",
+   "funding_records": 7385
+  }
+ }
+}

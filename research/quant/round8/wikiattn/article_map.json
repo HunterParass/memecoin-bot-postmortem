@@ -1,0 +1,763 @@
+{
+ "note": "Kept coins: article title, its page moves (from its own revision history) and whether each former title still redirects to it. English Wikipedia API, metadata only, read before any view.",
+ "n_moves_dropped_blocked_word": 0,
+ "coins": {
+  "BTC": {
+   "article": "Bitcoin",
+   "first_revision_since_2017_06": "2017-06-01T09:13:06Z",
+   "n_revisions_since_2017_06": 4506,
+   "moves": []
+  },
+  "ETH": {
+   "article": "Ethereum",
+   "first_revision_since_2017_06": "2017-06-01T21:19:20Z",
+   "n_revisions_since_2017_06": 2380,
+   "moves": []
+  },
+  "XRP": {
+   "article": "XRP Ledger",
+   "first_revision_since_2017_06": "2017-06-03T06:26:18Z",
+   "n_revisions_since_2017_06": 590,
+   "moves": [
+    {
+     "time": "2018-08-11T17:57:12Z",
+     "from": "Ripple (payment protocol)",
+     "to": "XRP Ledger (payment protocol)",
+     "still_redirects_here": true,
+     "main_namespace": true
+    },
+    {
+     "time": "2018-08-12T03:28:04Z",
+     "from": "XRP Ledger (payment protocol)",
+     "to": "Ripple (payment protocol)",
+     "still_redirects_here": true,
+     "main_namespace": true
+    },
+    {
+     "time": "2018-08-12T09:29:09Z",
+     "from": "Ripple (payment protocol)",
+     "to": "XRP Ledger (payment protocol)",
+     "still_redirects_here": true,
+     "main_namespace": true
+    },
+    {
+     "time": "2018-08-12T23:42:54Z",
+     "from": "XRP Ledger (payment protocol)",
+     "to": "Ripple (payment protocol)",
+     "still_redirects_here": true,
+     "main_namespace": true
+    },
+    {
+     "time": "2024-11-19T18:46:48Z",
+     "from": "User:BD2412/sandbox/archive/80",
+     "to": "Draft:XRP Ledger",
+     "still_redirects_here": false,
+     "main_namespace": false
+    },
+    {
+     "time": "2024-11-20T02:10:16Z",
+     "from": "Draft:XRP Ledger",
+     "to": "XRP Ledger",
+     "still_redirects_here": false,
+     "main_namespace": false
+    },
+    {
+     "time": "2024-11-20T02:10:17Z",
+     "from": "Draft:XRP Ledger",
+     "to": "XRP Ledger",
+     "still_redirects_here": false,
+     "main_namespace": false
+    },
+    {
+     "time": "2024-11-20T16:54:01Z",
+     "from": "XRP Ledger",
+     "to": "Draft:XRP Ledger",
+     "still_redirects_here": true,
+     "main_namespace": true
+    },
+    {
+     "time": "2024-11-20T16:55:21Z",
+     "from": "Draft:XRP Ledger",
+     "to": "XRP Ledger",
+     "still_redirects_here": false,
+     "main_namespace": false
+    },
+    {
+     "time": "2024-11-20T17:05:22Z",
+     "from": "Ripple (payment protocol)",
+     "to": "XRP Ledger",
+     "still_redirects_here": true,
+     "main_namespace": true
+    }
+   ]
+  },
+  "LTC": {
+   "article": "Litecoin",
+   "first_revision_since_2017_06": "2017-06-04T20:11:02Z",
+   "n_revisions_since_2017_06": 616,
+   "moves": []
+  },
+  "BCH": {
+   "article": "Bitcoin Cash",
+   "first_revision_since_2017_06": "2017-07-28T20:38:10Z",
+   "n_revisions_since_2017_06": 1790,
+   "moves": []
+  },
+  "BSV": {
+   "article": "Bitcoin Satoshi Vision",
+   "first_revision_since_2017_06": "2024-09-25T03:20:34Z",
+   "n_revisions_since_2017_06": 26,
+   "moves": [
+    {
+     "time": "2024-09-25T22:52:09Z",
+     "from": "Draft:Bitcoin Satoshi Vision",
+     "to": "Bitcoin Satoshi Vision",
+     "still_redirects_here": false,
+     "main_namespace": false
+    }
+   ]
+  },
+  "EOS": {
+   "article": "EOS.IO",
+   "first_revision_since_2017_06": "2017-11-30T12:22:37Z",
+   "n_revisions_since_2017_06": 232,
+   "moves": [
+    {
+     "time": "2017-12-18T05:13:19Z",
+     "from": "User:Sameneb/sandbox",
+     "to": "Draft:EOS",
+     "still_redirects_here": false,
+     "main_namespace": false
+    },
+    {
+     "time": "2017-12-26T06:54:52Z",
+     "from": "Draft:EOS",
+     "to": "EOS (coin)",
+     "still_redirects_here": false,
+     "main_namespace": false
+    },
+    {
+     "time": "2018-01-11T12:55:02Z",
+     "from": "EOS (coin)",
+     "to": "EOS (cryptocurrency)",
+     "still_redirects_here": true,
+     "main_namespace": true
+    },
+    {
+     "time": "2018-02-09T21:33:45Z",
+     "from": "EOS (cryptocurrency)",
+     "to": "EOS.IO",
+     "still_redirects_here": true,
+     "main_namespace": true
+    }
+   ]
+  },
+  "BNB": {
+   "article": "BNB Smart Chain (blockchain platform)",
+   "first_revision_since_2017_06": "2025-10-08T08:41:30Z",
+   "n_revisions_since_2017_06": 36,
+   "moves": []
+  },
+  "ADA": {
+   "article": "Cardano (blockchain platform)",
+   "first_revision_since_2017_06": "2017-09-06T14:18:39Z",
+   "n_revisions_since_2017_06": 672,
+   "moves": [
+    {
+     "time": "2018-12-20T21:18:42Z",
+     "from": "User:FlippyFlink/sandbox",
+     "to": "Draft:Cardano",
+     "still_redirects_here": false,
+     "main_namespace": false
+    },
+    {
+     "time": "2018-12-20T21:19:24Z",
+     "from": "Draft:Cardano",
+     "to": "Cardano (cryptocurrency)",
+     "still_redirects_here": false,
+     "main_namespace": false
+    },
+    {
+     "time": "2018-12-20T21:23:08Z",
+     "from": "Cardano (cryptocurrency)",
+     "to": "Cardano (cryptocurrency platform)",
+     "still_redirects_here": true,
+     "main_namespace": true
+    },
+    {
+     "time": "2018-12-21T00:44:31Z",
+     "from": "Cardano (cryptocurrency platform)",
+     "to": "Draft:Cardano (cryptocurrency platform)",
+     "still_redirects_here": true,
+     "main_namespace": true
+    },
+    {
+     "time": "2020-10-23T21:53:50Z",
+     "from": "Draft:Cardano (cryptocurrency platform)",
+     "to": "Cardano (cryptocurrency platform)",
+     "still_redirects_here": false,
+     "main_namespace": false
+    },
+    {
+     "time": "2021-04-28T23:35:21Z",
+     "from": "Cardano (cryptocurrency platform)",
+     "to": "Cardano (blockchain platform)",
+     "still_redirects_here": true,
+     "main_namespace": true
+    }
+   ]
+  },
+  "XLM": {
+   "article": "Stellar (payment network)",
+   "first_revision_since_2017_06": "2017-06-03T21:40:58Z",
+   "n_revisions_since_2017_06": 309,
+   "moves": []
+  },
+  "TRX": {
+   "article": "Tron (blockchain)",
+   "first_revision_since_2017_06": "2019-08-20T15:42:38Z",
+   "n_revisions_since_2017_06": 412,
+   "moves": [
+    {
+     "time": "2020-01-05T03:03:33Z",
+     "from": "Draft:TRON (cryptocurrency)",
+     "to": "TRON (cryptocurrency)",
+     "still_redirects_here": false,
+     "main_namespace": false
+    },
+    {
+     "time": "2021-06-19T23:28:08Z",
+     "from": "TRON (cryptocurrency)",
+     "to": "Tron (cryptocurrency)",
+     "still_redirects_here": true,
+     "main_namespace": true
+    },
+    {
+     "time": "2024-11-12T04:20:04Z",
+     "from": "Tron (cryptocurrency)",
+     "to": "Tron (blockchain)",
+     "still_redirects_here": true,
+     "main_namespace": true
+    }
+   ]
+  },
+  "XMR": {
+   "article": "Monero",
+   "first_revision_since_2017_06": "2017-06-01T17:09:24Z",
+   "n_revisions_since_2017_06": 1011,
+   "moves": [
+    {
+     "time": "2020-12-16T00:57:14Z",
+     "from": "Monero (cryptocurrency)",
+     "to": "Monero",
+     "still_redirects_here": true,
+     "main_namespace": true
+    }
+   ]
+  },
+  "DASH": {
+   "article": "Dash (cryptocurrency)",
+   "first_revision_since_2017_06": "2017-06-07T21:11:08Z",
+   "n_revisions_since_2017_06": 498,
+   "moves": []
+  },
+  "ETC": {
+   "article": "Ethereum Classic",
+   "first_revision_since_2017_06": "2017-06-01T15:52:01Z",
+   "n_revisions_since_2017_06": 624,
+   "moves": []
+  },
+  "NEO": {
+   "article": "NEO (blockchain)",
+   "first_revision_since_2017_06": "2017-12-27T14:10:20Z",
+   "n_revisions_since_2017_06": 255,
+   "moves": [
+    {
+     "time": "2025-02-09T09:05:53Z",
+     "from": "NEO (cryptocurrency)",
+     "to": "NEO (blockchain)",
+     "still_redirects_here": true,
+     "main_namespace": true
+    }
+   ]
+  },
+  "IOTA": {
+   "article": "IOTA (technology)",
+   "first_revision_since_2017_06": "2017-07-05T00:43:18Z",
+   "n_revisions_since_2017_06": 1122,
+   "moves": [
+    {
+     "time": "2017-07-11T14:21:17Z",
+     "from": "IOTA (Distributed Ledger Technology)",
+     "to": "IOTA (cryptocurrency)",
+     "still_redirects_here": false,
+     "main_namespace": true
+    },
+    {
+     "time": "2017-07-11T19:39:06Z",
+     "from": "IOTA (cryptocurrency)",
+     "to": "IOTA (Distributed Ledger Technology)",
+     "still_redirects_here": true,
+     "main_namespace": true
+    },
+    {
+     "time": "2017-07-18T11:46:47Z",
+     "from": "IOTA (Distributed Ledger Technology)",
+     "to": "IOTA (technology)",
+     "still_redirects_here": false,
+     "main_namespace": true
+    },
+    {
+     "time": "2018-02-26T20:41:30Z",
+     "from": "OTA (cryptocurrency)",
+     "to": "IOTA (cryptocurrency)",
+     "still_redirects_here": false,
+     "main_namespace": true
+    },
+    {
+     "time": "2018-04-23T13:52:48Z",
+     "from": "IOTA (cryptocurrency)",
+     "to": "IOTA (technology)",
+     "still_redirects_here": true,
+     "main_namespace": true
+    },
+    {
+     "time": "2019-05-05T20:53:43Z",
+     "from": "IOTA (technology)",
+     "to": "Draft:IOTA (technology)",
+     "still_redirects_here": true,
+     "main_namespace": true
+    },
+    {
+     "time": "2020-05-03T11:26:31Z",
+     "from": "Draft:IOTA (technology)",
+     "to": "IOTA (technology)",
+     "still_redirects_here": false,
+     "main_namespace": false
+    }
+   ]
+  },
+  "ZEC": {
+   "article": "Zcash",
+   "first_revision_since_2017_06": "2017-06-05T15:53:19Z",
+   "n_revisions_since_2017_06": 468,
+   "moves": []
+  },
+  "XTZ": {
+   "article": "Tezos",
+   "first_revision_since_2017_06": "2019-07-06T21:24:22Z",
+   "n_revisions_since_2017_06": 422,
+   "moves": []
+  },
+  "DOGE": {
+   "article": "Dogecoin",
+   "first_revision_since_2017_06": "2017-06-03T06:53:27Z",
+   "n_revisions_since_2017_06": 839,
+   "moves": []
+  },
+  "LINK": {
+   "article": "Chainlink (blockchain oracle)",
+   "first_revision_since_2017_06": "2021-04-19T20:54:50Z",
+   "n_revisions_since_2017_06": 479,
+   "moves": [
+    {
+     "time": "2021-07-05T10:27:07Z",
+     "from": "Chainlink (cryptocurrency)",
+     "to": "Chainlink (blockchain)",
+     "still_redirects_here": true,
+     "main_namespace": true
+    },
+    {
+     "time": "2024-12-11T19:10:59Z",
+     "from": "Chainlink (blockchain)",
+     "to": "Chainlink (bockchain oracle)",
+     "still_redirects_here": true,
+     "main_namespace": true
+    },
+    {
+     "time": "2024-12-11T20:41:06Z",
+     "from": "Chainlink (bockchain oracle)",
+     "to": "Chainlink (blockchain oracle)",
+     "still_redirects_here": true,
+     "main_namespace": true
+    }
+   ]
+  },
+  "DOT": {
+   "article": "Polkadot (blockchain platform)",
+   "first_revision_since_2017_06": "2017-12-19T10:38:06Z",
+   "n_revisions_since_2017_06": 346,
+   "moves": [
+    {
+     "time": "2017-12-19T10:57:18Z",
+     "from": "Polkadot (network)",
+     "to": "Polkadot (project)",
+     "still_redirects_here": false,
+     "main_namespace": true
+    },
+    {
+     "time": "2021-01-04T11:27:44Z",
+     "from": "Polkadot (project)",
+     "to": "Polkadot (cryptocurrency)",
+     "still_redirects_here": true,
+     "main_namespace": true
+    },
+    {
+     "time": "2024-09-12T15:59:02Z",
+     "from": "Polkadot (cryptocurrency)",
+     "to": "Polkadot (blockchain platform)",
+     "still_redirects_here": true,
+     "main_namespace": true
+    }
+   ]
+  },
+  "SOL": {
+   "article": "Solana (blockchain platform)",
+   "first_revision_since_2017_06": "2021-09-10T22:14:47Z",
+   "n_revisions_since_2017_06": 578,
+   "moves": []
+  },
+  "AVAX": {
+   "article": "Avalanche (blockchain platform)",
+   "first_revision_since_2017_06": "2020-05-25T16:29:18Z",
+   "n_revisions_since_2017_06": 267,
+   "moves": [
+    {
+     "time": "2021-05-07T13:50:14Z",
+     "from": "Draft:Avalanche (Consensus Protocol)",
+     "to": "Avalanche (Consensus Protocol)",
+     "still_redirects_here": false,
+     "main_namespace": false
+    },
+    {
+     "time": "2021-07-23T16:19:14Z",
+     "from": "Avalanche (Consensus Protocol)",
+     "to": "Avalanche (protocol)",
+     "still_redirects_here": true,
+     "main_namespace": true
+    },
+    {
+     "time": "2021-12-19T08:47:06Z",
+     "from": "Avalanche (protocol)",
+     "to": "Avalanche (blockchain platform)",
+     "still_redirects_here": true,
+     "main_namespace": true
+    }
+   ]
+  },
+  "POL": {
+   "article": "Polygon (blockchain)",
+   "first_revision_since_2017_06": "2022-08-05T19:37:26Z",
+   "n_revisions_since_2017_06": 297,
+   "moves": [
+    {
+     "time": "2024-10-15T20:33:44Z",
+     "from": "Polygon (blockchain)",
+     "to": "User:XDanielx/Polygon",
+     "still_redirects_here": true,
+     "main_namespace": true
+    },
+    {
+     "time": "2024-10-16T17:12:36Z",
+     "from": "User:XDanielx/Polygon",
+     "to": "Polygon (blockchain)",
+     "still_redirects_here": false,
+     "main_namespace": false
+    }
+   ]
+  },
+  "SHIB": {
+   "article": "Shiba Inu (cryptocurrency)",
+   "first_revision_since_2017_06": "2021-05-13T14:34:18Z",
+   "n_revisions_since_2017_06": 260,
+   "moves": [
+    {
+     "time": "2021-05-26T12:03:23Z",
+     "from": "Shiba Inu coin",
+     "to": "Shiba Inu (cryptocurrency)",
+     "still_redirects_here": true,
+     "main_namespace": true
+    }
+   ]
+  },
+  "ALGO": {
+   "article": "Algorand",
+   "first_revision_since_2017_06": "2021-04-03T18:50:47Z",
+   "n_revisions_since_2017_06": 407,
+   "moves": [
+    {
+     "time": "2021-06-19T13:19:03Z",
+     "from": "Draft:Algorand (cryptocurrency platform)",
+     "to": "Algorand (cryptocurrency platform)",
+     "still_redirects_here": false,
+     "main_namespace": false
+    },
+    {
+     "time": "2021-10-09T07:58:50Z",
+     "from": "Algorand (cryptocurrency platform)",
+     "to": "Algorand",
+     "still_redirects_here": true,
+     "main_namespace": true
+    }
+   ]
+  },
+  "ATOM": {
+   "article": "Cosmos (network)",
+   "first_revision_since_2017_06": "2026-04-10T13:39:56Z",
+   "n_revisions_since_2017_06": 29,
+   "moves": []
+  },
+  "FIL": {
+   "article": "Filecoin",
+   "first_revision_since_2017_06": "2017-08-11T22:40:55Z",
+   "n_revisions_since_2017_06": 251,
+   "moves": []
+  },
+  "LUNA": {
+   "article": "Terra (blockchain)",
+   "first_revision_since_2017_06": "2022-05-16T21:47:22Z",
+   "n_revisions_since_2017_06": 279,
+   "moves": [
+    {
+     "time": "2022-05-17T19:43:44Z",
+     "from": "User:GorillaWarfare/Terra",
+     "to": "User:Terra (blockchain)",
+     "still_redirects_here": false,
+     "main_namespace": false
+    },
+    {
+     "time": "2022-05-17T19:43:58Z",
+     "from": "User:Terra (blockchain)",
+     "to": "Terra (blockchain)",
+     "still_redirects_here": false,
+     "main_namespace": false
+    }
+   ]
+  },
+  "HBAR": {
+   "article": "Hedera (distributed ledger)",
+   "first_revision_since_2017_06": "2018-03-25T20:59:27Z",
+   "n_revisions_since_2017_06": 223,
+   "moves": [
+    {
+     "time": "2025-02-09T08:06:27Z",
+     "from": "Hashgraph",
+     "to": "Hedera (distributed ledger)",
+     "still_redirects_here": true,
+     "main_namespace": true
+    }
+   ]
+  },
+  "NEAR": {
+   "article": "NEAR (blockchain platform)",
+   "first_revision_since_2017_06": "2025-10-13T16:23:58Z",
+   "n_revisions_since_2017_06": 37,
+   "moves": []
+  },
+  "TON": {
+   "article": "TON (blockchain)",
+   "first_revision_since_2017_06": "2018-05-12T20:36:01Z",
+   "n_revisions_since_2017_06": 413,
+   "moves": [
+    {
+     "time": "2023-06-05T04:12:56Z",
+     "from": "Telegram Open Network",
+     "to": "The Open Network",
+     "still_redirects_here": true,
+     "main_namespace": true
+    },
+    {
+     "time": "2025-02-09T08:53:36Z",
+     "from": "The Open Network",
+     "to": "TON ((blockchain)",
+     "still_redirects_here": true,
+     "main_namespace": true
+    },
+    {
+     "time": "2025-02-09T08:53:48Z",
+     "from": "TON ((blockchain)",
+     "to": "TON (blockchain)",
+     "still_redirects_here": false,
+     "main_namespace": true
+    },
+    {
+     "time": "2025-07-25T07:12:26Z",
+     "from": "TON (blockchain)",
+     "to": "TON Blockchain",
+     "still_redirects_here": true,
+     "main_namespace": true
+    },
+    {
+     "time": "2025-07-25T15:13:14Z",
+     "from": "TON Blockchain",
+     "to": "TON (blockchain)",
+     "still_redirects_here": true,
+     "main_namespace": true
+    }
+   ]
+  },
+  "SUI": {
+   "article": "Sui (blockchain platform)",
+   "first_revision_since_2017_06": "2026-06-12T00:05:20Z",
+   "n_revisions_since_2017_06": 16,
+   "moves": [
+    {
+     "time": "2026-07-26T03:12:11Z",
+     "from": "Draft:Sui (blockchain platform)",
+     "to": "Sui (blockchain platform)",
+     "still_redirects_here": false,
+     "main_namespace": false
+    }
+   ]
+  },
+  "XNO": {
+   "article": "Nano (cryptocurrency)",
+   "first_revision_since_2017_06": "2019-05-24T07:11:47Z",
+   "n_revisions_since_2017_06": 347,
+   "moves": [
+    {
+     "time": "2019-05-24T14:27:58Z",
+     "from": "Draft:Nano (Cryptocurrency)",
+     "to": "Draft:Nano (cryptocurrency)",
+     "still_redirects_here": false,
+     "main_namespace": false
+    },
+    {
+     "time": "2020-02-10T05:04:57Z",
+     "from": "Draft:Nano (cryptocurrency)",
+     "to": "Nano (cryptocurrency)",
+     "still_redirects_here": false,
+     "main_namespace": false
+    }
+   ]
+  },
+  "GRT": {
+   "article": "The Graph",
+   "first_revision_since_2017_06": "2023-08-21T00:24:35Z",
+   "n_revisions_since_2017_06": 42,
+   "moves": [
+    {
+     "time": "2023-08-21T01:01:12Z",
+     "from": "The graph",
+     "to": "The Graph",
+     "still_redirects_here": true,
+     "main_namespace": true
+    }
+   ]
+  },
+  "CHZ": {
+   "article": "Chiliz",
+   "first_revision_since_2017_06": "2023-02-13T10:31:09Z",
+   "n_revisions_since_2017_06": 55,
+   "moves": []
+  },
+  "INJ": {
+   "article": "Injective (blockchain)",
+   "first_revision_since_2017_06": "2023-09-28T09:32:09Z",
+   "n_revisions_since_2017_06": 41,
+   "moves": [
+    {
+     "time": "2024-09-09T01:40:07Z",
+     "from": "Injective (platform)",
+     "to": "Injective (blockchain)",
+     "still_redirects_here": true,
+     "main_namespace": true
+    }
+   ]
+  },
+  "STX": {
+   "article": "Stacks blockchain",
+   "first_revision_since_2017_06": "2021-06-22T11:57:05Z",
+   "n_revisions_since_2017_06": 88,
+   "moves": []
+  },
+  "XVG": {
+   "article": "Verge (cryptocurrency)",
+   "first_revision_since_2017_06": "2017-12-23T05:04:14Z",
+   "n_revisions_since_2017_06": 227,
+   "moves": []
+  },
+  "BTG": {
+   "article": "Bitcoin Gold",
+   "first_revision_since_2017_06": "2017-10-15T15:19:42Z",
+   "n_revisions_since_2017_06": 345,
+   "moves": []
+  },
+  "FIRO": {
+   "article": "Firo (cryptocurrency)",
+   "first_revision_since_2017_06": "2018-08-05T10:04:58Z",
+   "n_revisions_since_2017_06": 246,
+   "moves": [
+    {
+     "time": "2019-07-30T21:28:00Z",
+     "from": "ZCoin",
+     "to": "Zcoin",
+     "still_redirects_here": true,
+     "main_namespace": true
+    },
+    {
+     "time": "2020-12-01T13:28:58Z",
+     "from": "Zcoin",
+     "to": "Firo (cryptocurrency)",
+     "still_redirects_here": true,
+     "main_namespace": true
+    }
+   ]
+  },
+  "TRUMP": {
+   "article": "$Trump",
+   "first_revision_since_2017_06": "2025-01-18T23:50:07Z",
+   "n_revisions_since_2017_06": 398,
+   "moves": []
+  },
+  "ASTR": {
+   "article": "Astar Network",
+   "first_revision_since_2017_06": "2022-09-26T04:20:36Z",
+   "n_revisions_since_2017_06": 31,
+   "moves": [
+    {
+     "time": "2022-10-08T04:23:58Z",
+     "from": "Astar Network",
+     "to": "Draft:Astar Network",
+     "still_redirects_here": true,
+     "main_namespace": true
+    },
+    {
+     "time": "2023-02-09T05:55:24Z",
+     "from": "Draft:Astar Network",
+     "to": "Wikipedia:Astar Network",
+     "still_redirects_here": false,
+     "main_namespace": false
+    },
+    {
+     "time": "2023-02-09T05:55:56Z",
+     "from": "Wikipedia:Astar Network",
+     "to": "Astar Network",
+     "still_redirects_here": false,
+     "main_namespace": false
+    }
+   ]
+  },
+  "PYTH": {
+   "article": "Pyth Network",
+   "first_revision_since_2017_06": "2026-06-12T11:56:33Z",
+   "n_revisions_since_2017_06": 17,
+   "moves": [
+    {
+     "time": "2026-06-25T17:45:01Z",
+     "from": "Draft:Pyth Network (decentralized financial oracle network)",
+     "to": "Pyth Network (decentralized market data network)",
+     "still_redirects_here": false,
+     "main_namespace": false
+    },
+    {
+     "time": "2026-06-27T22:35:13Z",
+     "from": "Pyth Network (decentralized market data network)",
+     "to": "Pyth Network",
+     "still_redirects_here": true,
+     "main_namespace": true
+    }
+   ]
+  }
+ }
+}
