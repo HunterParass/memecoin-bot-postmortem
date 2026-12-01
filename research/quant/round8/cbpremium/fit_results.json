@@ -1,0 +1,3578 @@
+{
+ "meta": {
+  "split": "2023-12-01 00:00:00+00:00",
+  "sol_first_premium_hour": "2021-06-17 16:00:00+00:00",
+  "fit_starts": {
+   "BTC": "2020-01-03 00:00:00+00:00",
+   "ETH": "2020-01-03 00:00:00+00:00",
+   "SOL": "2021-09-17 00:00:00+00:00"
+  }
+ },
+ "results": {
+  "V1_BTC": {
+   "fit_start": "2020-01-03 00:00:00+00:00",
+   "fit_end": "2023-12-01 00:00:00+00:00",
+   "hold": {
+    "cagr": 0.5378077411559774,
+    "sharpe": 0.9797869795318672,
+    "end_2000": 10820.842766266318,
+    "max_dd": -0.7720084120199678,
+    "switches": 0,
+    "switches_per_year": 0.0,
+    "years": 3.909731205979589,
+    "time_in": 1.0,
+    "costs_per_year": 0.0
+   },
+   "candidates": [
+    {
+     "cand": {
+      "form": "spot",
+      "L": 1,
+      "kind": "level",
+      "X": -0.0005
+     },
+     "name": "L=1,X=-0.0005,form=spot,kind=level",
+     "cagr": 0.26951355689919,
+     "sharpe": 0.7106946190897456,
+     "end_2000": 5100.435552125125,
+     "max_dd": -0.8206209965048561,
+     "switches": 1013,
+     "switches_per_year": 259.0970955882353,
+     "years": 3.909731205979589,
+     "time_in": 0.9823179271708683,
+     "costs_per_year": 0.25909709558823535,
+     "beats_hold_sharpe": false
+    },
+    {
+     "cand": {
+      "form": "spot",
+      "L": 1,
+      "kind": "level",
+      "X": 0.0
+     },
+     "name": "L=1,X=0.0,form=spot,kind=level",
+     "cagr": -0.8707569279662231,
+     "sharpe": -2.900826221870462,
+     "end_2000": 0.6531491590228058,
+     "max_dd": -0.9997315608884197,
+     "switches": 12401,
+     "switches_per_year": 3171.8293014705882,
+     "years": 3.909731205979589,
+     "time_in": 0.6658788515406162,
+     "costs_per_year": 3.1718293014705883,
+     "beats_hold_sharpe": false
+    },
+    {
+     "cand": {
+      "form": "spot",
+      "L": 1,
+      "kind": "level",
+      "X": 0.0005
+     },
+     "name": "L=1,X=0.0005,form=spot,kind=level",
+     "cagr": -0.33041359401276194,
+     "sharpe": -1.2211209515782322,
+     "end_2000": 414.62548997974255,
+     "max_dd": -0.8156027820891949,
+     "switches": 3172,
+     "switches_per_year": 811.3089705882353,
+     "years": 3.909731205979589,
+     "time_in": 0.06751867413632119,
+     "costs_per_year": 0.8113089705882354,
+     "beats_hold_sharpe": false
+    },
+    {
+     "cand": {
+      "form": "spot",
+      "L": 1,
+      "kind": "level",
+      "X": 0.001
+     },
+     "name": "L=1,X=0.001,form=spot,kind=level",
+     "cagr": -0.02764338243439679,
+     "sharpe": -0.07692607767166322,
+     "end_2000": 1791.7144112196345,
+     "max_dd": -0.34524791580499026,
+     "switches": 480,
+     "switches_per_year": 122.77058823529413,
+     "years": 3.909731205979589,
+     "time_in": 0.009453781512605041,
+     "costs_per_year": 0.12277058823529412,
+     "beats_hold_sharpe": false
+    },
+    {
+     "cand": {
+      "form": "spot",
+      "L": 1,
+      "kind": "rel",
+      "X": 0.0
+     },
+     "name": "L=1,X=0.0,form=spot,kind=rel",
+     "cagr": -0.9154840853625581,
+     "sharpe": -4.488445925239801,
+     "end_2000": 0.12340341306190585,
+     "max_dd": -0.9999452668769913,
+     "switches": 13925,
+     "switches_per_year": 3561.6259191176473,
+     "years": 3.909731205979589,
+     "time_in": 0.49833683473389356,
+     "costs_per_year": 3.561625919117647,
+     "beats_hold_sharpe": false
+    },
+    {
+     "cand": {
+      "form": "spot",
+      "L": 1,
+      "kind": "rel",
+      "X": 0.0005
+     },
+     "name": "L=1,X=0.0005,form=spot,kind=rel",
+     "cagr": -0.06336563224235181,
+     "sharpe": -0.19173966159984349,
+     "end_2000": 1547.0247749224202,
+     "max_dd": -0.3988134637585511,
+     "switches": 1668,
+     "switches_per_year": 426.62779411764706,
+     "years": 3.909731205979589,
+     "time_in": 0.03329248366013072,
+     "costs_per_year": 0.42662779411764706,
+     "beats_hold_sharpe": false
+    },
+    {
+     "cand": {
+      "form": "spot",
+      "L": 6,
+      "kind": "level",
+      "X": -0.0005
+     },
+     "name": "L=6,X=-0.0005,form=spot,kind=level",
+     "cagr": 0.4158861040054975,
+     "sharpe": 0.8639975771239001,
+     "end_2000": 7825.745325424681,
+     "max_dd": -0.7760487346829753,
+     "switches": 83,
+     "switches_per_year": 21.229080882352942,
+     "years": 3.909731205979589,
+     "time_in": 0.9964110644257703,
+     "costs_per_year": 0.02122908088235294,
+     "beats_hold_sharpe": false
+    },
+    {
+     "cand": {
+      "form": "spot",
+      "L": 6,
+      "kind": "level",
+      "X": 0.0
+     },
+     "name": "L=6,X=0.0,form=spot,kind=level",
+     "cagr": -0.027205218371316953,
+     "sharpe": 0.24845398388515344,
+     "end_2000": 1794.8839261808203,
+     "max_dd": -0.8504271606401945,
+     "switches": 3259,
+     "switches_per_year": 833.5611397058824,
+     "years": 3.909731205979589,
+     "time_in": 0.758140756302521,
+     "costs_per_year": 0.8335611397058823,
+     "beats_hold_sharpe": false
+    },
+    {
+     "cand": {
+      "form": "spot",
+      "L": 6,
+      "kind": "level",
+      "X": 0.0005
+     },
+     "name": "L=6,X=0.0005,form=spot,kind=level",
+     "cagr": 0.007600325775241945,
+     "sharpe": 0.14361372691168506,
+     "end_2000": 2060.2989752936523,
+     "max_dd": -0.40181178830709996,
+     "switches": 414,
+     "switches_per_year": 105.88963235294118,
+     "years": 3.909731205979589,
+     "time_in": 0.027777777777777776,
+     "costs_per_year": 0.10588963235294119,
+     "beats_hold_sharpe": false
+    },
+    {
+     "cand": {
+      "form": "spot",
+      "L": 6,
+      "kind": "level",
+      "X": 0.001
+     },
+     "name": "L=6,X=0.001,form=spot,kind=level",
+     "cagr": -0.06240347128460044,
+     "sharpe": -0.4405810843269199,
+     "end_2000": 1553.2686428824009,
+     "max_dd": -0.34324381096049583,
+     "switches": 54,
+     "switches_per_year": 13.811691176470589,
+     "years": 3.909731205979589,
+     "time_in": 0.004376750700280112,
+     "costs_per_year": 0.013811691176470589,
+     "beats_hold_sharpe": false
+    },
+    {
+     "cand": {
+      "form": "spot",
+      "L": 6,
+      "kind": "rel",
+      "X": 0.0
+     },
+     "name": "L=6,X=0.0,form=spot,kind=rel",
+     "cagr": -0.17111915668490085,
+     "sharpe": -0.1949941950017648,
+     "end_2000": 957.7854695779467,
+     "max_dd": -0.8056945885653599,
+     "switches": 4261,
+     "switches_per_year": 1089.8447426470589,
+     "years": 3.909731205979589,
+     "time_in": 0.48856209150326796,
+     "costs_per_year": 1.089844742647059,
+     "beats_hold_sharpe": false
+    },
+    {
+     "cand": {
+      "form": "spot",
+      "L": 6,
+      "kind": "rel",
+      "X": 0.0005
+     },
+     "name": "L=6,X=0.0005,form=spot,kind=rel",
+     "cagr": -0.06488131322431367,
+     "sharpe": -0.4530809294724425,
+     "end_2000": 1537.226840926312,
+     "max_dd": -0.3332872466444252,
+     "switches": 174,
+     "switches_per_year": 44.50433823529412,
+     "years": 3.909731205979589,
+     "time_in": 0.011933940242763771,
+     "costs_per_year": 0.04450433823529412,
+     "beats_hold_sharpe": false
+    },
+    {
+     "cand": {
+      "form": "spot",
+      "L": 24,
+      "kind": "level",
+      "X": -0.0005
+     },
+     "name": "L=24,X=-0.0005,form=spot,kind=level",
+     "cagr": 0.5233083507036191,
+     "sharpe": 0.9655459325851439,
+     "end_2000": 10426.071175576795,
+     "max_dd": -0.7727870465681135,
+     "switches": 7,
+     "switches_per_year": 1.790404411764706,
+     "years": 3.909731205979589,
+     "time_in": 0.9992121848739496,
+     "costs_per_year": 0.0017904044117647059,
+     "beats_hold_sharpe": false
+    },
+    {
+     "cand": {
+      "form": "spot",
+      "L": 24,
+      "kind": "level",
+      "X": 0.0
+     },
+     "name": "L=24,X=0.0,form=spot,kind=level",
+     "cagr": 0.5654685381252629,
+     "sharpe": 1.0195886190795036,
+     "end_2000": 11604.721683162348,
+     "max_dd": -0.6393211302198814,
+     "switches": 917,
+     "switches_per_year": 234.54297794117647,
+     "years": 3.909731205979589,
+     "time_in": 0.8416491596638656,
+     "costs_per_year": 0.23454297794117648,
+     "beats_hold_sharpe": true
+    },
+    {
+     "cand": {
+      "form": "spot",
+      "L": 24,
+      "kind": "level",
+      "X": 0.0005
+     },
+     "name": "L=24,X=0.0005,form=spot,kind=level",
+     "cagr": -0.018147215181493315,
+     "sharpe": -0.038851522354743116,
+     "end_2000": 1861.3468894533676,
+     "max_dd": -0.36109052472378833,
+     "switches": 82,
+     "switches_per_year": 20.97330882352941,
+     "years": 3.909731205979589,
+     "time_in": 0.015201914098972922,
+     "costs_per_year": 0.020973308823529414,
+     "beats_hold_sharpe": false
+    },
+    {
+     "cand": {
+      "form": "spot",
+      "L": 24,
+      "kind": "level",
+      "X": 0.001
+     },
+     "name": "L=24,X=0.001,form=spot,kind=level",
+     "cagr": -0.019617416597121462,
+     "sharpe": -0.08722256573513097,
+     "end_2000": 1850.4366562467767,
+     "max_dd": -0.3262977138449449,
+     "switches": 12,
+     "switches_per_year": 3.069264705882353,
+     "years": 3.909731205979589,
+     "time_in": 0.0045226423902894495,
+     "costs_per_year": 0.003069264705882353,
+     "beats_hold_sharpe": false
+    },
+    {
+     "cand": {
+      "form": "spot",
+      "L": 24,
+      "kind": "rel",
+      "X": 0.0
+     },
+     "name": "L=24,X=0.0,form=spot,kind=rel",
+     "cagr": -0.03573245186082519,
+     "sharpe": 0.15002026575351976,
+     "end_2000": 1733.9468176417527,
+     "max_dd": -0.7212477516877255,
+     "switches": 1640,
+     "switches_per_year": 419.46617647058827,
+     "years": 3.909731205979589,
+     "time_in": 0.4731267507002801,
+     "costs_per_year": 0.41946617647058826,
+     "beats_hold_sharpe": false
+    },
+    {
+     "cand": {
+      "form": "spot",
+      "L": 24,
+      "kind": "rel",
+      "X": 0.0005
+     },
+     "name": "L=24,X=0.0005,form=spot,kind=rel",
+     "cagr": -0.024084342615452003,
+     "sharpe": -0.13834506038681768,
+     "end_2000": 1817.580180496072,
+     "max_dd": -0.32629771384494477,
+     "switches": 34,
+     "switches_per_year": 8.696250000000001,
+     "years": 3.909731205979589,
+     "time_in": 0.007119514472455649,
+     "costs_per_year": 0.00869625,
+     "beats_hold_sharpe": false
+    },
+    {
+     "cand": {
+      "form": "perp",
+      "L": 1,
+      "kind": "level",
+      "X": -0.0005
+     },
+     "name": "L=1,X=-0.0005,form=perp,kind=level",
+     "cagr": 0.13549680936112107,
+     "sharpe": 0.5741837973039108,
+     "end_2000": 3292.5213361711308,
+     "max_dd": -0.8443110295092446,
+     "switches": 1013,
+     "switches_per_year": 259.0970955882353,
+     "years": 3.909731205979589,
+     "time_short": 0.017682072829131652,
+     "funding_paid_per_year": 0.1436475553974265,
+     "costs_per_year": 0.2589692095588235,
+     "beats_hold_sharpe": false
+    },
+    {
+     "cand": {
+      "form": "perp",
+      "L": 1,
+      "kind": "level",
+      "X": 0.0
+     },
+     "name": "L=1,X=0.0,form=perp,kind=level",
+     "cagr": -0.7991546624283619,
+     "sharpe": -1.5440510534521215,
+     "end_2000": 3.6821631924155525,
+     "max_dd": -0.9986094025895407,
+     "switches": 12402,
+     "switches_per_year": 3172.085073529412,
+     "years": 3.909731205979589,
+     "time_short": 0.33412114845938373,
+     "funding_paid_per_year": 0.06343317147242647,
+     "costs_per_year": 3.1719571875000003,
+     "beats_hold_sharpe": false
+    },
+    {
+     "cand": {
+      "form": "perp",
+      "L": 1,
+      "kind": "level",
+      "X": 0.0005
+     },
+     "name": "L=1,X=0.0005,form=perp,kind=level",
+     "cagr": -0.5053640301680462,
+     "sharpe": -0.6647883280132143,
+     "end_2000": 126.38317473368765,
+     "max_dd": -0.9414420013712763,
+     "switches": 3173,
+     "switches_per_year": 811.5647426470589,
+     "years": 3.909731205979589,
+     "time_short": 0.9324813258636788,
+     "funding_paid_per_year": -0.10080048710183824,
+     "costs_per_year": 0.8114368566176471,
+     "beats_hold_sharpe": false
+    },
+    {
+     "cand": {
+      "form": "perp",
+      "L": 1,
+      "kind": "level",
+      "X": 0.001
+     },
+     "name": "L=1,X=0.001,form=perp,kind=level",
+     "cagr": -0.4838220864840225,
+     "sharpe": -0.5854259420088954,
+     "end_2000": 149.38948128915456,
+     "max_dd": -0.9448251219522088,
+     "switches": 481,
+     "switches_per_year": 123.02636029411765,
+     "years": 3.909731205979589,
+     "time_short": 0.990546218487395,
+     "funding_paid_per_year": -0.14207703310919118,
+     "costs_per_year": 0.12289847426470588,
+     "beats_hold_sharpe": false
+    },
+    {
+     "cand": {
+      "form": "perp",
+      "L": 1,
+      "kind": "rel",
+      "X": 0.0
+     },
+     "name": "L=1,X=0.0,form=perp,kind=rel",
+     "cagr": -0.8762622951887358,
+     "sharpe": -2.631810248187389,
+     "end_2000": 0.5506121040821482,
+     "max_dd": -0.9997645896862417,
+     "switches": 13926,
+     "switches_per_year": 3561.8816911764707,
+     "years": 3.909731205979589,
+     "time_short": 0.5016631652661064,
+     "funding_paid_per_year": 0.008135410933455883,
+     "costs_per_year": 3.5617538051470587,
+     "beats_hold_sharpe": false
+    },
+    {
+     "cand": {
+      "form": "perp",
+      "L": 1,
+      "kind": "rel",
+      "X": 0.0005
+     },
+     "name": "L=1,X=0.0005,form=perp,kind=rel",
+     "cagr": -0.3457675036267708,
+     "sharpe": -0.3126369120103254,
+     "end_2000": 378.55840857242777,
+     "max_dd": -0.9061728799601743,
+     "switches": 1669,
+     "switches_per_year": 426.8835661764706,
+     "years": 3.909731205979589,
+     "time_short": 0.9667075163398693,
+     "funding_paid_per_year": -0.12431448209448531,
+     "costs_per_year": 0.42675568014705884,
+     "beats_hold_sharpe": false
+    },
+    {
+     "cand": {
+      "form": "perp",
+      "L": 6,
+      "kind": "level",
+      "X": -0.0005
+     },
+     "name": "L=6,X=-0.0005,form=perp,kind=level",
+     "cagr": 0.1159172953174259,
+     "sharpe": 0.532844418726271,
+     "end_2000": 3075.3463207298596,
+     "max_dd": -0.8244245369179192,
+     "switches": 83,
+     "switches_per_year": 21.229080882352942,
+     "years": 3.909731205979589,
+     "time_short": 0.0035889355742296917,
+     "funding_paid_per_year": 0.14747256515183826,
+     "costs_per_year": 0.02110119485294118,
+     "beats_hold_sharpe": false
+    },
+    {
+     "cand": {
+      "form": "perp",
+      "L": 6,
+      "kind": "level",
+      "X": 0.0
+     },
+     "name": "L=6,X=0.0,form=perp,kind=level",
+     "cagr": 0.11386014342481321,
+     "sharpe": 0.48678179622889,
+     "end_2000": 3053.1651280144465,
+     "max_dd": -0.8005625991430474,
+     "switches": 3259,
+     "switches_per_year": 833.5611397058824,
+     "years": 3.909731205979589,
+     "time_short": 0.241859243697479,
+     "funding_paid_per_year": 0.08457868650772059,
+     "costs_per_year": 0.8334332536764707,
+     "beats_hold_sharpe": false
+    },
+    {
+     "cand": {
+      "form": "perp",
+      "L": 6,
+      "kind": "level",
+      "X": 0.0005
+     },
+     "name": "L=6,X=0.0005,form=perp,kind=level",
+     "cagr": -0.4554439882192072,
+     "sharpe": -0.6536654963829681,
+     "end_2000": 184.29121872357743,
+     "max_dd": -0.9271533090773723,
+     "switches": 415,
+     "switches_per_year": 106.14540441176472,
+     "years": 3.909731205979589,
+     "time_short": 0.9722222222222222,
+     "funding_paid_per_year": -0.1368968662555147,
+     "costs_per_year": 0.10601751838235296,
+     "beats_hold_sharpe": false
+    },
+    {
+     "cand": {
+      "form": "perp",
+      "L": 6,
+      "kind": "level",
+      "X": 0.001
+     },
+     "name": "L=6,X=0.001,form=perp,kind=level",
+     "cagr": -0.572275237670947,
+     "sharpe": -1.0115192004735323,
+     "end_2000": 71.45942873260881,
+     "max_dd": -0.9721634686851149,
+     "switches": 55,
+     "switches_per_year": 14.067463235294118,
+     "years": 3.909731205979589,
+     "time_short": 0.9956232492997199,
+     "funding_paid_per_year": -0.15064570912169117,
+     "costs_per_year": 0.013939577205882353,
+     "beats_hold_sharpe": false
+    },
+    {
+     "cand": {
+      "form": "perp",
+      "L": 6,
+      "kind": "rel",
+      "X": 0.0
+     },
+     "name": "L=6,X=0.0,form=perp,kind=rel",
+     "cagr": 0.02484434947600489,
+     "sharpe": 0.33336766880336133,
+     "end_2000": 2202.1241523856734,
+     "max_dd": -0.6675472242901146,
+     "switches": 4262,
+     "switches_per_year": 1090.1005147058825,
+     "years": 3.909731205979589,
+     "time_short": 0.511437908496732,
+     "funding_paid_per_year": -0.0004302111606617641,
+     "costs_per_year": 1.0899726286764706,
+     "beats_hold_sharpe": false
+    },
+    {
+     "cand": {
+      "form": "perp",
+      "L": 6,
+      "kind": "rel",
+      "X": 0.0005
+     },
+     "name": "L=6,X=0.0005,form=perp,kind=rel",
+     "cagr": -0.5596419300592803,
+     "sharpe": -0.9784877986859152,
+     "end_2000": 80.10384734644286,
+     "max_dd": -0.9698787704944086,
+     "switches": 175,
+     "switches_per_year": 44.760110294117645,
+     "years": 3.909731205979589,
+     "time_short": 0.9880660597572363,
+     "funding_paid_per_year": -0.14845334868860294,
+     "costs_per_year": 0.04463222426470589,
+     "beats_hold_sharpe": false
+    },
+    {
+     "cand": {
+      "form": "perp",
+      "L": 24,
+      "kind": "level",
+      "X": -0.0005
+     },
+     "name": "L=24,X=-0.0005,form=perp,kind=level",
+     "cagr": 0.2874636866761777,
+     "sharpe": 0.728183209611048,
+     "end_2000": 5389.255785121627,
+     "max_dd": -0.818860115227298,
+     "switches": 7,
+     "switches_per_year": 1.790404411764706,
+     "years": 3.909731205979589,
+     "time_short": 0.0007878151260504202,
+     "funding_paid_per_year": 0.1488687532047794,
+     "costs_per_year": 0.0016625183823529414,
+     "beats_hold_sharpe": false
+    },
+    {
+     "cand": {
+      "form": "perp",
+      "L": 24,
+      "kind": "level",
+      "X": 0.0
+     },
+     "name": "L=24,X=0.0,form=perp,kind=level",
+     "cagr": 0.6223455644660911,
+     "sharpe": 1.0304816871141709,
+     "end_2000": 13348.688061942372,
+     "max_dd": -0.5584022130273734,
+     "switches": 918,
+     "switches_per_year": 234.79875,
+     "years": 3.909731205979589,
+     "time_short": 0.15835084033613445,
+     "funding_paid_per_year": 0.10900667783713235,
+     "costs_per_year": 0.23467086397058823,
+     "beats_hold_sharpe": true
+    },
+    {
+     "cand": {
+      "form": "perp",
+      "L": 24,
+      "kind": "level",
+      "X": 0.0005
+     },
+     "name": "L=24,X=0.0005,form=perp,kind=level",
+     "cagr": -0.522266083554975,
+     "sharpe": -0.8493514925828108,
+     "end_2000": 110.26870884233186,
+     "max_dd": -0.9483543602574487,
+     "switches": 83,
+     "switches_per_year": 21.229080882352942,
+     "years": 3.909731205979589,
+     "time_short": 0.9847980859010271,
+     "funding_paid_per_year": -0.14615232605404413,
+     "costs_per_year": 0.02110119485294118,
+     "beats_hold_sharpe": false
+    },
+    {
+     "cand": {
+      "form": "perp",
+      "L": 24,
+      "kind": "level",
+      "X": 0.001
+     },
+     "name": "L=24,X=0.001,form=perp,kind=level",
+     "cagr": -0.5429663291590534,
+     "sharpe": -0.9433165050419315,
+     "end_2000": 92.67884525892083,
+     "max_dd": -0.9629949303461466,
+     "switches": 13,
+     "switches_per_year": 3.3250367647058825,
+     "years": 3.909731205979589,
+     "time_short": 0.9954773576097106,
+     "funding_paid_per_year": -0.14934672979742647,
+     "costs_per_year": 0.003197150735294118,
+     "beats_hold_sharpe": false
+    },
+    {
+     "cand": {
+      "form": "perp",
+      "L": 24,
+      "kind": "rel",
+      "X": 0.0
+     },
+     "name": "L=24,X=0.0,form=perp,kind=rel",
+     "cagr": -0.27976776782761315,
+     "sharpe": -0.15807771080769345,
+     "end_2000": 551.9298190810066,
+     "max_dd": -0.7654227777054627,
+     "switches": 1641,
+     "switches_per_year": 419.7219485294118,
+     "years": 3.909731205979589,
+     "time_short": 0.5268732492997199,
+     "funding_paid_per_year": -0.005316199223161767,
+     "costs_per_year": 0.41959406250000003,
+     "beats_hold_sharpe": false
+    },
+    {
+     "cand": {
+      "form": "perp",
+      "L": 24,
+      "kind": "rel",
+      "X": 0.0005
+     },
+     "name": "L=24,X=0.0005,form=perp,kind=rel",
+     "cagr": -0.5430623643091843,
+     "sharpe": -0.9327387356172258,
+     "end_2000": 92.60246940438056,
+     "max_dd": -0.9611452687980313,
+     "switches": 35,
+     "switches_per_year": 8.95202205882353,
+     "years": 3.909731205979589,
+     "time_short": 0.9928804855275444,
+     "funding_paid_per_year": -0.14920438241580883,
+     "costs_per_year": 0.008824136029411766,
+     "beats_hold_sharpe": false
+    }
+   ]
+  },
+  "V2_BTC": {
+   "fit_start": "2020-01-03 00:00:00+00:00",
+   "fit_end": "2023-12-01 00:00:00+00:00",
+   "hold": {
+    "cagr": 0.537807741155973,
+    "sharpe": 0.9797869795318631,
+    "end_2000": 10820.842766266313,
+    "max_dd": -0.7662925085545051,
+    "switches": 0,
+    "switches_per_year": 0.0,
+    "years": 3.909731205979589,
+    "time_in": 1.0,
+    "costs_per_year": 0.0
+   },
+   "candidates": [
+    {
+     "cand": {
+      "form": "spot",
+      "L": 1,
+      "kind": "level",
+      "X": -0.0005
+     },
+     "name": "L=1,X=-0.0005,form=spot,kind=level",
+     "cagr": 0.5369022923507623,
+     "sharpe": 0.9789219514523717,
+     "end_2000": 10795.869461389333,
+     "max_dd": -0.7662925085545051,
+     "switches": 3,
+     "switches_per_year": 0.7673161764705883,
+     "years": 3.909731205979589,
+     "time_in": 0.9992997198879552,
+     "costs_per_year": 0.0007673161764705882,
+     "beats_hold_sharpe": false
+    },
+    {
+     "cand": {
+      "form": "spot",
+      "L": 1,
+      "kind": "level",
+      "X": 0.0
+     },
+     "name": "L=1,X=0.0,form=spot,kind=level",
+     "cagr": 0.46323845829569366,
+     "sharpe": 0.9211100499357185,
+     "end_2000": 8903.768868199912,
+     "max_dd": -0.6737626769901334,
+     "switches": 307,
+     "switches_per_year": 78.52202205882354,
+     "years": 3.909731205979589,
+     "time_in": 0.8431372549019608,
+     "costs_per_year": 0.07852202205882353,
+     "beats_hold_sharpe": false
+    },
+    {
+     "cand": {
+      "form": "spot",
+      "L": 1,
+      "kind": "level",
+      "X": 0.0005
+     },
+     "name": "L=1,X=0.0005,form=spot,kind=level",
+     "cagr": 0.14665920101072816,
+     "sharpe": 1.0232809859213654,
+     "end_2000": 3421.334705635174,
+     "max_dd": -0.07237560638803453,
+     "switches": 36,
+     "switches_per_year": 9.20779411764706,
+     "years": 3.909731205979589,
+     "time_in": 0.01680672268907563,
+     "costs_per_year": 0.00920779411764706,
+     "beats_hold_sharpe": true
+    },
+    {
+     "cand": {
+      "form": "spot",
+      "L": 1,
+      "kind": "level",
+      "X": 0.001
+     },
+     "name": "L=1,X=0.001,form=spot,kind=level",
+     "cagr": 0.026697968976873154,
+     "sharpe": 0.5337593489662145,
+     "end_2000": 2217.7909111676586,
+     "max_dd": -0.07330323078164647,
+     "switches": 10,
+     "switches_per_year": 2.557720588235294,
+     "years": 3.909731205979589,
+     "time_in": 0.004201680672268907,
+     "costs_per_year": 0.002557720588235294,
+     "beats_hold_sharpe": false
+    },
+    {
+     "cand": {
+      "form": "spot",
+      "L": 1,
+      "kind": "rel",
+      "X": 0.0
+     },
+     "name": "L=1,X=0.0,form=spot,kind=rel",
+     "cagr": 0.0490206216508029,
+     "sharpe": 0.3625500864477216,
+     "end_2000": 2413.0555904182183,
+     "max_dd": -0.6311825241249709,
+     "switches": 544,
+     "switches_per_year": 139.14000000000001,
+     "years": 3.909731205979589,
+     "time_in": 0.48249299719887956,
+     "costs_per_year": 0.13914,
+     "beats_hold_sharpe": false
+    },
+    {
+     "cand": {
+      "form": "spot",
+      "L": 1,
+      "kind": "rel",
+      "X": 0.0005
+     },
+     "name": "L=1,X=0.0005,form=spot,kind=rel",
+     "cagr": 0.032934247889115476,
+     "sharpe": 0.48331903973496804,
+     "end_2000": 2271.110109199084,
+     "max_dd": -0.07237560638803464,
+     "switches": 16,
+     "switches_per_year": 4.092352941176471,
+     "years": 3.909731205979589,
+     "time_in": 0.0070028011204481795,
+     "costs_per_year": 0.004092352941176471,
+     "beats_hold_sharpe": false
+    },
+    {
+     "cand": {
+      "form": "spot",
+      "L": 7,
+      "kind": "level",
+      "X": -0.0005
+     },
+     "name": "L=7,X=-0.0005,form=spot,kind=level",
+     "cagr": 0.537807741155973,
+     "sharpe": 0.9797869795318631,
+     "end_2000": 10820.842766266313,
+     "max_dd": -0.7662925085545051,
+     "switches": 1,
+     "switches_per_year": 0.25577205882352944,
+     "years": 3.909731205979589,
+     "time_in": 1.0,
+     "costs_per_year": 0.0002557720588235294,
+     "beats_hold_sharpe": false
+    },
+    {
+     "cand": {
+      "form": "spot",
+      "L": 7,
+      "kind": "level",
+      "X": 0.0
+     },
+     "name": "L=7,X=0.0,form=spot,kind=level",
+     "cagr": 0.6009568982983062,
+     "sharpe": 1.0466462573115152,
+     "end_2000": 12671.471295216865,
+     "max_dd": -0.7621786977868049,
+     "switches": 53,
+     "switches_per_year": 13.55591911764706,
+     "years": 3.909731205979589,
+     "time_in": 0.9481792717086834,
+     "costs_per_year": 0.013555919117647058,
+     "beats_hold_sharpe": true
+    },
+    {
+     "cand": {
+      "form": "spot",
+      "L": 7,
+      "kind": "level",
+      "X": 0.0005
+     },
+     "name": "L=7,X=0.0005,form=spot,kind=level",
+     "cagr": 0.06706847664558846,
+     "sharpe": 0.515352504676378,
+     "end_2000": 2580.0642351036768,
+     "max_dd": -0.0981321903497997,
+     "switches": 2,
+     "switches_per_year": 0.5115441176470589,
+     "years": 3.909731205979589,
+     "time_in": 0.0056022408963585435,
+     "costs_per_year": 0.0005115441176470588,
+     "beats_hold_sharpe": false
+    },
+    {
+     "cand": {
+      "form": "spot",
+      "L": 7,
+      "kind": "level",
+      "X": 0.001
+     },
+     "name": "L=7,X=0.001,form=spot,kind=level",
+     "cagr": 0.027074907531322356,
+     "sharpe": 0.532785336751306,
+     "end_2000": 2220.9869224881413,
+     "max_dd": -0.09903405815944977,
+     "switches": 2,
+     "switches_per_year": 0.5115441176470589,
+     "years": 3.909731205979589,
+     "time_in": 0.004901960784313725,
+     "costs_per_year": 0.0005115441176470588,
+     "beats_hold_sharpe": false
+    },
+    {
+     "cand": {
+      "form": "spot",
+      "L": 7,
+      "kind": "rel",
+      "X": 0.0
+     },
+     "name": "L=7,X=0.0,form=spot,kind=rel",
+     "cagr": 0.2571971523678689,
+     "sharpe": 0.7107361292250733,
+     "end_2000": 4909.046385042705,
+     "max_dd": -0.5777499730025644,
+     "switches": 147,
+     "switches_per_year": 37.598492647058826,
+     "years": 3.909731205979589,
+     "time_in": 0.469187675070028,
+     "costs_per_year": 0.03759849264705882,
+     "beats_hold_sharpe": false
+    },
+    {
+     "cand": {
+      "form": "spot",
+      "L": 7,
+      "kind": "rel",
+      "X": 0.0005
+     },
+     "name": "L=7,X=0.0005,form=spot,kind=rel",
+     "cagr": 0.027074907531322356,
+     "sharpe": 0.532785336751306,
+     "end_2000": 2220.9869224881413,
+     "max_dd": -0.09903405815944977,
+     "switches": 2,
+     "switches_per_year": 0.5115441176470589,
+     "years": 3.909731205979589,
+     "time_in": 0.004901960784313725,
+     "costs_per_year": 0.0005115441176470588,
+     "beats_hold_sharpe": false
+    },
+    {
+     "cand": {
+      "form": "perp",
+      "L": 1,
+      "kind": "level",
+      "X": -0.0005
+     },
+     "name": "L=1,X=-0.0005,form=perp,kind=level",
+     "cagr": 0.3257545546504952,
+     "sharpe": 0.768266921001834,
+     "end_2000": 6045.918191208103,
+     "max_dd": -0.7889095266630684,
+     "switches": 3,
+     "switches_per_year": 0.7673161764705883,
+     "years": 3.909731205979589,
+     "time_short": 0.0007002801120448179,
+     "funding_paid_per_year": 0.14891651607904413,
+     "costs_per_year": 0.0006394301470588235,
+     "beats_hold_sharpe": false
+    },
+    {
+     "cand": {
+      "form": "perp",
+      "L": 1,
+      "kind": "level",
+      "X": 0.0
+     },
+     "name": "L=1,X=0.0,form=perp,kind=level",
+     "cagr": 0.24505972757267713,
+     "sharpe": 0.6702165352731764,
+     "end_2000": 4725.72468654764,
+     "max_dd": -0.6732562847430534,
+     "switches": 308,
+     "switches_per_year": 78.77779411764706,
+     "years": 3.909731205979589,
+     "time_short": 0.1568627450980392,
+     "funding_paid_per_year": 0.11286161803786765,
+     "costs_per_year": 0.0786499080882353,
+     "beats_hold_sharpe": false
+    },
+    {
+     "cand": {
+      "form": "perp",
+      "L": 1,
+      "kind": "level",
+      "X": 0.0005
+     },
+     "name": "L=1,X=0.0005,form=perp,kind=level",
+     "cagr": -0.36278591551757866,
+     "sharpe": -0.2962693235469917,
+     "end_2000": 341.3708500893368,
+     "max_dd": -0.9058951926826163,
+     "switches": 37,
+     "switches_per_year": 9.46356617647059,
+     "years": 3.909731205979589,
+     "time_short": 0.9831932773109243,
+     "funding_paid_per_year": -0.14430204028786767,
+     "costs_per_year": 0.009335680147058822,
+     "beats_hold_sharpe": false
+    },
+    {
+     "cand": {
+      "form": "perp",
+      "L": 1,
+      "kind": "level",
+      "X": 0.001
+     },
+     "name": "L=1,X=0.001,form=perp,kind=level",
+     "cagr": -0.4961719463213181,
+     "sharpe": -0.6616113611603975,
+     "end_2000": 135.85034226344897,
+     "max_dd": -0.9558421396338177,
+     "switches": 11,
+     "switches_per_year": 2.8134926470588235,
+     "years": 3.909731205979589,
+     "time_short": 0.9957983193277311,
+     "funding_paid_per_year": -0.1498744182474265,
+     "costs_per_year": 0.002685606617647059,
+     "beats_hold_sharpe": false
+    },
+    {
+     "cand": {
+      "form": "perp",
+      "L": 1,
+      "kind": "rel",
+      "X": 0.0
+     },
+     "name": "L=1,X=0.0,form=perp,kind=rel",
+     "cagr": -0.3414506477263174,
+     "sharpe": -0.21085244232836584,
+     "end_2000": 388.4526132821002,
+     "max_dd": -0.875316122348107,
+     "switches": 545,
+     "switches_per_year": 139.39577205882352,
+     "years": 3.909731205979589,
+     "time_short": 0.5175070028011205,
+     "funding_paid_per_year": -0.017158194890073534,
+     "costs_per_year": 0.13926788602941176,
+     "beats_hold_sharpe": false
+    },
+    {
+     "cand": {
+      "form": "perp",
+      "L": 1,
+      "kind": "rel",
+      "X": 0.0005
+     },
+     "name": "L=1,X=0.0005,form=perp,kind=rel",
+     "cagr": -0.48864358441749545,
+     "sharpe": -0.6347711849246171,
+     "end_2000": 143.9894591626848,
+     "max_dd": -0.955880772347306,
+     "switches": 17,
+     "switches_per_year": 4.3481250000000005,
+     "years": 3.909731205979589,
+     "time_short": 0.9929971988795518,
+     "funding_paid_per_year": -0.1500855836591912,
+     "costs_per_year": 0.004220238970588236,
+     "beats_hold_sharpe": false
+    },
+    {
+     "cand": {
+      "form": "perp",
+      "L": 7,
+      "kind": "level",
+      "X": -0.0005
+     },
+     "name": "L=7,X=-0.0005,form=perp,kind=level",
+     "cagr": 0.3266277784666731,
+     "sharpe": 0.7692301203908121,
+     "end_2000": 6061.555772751375,
+     "max_dd": -0.7889095266630684,
+     "switches": 1,
+     "switches_per_year": 0.25577205882352944,
+     "years": 3.909731205979589,
+     "time_short": 0.0,
+     "funding_paid_per_year": 0.1489204958922794,
+     "costs_per_year": 0.0001278860294117647,
+     "beats_hold_sharpe": false
+    },
+    {
+     "cand": {
+      "form": "perp",
+      "L": 7,
+      "kind": "level",
+      "X": 0.0
+     },
+     "name": "L=7,X=0.0,form=perp,kind=level",
+     "cagr": 0.42345088095281924,
+     "sharpe": 0.8652718045327822,
+     "end_2000": 7991.0594563873965,
+     "max_dd": -0.784086704543599,
+     "switches": 53,
+     "switches_per_year": 13.55591911764706,
+     "years": 3.909731205979589,
+     "time_short": 0.05182072829131653,
+     "funding_paid_per_year": 0.14178484422463236,
+     "costs_per_year": 0.013428033088235295,
+     "beats_hold_sharpe": false
+    },
+    {
+     "cand": {
+      "form": "perp",
+      "L": 7,
+      "kind": "level",
+      "X": 0.0005
+     },
+     "name": "L=7,X=0.0005,form=perp,kind=level",
+     "cagr": -0.4507696721828066,
+     "sharpe": -0.5113327500166831,
+     "end_2000": 190.5754356351357,
+     "max_dd": -0.947954134557178,
+     "switches": 3,
+     "switches_per_year": 0.7673161764705883,
+     "years": 3.909731205979589,
+     "time_short": 0.9943977591036415,
+     "funding_paid_per_year": -0.15397257721433824,
+     "costs_per_year": 0.0006394301470588235,
+     "beats_hold_sharpe": false
+    },
+    {
+     "cand": {
+      "form": "perp",
+      "L": 7,
+      "kind": "level",
+      "X": 0.001
+     },
+     "name": "L=7,X=0.001,form=perp,kind=level",
+     "cagr": -0.49784730044722114,
+     "sharpe": -0.6668336403681046,
+     "end_2000": 134.0867404217428,
+     "max_dd": -0.9488831800119246,
+     "switches": 3,
+     "switches_per_year": 0.7673161764705883,
+     "years": 3.909731205979589,
+     "time_short": 0.9950980392156863,
+     "funding_paid_per_year": -0.15171258041801472,
+     "costs_per_year": 0.0006394301470588235,
+     "beats_hold_sharpe": false
+    },
+    {
+     "cand": {
+      "form": "perp",
+      "L": 7,
+      "kind": "rel",
+      "X": 0.0
+     },
+     "name": "L=7,X=0.0,form=perp,kind=rel",
+     "cagr": -0.14334109112427307,
+     "sharpe": 0.16061939729671204,
+     "end_2000": 1090.0096902355397,
+     "max_dd": -0.8157953122853919,
+     "switches": 148,
+     "switches_per_year": 37.85426470588236,
+     "years": 3.909731205979589,
+     "time_short": 0.530812324929972,
+     "funding_paid_per_year": -0.027887464445955884,
+     "costs_per_year": 0.037726378676470586,
+     "beats_hold_sharpe": false
+    },
+    {
+     "cand": {
+      "form": "perp",
+      "L": 7,
+      "kind": "rel",
+      "X": 0.0005
+     },
+     "name": "L=7,X=0.0005,form=perp,kind=rel",
+     "cagr": -0.49784730044722114,
+     "sharpe": -0.6668336403681046,
+     "end_2000": 134.0867404217428,
+     "max_dd": -0.9488831800119246,
+     "switches": 3,
+     "switches_per_year": 0.7673161764705883,
+     "years": 3.909731205979589,
+     "time_short": 0.9950980392156863,
+     "funding_paid_per_year": -0.15171258041801472,
+     "costs_per_year": 0.0006394301470588235,
+     "beats_hold_sharpe": false
+    }
+   ]
+  },
+  "V3_ETH": {
+   "fit_start": "2020-01-03 00:00:00+00:00",
+   "fit_end": "2023-12-01 00:00:00+00:00",
+   "hold": {
+    "cagr": 1.031133171943642,
+    "sharpe": 1.26191709494396,
+    "end_2000": 32233.792593757287,
+    "max_dd": -0.7930274252388737,
+    "switches": 0,
+    "switches_per_year": 0.0,
+    "years": 3.909731205979589,
+    "time_in": 1.0,
+    "costs_per_year": 0.0
+   },
+   "candidates": [
+    {
+     "cand": {
+      "form": "spot",
+      "L": 1,
+      "kind": "level",
+      "X": -0.0005,
+      "source": "own"
+     },
+     "name": "L=1,X=-0.0005,form=spot,kind=level,source=own",
+     "cagr": 1.105896570988668,
+     "sharpe": 1.294564898764902,
+     "end_2000": 37144.82984790795,
+     "max_dd": -0.7930274252388738,
+     "switches": 7,
+     "switches_per_year": 1.790404411764706,
+     "years": 3.909731205979589,
+     "time_in": 0.9978991596638656,
+     "costs_per_year": 0.0017904044117647059,
+     "beats_hold_sharpe": true
+    },
+    {
+     "cand": {
+      "form": "spot",
+      "L": 1,
+      "kind": "level",
+      "X": 0.0,
+      "source": "own"
+     },
+     "name": "L=1,X=0.0,form=spot,kind=level,source=own",
+     "cagr": 0.7762002279981608,
+     "sharpe": 1.1227216273802043,
+     "end_2000": 19046.09715200033,
+     "max_dd": -0.8432111571572063,
+     "switches": 422,
+     "switches_per_year": 107.93580882352941,
+     "years": 3.909731205979589,
+     "time_in": 0.7415966386554622,
+     "costs_per_year": 0.1079358088235294,
+     "beats_hold_sharpe": false
+    },
+    {
+     "cand": {
+      "form": "spot",
+      "L": 1,
+      "kind": "level",
+      "X": 0.0005,
+      "source": "own"
+     },
+     "name": "L=1,X=0.0005,form=spot,kind=level,source=own",
+     "cagr": 0.04474322519463425,
+     "sharpe": 0.3485336150756131,
+     "end_2000": 2374.6848187654277,
+     "max_dd": -0.2797305572232699,
+     "switches": 42,
+     "switches_per_year": 10.742426470588235,
+     "years": 3.909731205979589,
+     "time_in": 0.01610644257703081,
+     "costs_per_year": 0.010742426470588236,
+     "beats_hold_sharpe": false
+    },
+    {
+     "cand": {
+      "form": "spot",
+      "L": 1,
+      "kind": "level",
+      "X": 0.001,
+      "source": "own"
+     },
+     "name": "L=1,X=0.001,form=spot,kind=level,source=own",
+     "cagr": 0.04762889445218077,
+     "sharpe": 0.5820549923993561,
+     "end_2000": 2400.5206568144413,
+     "max_dd": -0.08684574071311357,
+     "switches": 10,
+     "switches_per_year": 2.557720588235294,
+     "years": 3.909731205979589,
+     "time_in": 0.004201680672268907,
+     "costs_per_year": 0.002557720588235294,
+     "beats_hold_sharpe": false
+    },
+    {
+     "cand": {
+      "form": "spot",
+      "L": 1,
+      "kind": "rel",
+      "X": 0.0,
+      "source": "own"
+     },
+     "name": "L=1,X=0.0,form=spot,kind=rel,source=own",
+     "cagr": 0.1900912937590855,
+     "sharpe": 0.5974745012107875,
+     "end_2000": 3958.5600773905335,
+     "max_dd": -0.7283053498069648,
+     "switches": 550,
+     "switches_per_year": 140.6746323529412,
+     "years": 3.909731205979589,
+     "time_in": 0.4803921568627451,
+     "costs_per_year": 0.1406746323529412,
+     "beats_hold_sharpe": false
+    },
+    {
+     "cand": {
+      "form": "spot",
+      "L": 1,
+      "kind": "rel",
+      "X": 0.0005,
+      "source": "own"
+     },
+     "name": "L=1,X=0.0005,form=spot,kind=rel,source=own",
+     "cagr": 0.08250733149307554,
+     "sharpe": 0.7699429588319576,
+     "end_2000": 2729.636737191803,
+     "max_dd": -0.09045348697581612,
+     "switches": 16,
+     "switches_per_year": 4.092352941176471,
+     "years": 3.909731205979589,
+     "time_in": 0.0063025210084033615,
+     "costs_per_year": 0.004092352941176471,
+     "beats_hold_sharpe": false
+    },
+    {
+     "cand": {
+      "form": "spot",
+      "L": 7,
+      "kind": "level",
+      "X": -0.0005,
+      "source": "own"
+     },
+     "name": "L=7,X=-0.0005,form=spot,kind=level,source=own",
+     "cagr": 1.031133171943642,
+     "sharpe": 1.26191709494396,
+     "end_2000": 32233.792593757287,
+     "max_dd": -0.7930274252388737,
+     "switches": 1,
+     "switches_per_year": 0.25577205882352944,
+     "years": 3.909731205979589,
+     "time_in": 1.0,
+     "costs_per_year": 0.0002557720588235294,
+     "beats_hold_sharpe": false
+    },
+    {
+     "cand": {
+      "form": "spot",
+      "L": 7,
+      "kind": "level",
+      "X": 0.0,
+      "source": "own"
+     },
+     "name": "L=7,X=0.0,form=spot,kind=level,source=own",
+     "cagr": 1.0881114666002976,
+     "sharpe": 1.310204764177093,
+     "end_2000": 35929.259945698315,
+     "max_dd": -0.7766311989421953,
+     "switches": 84,
+     "switches_per_year": 21.48485294117647,
+     "years": 3.909731205979589,
+     "time_in": 0.8690476190476191,
+     "costs_per_year": 0.021484852941176472,
+     "beats_hold_sharpe": true
+    },
+    {
+     "cand": {
+      "form": "spot",
+      "L": 7,
+      "kind": "level",
+      "X": 0.0005,
+      "source": "own"
+     },
+     "name": "L=7,X=0.0005,form=spot,kind=level,source=own",
+     "cagr": 0.015881590331633166,
+     "sharpe": 0.4270111388383762,
+     "end_2000": 2127.5313328078405,
+     "max_dd": -0.17269148142622714,
+     "switches": 4,
+     "switches_per_year": 1.0230882352941177,
+     "years": 3.909731205979589,
+     "time_in": 0.007703081232492998,
+     "costs_per_year": 0.0010230882352941176,
+     "beats_hold_sharpe": false
+    },
+    {
+     "cand": {
+      "form": "spot",
+      "L": 7,
+      "kind": "level",
+      "X": 0.001,
+      "source": "own"
+     },
+     "name": "L=7,X=0.001,form=spot,kind=level,source=own",
+     "cagr": -0.0015948955860171088,
+     "sharpe": -0.1113905443490078,
+     "end_2000": 1987.5153437266893,
+     "max_dd": -0.17269148142622714,
+     "switches": 2,
+     "switches_per_year": 0.5115441176470589,
+     "years": 3.909731205979589,
+     "time_in": 0.004901960784313725,
+     "costs_per_year": 0.0005115441176470588,
+     "beats_hold_sharpe": false
+    },
+    {
+     "cand": {
+      "form": "spot",
+      "L": 7,
+      "kind": "rel",
+      "X": 0.0,
+      "source": "own"
+     },
+     "name": "L=7,X=0.0,form=spot,kind=rel,source=own",
+     "cagr": 0.802930601734162,
+     "sharpe": 1.2122514008603882,
+     "end_2000": 20195.534110548564,
+     "max_dd": -0.7118856798555416,
+     "switches": 178,
+     "switches_per_year": 45.52742647058824,
+     "years": 3.909731205979589,
+     "time_in": 0.47198879551820727,
+     "costs_per_year": 0.04552742647058824,
+     "beats_hold_sharpe": false
+    },
+    {
+     "cand": {
+      "form": "spot",
+      "L": 7,
+      "kind": "rel",
+      "X": 0.0005,
+      "source": "own"
+     },
+     "name": "L=7,X=0.0005,form=spot,kind=rel,source=own",
+     "cagr": -0.0015948955860171088,
+     "sharpe": -0.1113905443490078,
+     "end_2000": 1987.5153437266893,
+     "max_dd": -0.17269148142622714,
+     "switches": 2,
+     "switches_per_year": 0.5115441176470589,
+     "years": 3.909731205979589,
+     "time_in": 0.004901960784313725,
+     "costs_per_year": 0.0005115441176470588,
+     "beats_hold_sharpe": false
+    },
+    {
+     "cand": {
+      "form": "perp",
+      "L": 1,
+      "kind": "level",
+      "X": -0.0005,
+      "source": "own"
+     },
+     "name": "L=1,X=-0.0005,form=perp,kind=level,source=own",
+     "cagr": 0.8198042038355298,
+     "sharpe": 1.124667557759131,
+     "end_2000": 20947.23737521821,
+     "max_dd": -0.7996907550514156,
+     "switches": 7,
+     "switches_per_year": 1.790404411764706,
+     "years": 3.909731205979589,
+     "time_short": 0.0021008403361344537,
+     "funding_paid_per_year": 0.18398285511286763,
+     "costs_per_year": 0.0016625183823529414,
+     "beats_hold_sharpe": false
+    },
+    {
+     "cand": {
+      "form": "perp",
+      "L": 1,
+      "kind": "level",
+      "X": 0.0,
+      "source": "own"
+     },
+     "name": "L=1,X=0.0,form=perp,kind=level,source=own",
+     "cagr": 0.2860258315405011,
+     "sharpe": 0.7353421968437212,
+     "end_2000": 5365.682136238925,
+     "max_dd": -0.931200995514686,
+     "switches": 422,
+     "switches_per_year": 107.93580882352941,
+     "years": 3.909731205979589,
+     "time_short": 0.25840336134453784,
+     "funding_paid_per_year": 0.12276142392242646,
+     "costs_per_year": 0.10780792279411765,
+     "beats_hold_sharpe": false
+    },
+    {
+     "cand": {
+      "form": "perp",
+      "L": 1,
+      "kind": "level",
+      "X": 0.0005,
+      "source": "own"
+     },
+     "name": "L=1,X=0.0005,form=perp,kind=level,source=own",
+     "cagr": -0.7037173656658804,
+     "sharpe": -0.9560821899312834,
+     "end_2000": 16.923600711428524,
+     "max_dd": -0.9942952545221921,
+     "switches": 43,
+     "switches_per_year": 10.998198529411765,
+     "years": 3.909731205979589,
+     "time_short": 0.9838935574229691,
+     "funding_paid_per_year": -0.17066691668713235,
+     "costs_per_year": 0.010870312500000002,
+     "beats_hold_sharpe": false
+    },
+    {
+     "cand": {
+      "form": "perp",
+      "L": 1,
+      "kind": "level",
+      "X": 0.001,
+      "source": "own"
+     },
+     "name": "L=1,X=0.001,form=perp,kind=level,source=own",
+     "cagr": -0.7046142211793486,
+     "sharpe": -1.0192253646611502,
+     "end_2000": 16.723515961405912,
+     "max_dd": -0.9926427165724581,
+     "switches": 11,
+     "switches_per_year": 2.8134926470588235,
+     "years": 3.909731205979589,
+     "time_short": 0.9957983193277311,
+     "funding_paid_per_year": -0.1830541672290441,
+     "costs_per_year": 0.002685606617647059,
+     "beats_hold_sharpe": false
+    },
+    {
+     "cand": {
+      "form": "perp",
+      "L": 1,
+      "kind": "rel",
+      "X": 0.0,
+      "source": "own"
+     },
+     "name": "L=1,X=0.0,form=perp,kind=rel,source=own",
+     "cagr": -0.4857311552162842,
+     "sharpe": -0.31612518374144694,
+     "end_2000": 147.23362080018973,
+     "max_dd": -0.9601437484584157,
+     "switches": 551,
+     "switches_per_year": 140.9304044117647,
+     "years": 3.909731205979589,
+     "time_short": 0.5196078431372549,
+     "funding_paid_per_year": 0.019326553673161762,
+     "costs_per_year": 0.14080251838235294,
+     "beats_hold_sharpe": false
+    },
+    {
+     "cand": {
+      "form": "perp",
+      "L": 1,
+      "kind": "rel",
+      "X": 0.0005,
+      "source": "own"
+     },
+     "name": "L=1,X=0.0005,form=perp,kind=rel,source=own",
+     "cagr": -0.6831894452046903,
+     "sharpe": -0.8691824500475346,
+     "end_2000": 22.010433253729634,
+     "max_dd": -0.9908440053358546,
+     "switches": 17,
+     "switches_per_year": 4.3481250000000005,
+     "years": 3.909731205979589,
+     "time_short": 0.9936974789915967,
+     "funding_paid_per_year": -0.18259377752316178,
+     "costs_per_year": 0.004220238970588236,
+     "beats_hold_sharpe": false
+    },
+    {
+     "cand": {
+      "form": "perp",
+      "L": 7,
+      "kind": "level",
+      "X": -0.0005,
+      "source": "own"
+     },
+     "name": "L=7,X=-0.0005,form=perp,kind=level,source=own",
+     "cagr": 0.6943921644875062,
+     "sharpe": 1.0606671032866724,
+     "end_2000": 15829.575801836314,
+     "max_dd": -0.7996907550514154,
+     "switches": 1,
+     "switches_per_year": 0.25577205882352944,
+     "years": 3.909731205979589,
+     "time_short": 0.0,
+     "funding_paid_per_year": 0.18469412651580883,
+     "costs_per_year": 0.0001278860294117647,
+     "beats_hold_sharpe": false
+    },
+    {
+     "cand": {
+      "form": "perp",
+      "L": 7,
+      "kind": "level",
+      "X": 0.0,
+      "source": "own"
+     },
+     "name": "L=7,X=0.0,form=perp,kind=level,source=own",
+     "cagr": 0.738425552144625,
+     "sharpe": 1.0929063892650779,
+     "end_2000": 17505.754635182744,
+     "max_dd": -0.7990813092037694,
+     "switches": 84,
+     "switches_per_year": 21.48485294117647,
+     "years": 3.909731205979589,
+     "time_short": 0.13095238095238096,
+     "funding_paid_per_year": 0.16624512421874998,
+     "costs_per_year": 0.021356966911764707,
+     "beats_hold_sharpe": false
+    },
+    {
+     "cand": {
+      "form": "perp",
+      "L": 7,
+      "kind": "level",
+      "X": 0.0005,
+      "source": "own"
+     },
+     "name": "L=7,X=0.0005,form=perp,kind=level,source=own",
+     "cagr": -0.7256429720877919,
+     "sharpe": -1.0755649736505337,
+     "end_2000": 12.517016031120058,
+     "max_dd": -0.9939146911361924,
+     "switches": 5,
+     "switches_per_year": 1.278860294117647,
+     "years": 3.909731205979589,
+     "time_short": 0.992296918767507,
+     "funding_paid_per_year": -0.18268011082389707,
+     "costs_per_year": 0.0011509742647058826,
+     "beats_hold_sharpe": false
+    },
+    {
+     "cand": {
+      "form": "perp",
+      "L": 7,
+      "kind": "level",
+      "X": 0.001,
+      "source": "own"
+     },
+     "name": "L=7,X=0.001,form=perp,kind=level,source=own",
+     "cagr": -0.7354406092518055,
+     "sharpe": -1.1325697157211758,
+     "end_2000": 10.852855395509401,
+     "max_dd": -0.9947237443036169,
+     "switches": 3,
+     "switches_per_year": 0.7673161764705883,
+     "years": 3.909731205979589,
+     "time_short": 0.9950980392156863,
+     "funding_paid_per_year": -0.18378834557757356,
+     "costs_per_year": 0.0006394301470588235,
+     "beats_hold_sharpe": false
+    },
+    {
+     "cand": {
+      "form": "perp",
+      "L": 7,
+      "kind": "rel",
+      "X": 0.0,
+      "source": "own"
+     },
+     "name": "L=7,X=0.0,form=perp,kind=rel,source=own",
+     "cagr": 0.06420992067623699,
+     "sharpe": 0.4925736828550965,
+     "end_2000": 2553.055082874599,
+     "max_dd": -0.851129593566257,
+     "switches": 179,
+     "switches_per_year": 45.78319852941176,
+     "years": 3.909731205979589,
+     "time_short": 0.5280112044817927,
+     "funding_paid_per_year": 0.012436427835661764,
+     "costs_per_year": 0.045655312499999996,
+     "beats_hold_sharpe": false
+    },
+    {
+     "cand": {
+      "form": "perp",
+      "L": 7,
+      "kind": "rel",
+      "X": 0.0005,
+      "source": "own"
+     },
+     "name": "L=7,X=0.0005,form=perp,kind=rel,source=own",
+     "cagr": -0.7354406092518055,
+     "sharpe": -1.1325697157211758,
+     "end_2000": 10.852855395509401,
+     "max_dd": -0.9947237443036169,
+     "switches": 3,
+     "switches_per_year": 0.7673161764705883,
+     "years": 3.909731205979589,
+     "time_short": 0.9950980392156863,
+     "funding_paid_per_year": -0.18378834557757356,
+     "costs_per_year": 0.0006394301470588235,
+     "beats_hold_sharpe": false
+    },
+    {
+     "cand": {
+      "form": "spot",
+      "L": 1,
+      "kind": "level",
+      "X": -0.0005,
+      "source": "BTC"
+     },
+     "name": "L=1,X=-0.0005,form=spot,kind=level,source=BTC",
+     "cagr": 1.0323782274115585,
+     "sharpe": 1.2626450424301705,
+     "end_2000": 32311.377563620845,
+     "max_dd": -0.7930274252388737,
+     "switches": 3,
+     "switches_per_year": 0.7673161764705883,
+     "years": 3.909731205979589,
+     "time_in": 0.9992997198879552,
+     "costs_per_year": 0.0007673161764705882,
+     "beats_hold_sharpe": true
+    },
+    {
+     "cand": {
+      "form": "spot",
+      "L": 1,
+      "kind": "level",
+      "X": 0.0,
+      "source": "BTC"
+     },
+     "name": "L=1,X=0.0,form=spot,kind=level,source=BTC",
+     "cagr": 0.9500968266834966,
+     "sharpe": 1.2387418680306432,
+     "end_2000": 27475.31527148479,
+     "max_dd": -0.6892129391020365,
+     "switches": 307,
+     "switches_per_year": 78.52202205882354,
+     "years": 3.909731205979589,
+     "time_in": 0.8431372549019608,
+     "costs_per_year": 0.07852202205882353,
+     "beats_hold_sharpe": false
+    },
+    {
+     "cand": {
+      "form": "spot",
+      "L": 1,
+      "kind": "level",
+      "X": 0.0005,
+      "source": "BTC"
+     },
+     "name": "L=1,X=0.0005,form=spot,kind=level,source=BTC",
+     "cagr": 0.10199214082936026,
+     "sharpe": 0.660166364735239,
+     "end_2000": 2927.517398512795,
+     "max_dd": -0.16902879088415146,
+     "switches": 36,
+     "switches_per_year": 9.20779411764706,
+     "years": 3.909731205979589,
+     "time_in": 0.01680672268907563,
+     "costs_per_year": 0.00920779411764706,
+     "beats_hold_sharpe": false
+    },
+    {
+     "cand": {
+      "form": "spot",
+      "L": 1,
+      "kind": "level",
+      "X": 0.001,
+      "source": "BTC"
+     },
+     "name": "L=1,X=0.001,form=spot,kind=level,source=BTC",
+     "cagr": 0.04762889445218077,
+     "sharpe": 0.5820549923993561,
+     "end_2000": 2400.5206568144413,
+     "max_dd": -0.08684574071311357,
+     "switches": 10,
+     "switches_per_year": 2.557720588235294,
+     "years": 3.909731205979589,
+     "time_in": 0.004201680672268907,
+     "costs_per_year": 0.002557720588235294,
+     "beats_hold_sharpe": false
+    },
+    {
+     "cand": {
+      "form": "spot",
+      "L": 1,
+      "kind": "rel",
+      "X": 0.0,
+      "source": "BTC"
+     },
+     "name": "L=1,X=0.0,form=spot,kind=rel,source=BTC",
+     "cagr": -0.07544203675459515,
+     "sharpe": 0.2044347348734206,
+     "end_2000": 1470.2358906730997,
+     "max_dd": -0.7204653754664777,
+     "switches": 544,
+     "switches_per_year": 139.14000000000001,
+     "years": 3.909731205979589,
+     "time_in": 0.48249299719887956,
+     "costs_per_year": 0.13914,
+     "beats_hold_sharpe": false
+    },
+    {
+     "cand": {
+      "form": "spot",
+      "L": 1,
+      "kind": "rel",
+      "X": 0.0005,
+      "source": "BTC"
+     },
+     "name": "L=1,X=0.0005,form=spot,kind=rel,source=BTC",
+     "cagr": 0.01977736489606663,
+     "sharpe": 0.22637226727976628,
+     "end_2000": 2159.7188007774466,
+     "max_dd": -0.1840141820563964,
+     "switches": 16,
+     "switches_per_year": 4.092352941176471,
+     "years": 3.909731205979589,
+     "time_in": 0.0070028011204481795,
+     "costs_per_year": 0.004092352941176471,
+     "beats_hold_sharpe": false
+    },
+    {
+     "cand": {
+      "form": "spot",
+      "L": 7,
+      "kind": "level",
+      "X": -0.0005,
+      "source": "BTC"
+     },
+     "name": "L=7,X=-0.0005,form=spot,kind=level,source=BTC",
+     "cagr": 1.031133171943642,
+     "sharpe": 1.26191709494396,
+     "end_2000": 32233.792593757287,
+     "max_dd": -0.7930274252388737,
+     "switches": 1,
+     "switches_per_year": 0.25577205882352944,
+     "years": 3.909731205979589,
+     "time_in": 1.0,
+     "costs_per_year": 0.0002557720588235294,
+     "beats_hold_sharpe": false
+    },
+    {
+     "cand": {
+      "form": "spot",
+      "L": 7,
+      "kind": "level",
+      "X": 0.0,
+      "source": "BTC"
+     },
+     "name": "L=7,X=0.0,form=spot,kind=level,source=BTC",
+     "cagr": 1.030047601804685,
+     "sharpe": 1.2786526054209366,
+     "end_2000": 32166.259218054613,
+     "max_dd": -0.8018820766023601,
+     "switches": 53,
+     "switches_per_year": 13.55591911764706,
+     "years": 3.909731205979589,
+     "time_in": 0.9481792717086834,
+     "costs_per_year": 0.013555919117647058,
+     "beats_hold_sharpe": true
+    },
+    {
+     "cand": {
+      "form": "spot",
+      "L": 7,
+      "kind": "level",
+      "X": 0.0005,
+      "source": "BTC"
+     },
+     "name": "L=7,X=0.0005,form=spot,kind=level,source=BTC",
+     "cagr": 0.0557828593393932,
+     "sharpe": 0.4619573371797538,
+     "end_2000": 2474.6568865979375,
+     "max_dd": -0.17186334477099818,
+     "switches": 2,
+     "switches_per_year": 0.5115441176470589,
+     "years": 3.909731205979589,
+     "time_in": 0.0056022408963585435,
+     "costs_per_year": 0.0005115441176470588,
+     "beats_hold_sharpe": false
+    },
+    {
+     "cand": {
+      "form": "spot",
+      "L": 7,
+      "kind": "level",
+      "X": 0.001,
+      "source": "BTC"
+     },
+     "name": "L=7,X=0.001,form=spot,kind=level,source=BTC",
+     "cagr": -0.0015948955860171088,
+     "sharpe": -0.1113905443490078,
+     "end_2000": 1987.5153437266893,
+     "max_dd": -0.17269148142622714,
+     "switches": 2,
+     "switches_per_year": 0.5115441176470589,
+     "years": 3.909731205979589,
+     "time_in": 0.004901960784313725,
+     "costs_per_year": 0.0005115441176470588,
+     "beats_hold_sharpe": false
+    },
+    {
+     "cand": {
+      "form": "spot",
+      "L": 7,
+      "kind": "rel",
+      "X": 0.0,
+      "source": "BTC"
+     },
+     "name": "L=7,X=0.0,form=spot,kind=rel,source=BTC",
+     "cagr": 0.1215685496774197,
+     "sharpe": 0.503083835678036,
+     "end_2000": 3136.89896121703,
+     "max_dd": -0.6437502112946814,
+     "switches": 147,
+     "switches_per_year": 37.598492647058826,
+     "years": 3.909731205979589,
+     "time_in": 0.469187675070028,
+     "costs_per_year": 0.03759849264705882,
+     "beats_hold_sharpe": false
+    },
+    {
+     "cand": {
+      "form": "spot",
+      "L": 7,
+      "kind": "rel",
+      "X": 0.0005,
+      "source": "BTC"
+     },
+     "name": "L=7,X=0.0005,form=spot,kind=rel,source=BTC",
+     "cagr": -0.0015948955860171088,
+     "sharpe": -0.1113905443490078,
+     "end_2000": 1987.5153437266893,
+     "max_dd": -0.17269148142622714,
+     "switches": 2,
+     "switches_per_year": 0.5115441176470589,
+     "years": 3.909731205979589,
+     "time_in": 0.004901960784313725,
+     "costs_per_year": 0.0005115441176470588,
+     "beats_hold_sharpe": false
+    },
+    {
+     "cand": {
+      "form": "perp",
+      "L": 1,
+      "kind": "level",
+      "X": -0.0005,
+      "source": "BTC"
+     },
+     "name": "L=1,X=-0.0005,form=perp,kind=level,source=BTC",
+     "cagr": 0.6973715966262739,
+     "sharpe": 1.0627723912619205,
+     "end_2000": 15939.055002105424,
+     "max_dd": -0.7996907550514154,
+     "switches": 3,
+     "switches_per_year": 0.7673161764705883,
+     "years": 3.909731205979589,
+     "time_short": 0.0007002801120448179,
+     "funding_paid_per_year": 0.1846864840466912,
+     "costs_per_year": 0.0006394301470588235,
+     "beats_hold_sharpe": false
+    },
+    {
+     "cand": {
+      "form": "perp",
+      "L": 1,
+      "kind": "level",
+      "X": 0.0,
+      "source": "BTC"
+     },
+     "name": "L=1,X=0.0,form=perp,kind=level,source=BTC",
+     "cagr": 0.5438389396321697,
+     "sharpe": 0.9317976851294563,
+     "end_2000": 10988.290015429078,
+     "max_dd": -0.7740703854556477,
+     "switches": 308,
+     "switches_per_year": 78.77779411764706,
+     "years": 3.909731205979589,
+     "time_short": 0.1568627450980392,
+     "funding_paid_per_year": 0.1475183995047794,
+     "costs_per_year": 0.0786499080882353,
+     "beats_hold_sharpe": false
+    },
+    {
+     "cand": {
+      "form": "perp",
+      "L": 1,
+      "kind": "level",
+      "X": 0.0005,
+      "source": "BTC"
+     },
+     "name": "L=1,X=0.0005,form=perp,kind=level,source=BTC",
+     "cagr": -0.6686483594527646,
+     "sharpe": -0.8257610495866167,
+     "end_2000": 26.247463038351327,
+     "max_dd": -0.9904722457809982,
+     "switches": 37,
+     "switches_per_year": 9.46356617647059,
+     "years": 3.909731205979589,
+     "time_short": 0.9831932773109243,
+     "funding_paid_per_year": -0.17444455745624998,
+     "costs_per_year": 0.009335680147058822,
+     "beats_hold_sharpe": false
+    },
+    {
+     "cand": {
+      "form": "perp",
+      "L": 1,
+      "kind": "level",
+      "X": 0.001,
+      "source": "BTC"
+     },
+     "name": "L=1,X=0.001,form=perp,kind=level,source=BTC",
+     "cagr": -0.7046142211793486,
+     "sharpe": -1.0192253646611502,
+     "end_2000": 16.723515961405912,
+     "max_dd": -0.9926427165724581,
+     "switches": 11,
+     "switches_per_year": 2.8134926470588235,
+     "years": 3.909731205979589,
+     "time_short": 0.9957983193277311,
+     "funding_paid_per_year": -0.1830541672290441,
+     "costs_per_year": 0.002685606617647059,
+     "beats_hold_sharpe": false
+    },
+    {
+     "cand": {
+      "form": "perp",
+      "L": 1,
+      "kind": "rel",
+      "X": 0.0,
+      "source": "BTC"
+     },
+     "name": "L=1,X=0.0,form=perp,kind=rel,source=BTC",
+     "cagr": -0.6806884097326087,
+     "sharpe": -0.7586034532869365,
+     "end_2000": 22.7000105262598,
+     "max_dd": -0.9888505126446413,
+     "switches": 545,
+     "switches_per_year": 139.39577205882352,
+     "years": 3.909731205979589,
+     "time_short": 0.5175070028011205,
+     "funding_paid_per_year": -0.01702760790772059,
+     "costs_per_year": 0.13926788602941176,
+     "beats_hold_sharpe": false
+    },
+    {
+     "cand": {
+      "form": "perp",
+      "L": 1,
+      "kind": "rel",
+      "X": 0.0005,
+      "source": "BTC"
+     },
+     "name": "L=1,X=0.0005,form=perp,kind=rel,source=BTC",
+     "cagr": -0.7186566263172333,
+     "sharpe": -1.053126425407128,
+     "end_2000": 13.814754379622988,
+     "max_dd": -0.9939436749092695,
+     "switches": 17,
+     "switches_per_year": 4.3481250000000005,
+     "years": 3.909731205979589,
+     "time_short": 0.9929971988795518,
+     "funding_paid_per_year": -0.18190958726580883,
+     "costs_per_year": 0.004220238970588236,
+     "beats_hold_sharpe": false
+    },
+    {
+     "cand": {
+      "form": "perp",
+      "L": 7,
+      "kind": "level",
+      "X": -0.0005,
+      "source": "BTC"
+     },
+     "name": "L=7,X=-0.0005,form=perp,kind=level,source=BTC",
+     "cagr": 0.6943921644875062,
+     "sharpe": 1.0606671032866724,
+     "end_2000": 15829.575801836314,
+     "max_dd": -0.7996907550514154,
+     "switches": 1,
+     "switches_per_year": 0.25577205882352944,
+     "years": 3.909731205979589,
+     "time_short": 0.0,
+     "funding_paid_per_year": 0.18469412651580883,
+     "costs_per_year": 0.0001278860294117647,
+     "beats_hold_sharpe": false
+    },
+    {
+     "cand": {
+      "form": "perp",
+      "L": 7,
+      "kind": "level",
+      "X": 0.0,
+      "source": "BTC"
+     },
+     "name": "L=7,X=0.0,form=perp,kind=level,source=BTC",
+     "cagr": 0.6065081106608261,
+     "sharpe": 0.9983199261990341,
+     "end_2000": 12844.716927858757,
+     "max_dd": -0.8588638239449795,
+     "switches": 53,
+     "switches_per_year": 13.55591911764706,
+     "years": 3.909731205979589,
+     "time_short": 0.05182072829131653,
+     "funding_paid_per_year": 0.18121006091580882,
+     "costs_per_year": 0.013428033088235295,
+     "beats_hold_sharpe": false
+    },
+    {
+     "cand": {
+      "form": "perp",
+      "L": 7,
+      "kind": "level",
+      "X": 0.0005,
+      "source": "BTC"
+     },
+     "name": "L=7,X=0.0005,form=perp,kind=level,source=BTC",
+     "cagr": -0.6975600787165944,
+     "sharpe": -0.9709884639116217,
+     "end_2000": 18.3458271887654,
+     "max_dd": -0.9925103135737894,
+     "switches": 3,
+     "switches_per_year": 0.7673161764705883,
+     "years": 3.909731205979589,
+     "time_short": 0.9943977591036415,
+     "funding_paid_per_year": -0.18532179626360298,
+     "costs_per_year": 0.0006394301470588235,
+     "beats_hold_sharpe": false
+    },
+    {
+     "cand": {
+      "form": "perp",
+      "L": 7,
+      "kind": "level",
+      "X": 0.001,
+      "source": "BTC"
+     },
+     "name": "L=7,X=0.001,form=perp,kind=level,source=BTC",
+     "cagr": -0.7354406092518055,
+     "sharpe": -1.1325697157211758,
+     "end_2000": 10.852855395509401,
+     "max_dd": -0.9947237443036169,
+     "switches": 3,
+     "switches_per_year": 0.7673161764705883,
+     "years": 3.909731205979589,
+     "time_short": 0.9950980392156863,
+     "funding_paid_per_year": -0.18378834557757356,
+     "costs_per_year": 0.0006394301470588235,
+     "beats_hold_sharpe": false
+    },
+    {
+     "cand": {
+      "form": "perp",
+      "L": 7,
+      "kind": "rel",
+      "X": 0.0,
+      "source": "BTC"
+     },
+     "name": "L=7,X=0.0,form=perp,kind=rel,source=BTC",
+     "cagr": -0.5776362193100255,
+     "sharpe": -0.4226563791913198,
+     "end_2000": 68.00956603958585,
+     "max_dd": -0.9819497851129673,
+     "switches": 148,
+     "switches_per_year": 37.85426470588236,
+     "years": 3.909731205979589,
+     "time_short": 0.530812324929972,
+     "funding_paid_per_year": -0.029404049522426482,
+     "costs_per_year": 0.037726378676470586,
+     "beats_hold_sharpe": false
+    },
+    {
+     "cand": {
+      "form": "perp",
+      "L": 7,
+      "kind": "rel",
+      "X": 0.0005,
+      "source": "BTC"
+     },
+     "name": "L=7,X=0.0005,form=perp,kind=rel,source=BTC",
+     "cagr": -0.7354406092518055,
+     "sharpe": -1.1325697157211758,
+     "end_2000": 10.852855395509401,
+     "max_dd": -0.9947237443036169,
+     "switches": 3,
+     "switches_per_year": 0.7673161764705883,
+     "years": 3.909731205979589,
+     "time_short": 0.9950980392156863,
+     "funding_paid_per_year": -0.18378834557757356,
+     "costs_per_year": 0.0006394301470588235,
+     "beats_hold_sharpe": false
+    }
+   ]
+  },
+  "V3_SOL": {
+   "fit_start": "2021-09-17 00:00:00+00:00",
+   "fit_end": "2023-12-01 00:00:00+00:00",
+   "hold": {
+    "cagr": -0.347511821744385,
+    "sharpe": 0.14634153931457036,
+    "end_2000": 777.9474720945516,
+    "max_dd": -0.9626949421462017,
+    "switches": 0,
+    "switches_per_year": 0.0,
+    "years": 2.2040151406257484,
+    "time_in": 1.0,
+    "costs_per_year": 0.0
+   },
+   "candidates": [
+    {
+     "cand": {
+      "form": "spot",
+      "L": 1,
+      "kind": "level",
+      "X": -0.0005,
+      "source": "own"
+     },
+     "name": "L=1,X=-0.0005,form=spot,kind=level,source=own",
+     "cagr": -0.2957746062501384,
+     "sharpe": 0.21064464921434747,
+     "end_2000": 920.9552364983366,
+     "max_dd": -0.9566154568143275,
+     "switches": 9,
+     "switches_per_year": 4.083456521739131,
+     "years": 2.2040151406257484,
+     "time_in": 0.9937888198757764,
+     "costs_per_year": 0.004083456521739131,
+     "beats_hold_sharpe": true
+    },
+    {
+     "cand": {
+      "form": "spot",
+      "L": 1,
+      "kind": "level",
+      "X": 0.0,
+      "source": "own"
+     },
+     "name": "L=1,X=0.0,form=spot,kind=level,source=own",
+     "cagr": 0.3948687121657448,
+     "sharpe": 0.8278186398511005,
+     "end_2000": 4175.139783993678,
+     "max_dd": -0.8290512217026639,
+     "switches": 232,
+     "switches_per_year": 105.26243478260871,
+     "years": 2.2040151406257484,
+     "time_in": 0.7552795031055901,
+     "costs_per_year": 0.10526243478260872,
+     "beats_hold_sharpe": true
+    },
+    {
+     "cand": {
+      "form": "spot",
+      "L": 1,
+      "kind": "level",
+      "X": 0.0005,
+      "source": "own"
+     },
+     "name": "L=1,X=0.0005,form=spot,kind=level,source=own",
+     "cagr": -0.16749119052283856,
+     "sharpe": -0.4502294984186927,
+     "end_2000": 1333.4196430572908,
+     "max_dd": -0.4972014946471448,
+     "switches": 36,
+     "switches_per_year": 16.333826086956524,
+     "years": 2.2040151406257484,
+     "time_in": 0.02857142857142857,
+     "costs_per_year": 0.016333826086956525,
+     "beats_hold_sharpe": false
+    },
+    {
+     "cand": {
+      "form": "spot",
+      "L": 1,
+      "kind": "level",
+      "X": 0.001,
+      "source": "own"
+     },
+     "name": "L=1,X=0.001,form=spot,kind=level,source=own",
+     "cagr": -0.10058642186391786,
+     "sharpe": -0.34967527167533263,
+     "end_2000": 1582.0110976866224,
+     "max_dd": -0.42363190812141094,
+     "switches": 10,
+     "switches_per_year": 4.537173913043478,
+     "years": 2.2040151406257484,
+     "time_in": 0.009937888198757764,
+     "costs_per_year": 0.004537173913043479,
+     "beats_hold_sharpe": false
+    },
+    {
+     "cand": {
+      "form": "spot",
+      "L": 1,
+      "kind": "rel",
+      "X": 0.0,
+      "source": "own"
+     },
+     "name": "L=1,X=0.0,form=spot,kind=rel,source=own",
+     "cagr": -0.2667079679674862,
+     "sharpe": -0.03869234458702843,
+     "end_2000": 1007.128356964127,
+     "max_dd": -0.8584987634200394,
+     "switches": 286,
+     "switches_per_year": 129.7631739130435,
+     "years": 2.2040151406257484,
+     "time_in": 0.4670807453416149,
+     "costs_per_year": 0.1297631739130435,
+     "beats_hold_sharpe": false
+    },
+    {
+     "cand": {
+      "form": "spot",
+      "L": 1,
+      "kind": "rel",
+      "X": 0.0005,
+      "source": "own"
+     },
+     "name": "L=1,X=0.0005,form=spot,kind=rel,source=own",
+     "cagr": -0.17171073908697865,
+     "sharpe": -0.5227510726361535,
+     "end_2000": 1318.5190518837057,
+     "max_dd": -0.4562177577428338,
+     "switches": 24,
+     "switches_per_year": 10.88921739130435,
+     "years": 2.2040151406257484,
+     "time_in": 0.02111801242236025,
+     "costs_per_year": 0.01088921739130435,
+     "beats_hold_sharpe": false
+    },
+    {
+     "cand": {
+      "form": "spot",
+      "L": 7,
+      "kind": "level",
+      "X": -0.0005,
+      "source": "own"
+     },
+     "name": "L=7,X=-0.0005,form=spot,kind=level,source=own",
+     "cagr": -0.3871941004369378,
+     "sharpe": 0.09145399453740154,
+     "end_2000": 677.1525096849628,
+     "max_dd": -0.9626949421462017,
+     "switches": 3,
+     "switches_per_year": 1.3611521739130437,
+     "years": 2.2040151406257484,
+     "time_in": 0.9987577639751553,
+     "costs_per_year": 0.0013611521739130437,
+     "beats_hold_sharpe": false
+    },
+    {
+     "cand": {
+      "form": "spot",
+      "L": 7,
+      "kind": "level",
+      "X": 0.0,
+      "source": "own"
+     },
+     "name": "L=7,X=0.0,form=spot,kind=level,source=own",
+     "cagr": -0.2879286929654399,
+     "sharpe": 0.17170098222609204,
+     "end_2000": 943.8000873671082,
+     "max_dd": -0.9476147496468769,
+     "switches": 34,
+     "switches_per_year": 15.426391304347828,
+     "years": 2.2040151406257484,
+     "time_in": 0.8919254658385093,
+     "costs_per_year": 0.01542639130434783,
+     "beats_hold_sharpe": true
+    },
+    {
+     "cand": {
+      "form": "spot",
+      "L": 7,
+      "kind": "level",
+      "X": 0.0005,
+      "source": "own"
+     },
+     "name": "L=7,X=0.0005,form=spot,kind=level,source=own",
+     "cagr": 0.03407087133848141,
+     "sharpe": 0.2579659358119771,
+     "end_2000": 2153.8157780629585,
+     "max_dd": -0.2532577903682719,
+     "switches": 4,
+     "switches_per_year": 1.8148695652173914,
+     "years": 2.2040151406257484,
+     "time_in": 0.016149068322981366,
+     "costs_per_year": 0.0018148695652173915,
+     "beats_hold_sharpe": true
+    },
+    {
+     "cand": {
+      "form": "spot",
+      "L": 7,
+      "kind": "level",
+      "X": 0.001,
+      "source": "own"
+     },
+     "name": "L=7,X=0.001,form=spot,kind=level,source=own",
+     "cagr": -0.022887471108513635,
+     "sharpe": -0.6724387801454333,
+     "end_2000": 1900.1682274431964,
+     "max_dd": -0.06928631954674214,
+     "switches": 4,
+     "switches_per_year": 1.8148695652173914,
+     "years": 2.2040151406257484,
+     "time_in": 0.002484472049689441,
+     "costs_per_year": 0.0018148695652173915,
+     "beats_hold_sharpe": false
+    },
+    {
+     "cand": {
+      "form": "spot",
+      "L": 7,
+      "kind": "rel",
+      "X": 0.0,
+      "source": "own"
+     },
+     "name": "L=7,X=0.0,form=spot,kind=rel,source=own",
+     "cagr": -0.5304316923171418,
+     "sharpe": -0.6576964318313102,
+     "end_2000": 375.8194177926529,
+     "max_dd": -0.8627594875934717,
+     "switches": 90,
+     "switches_per_year": 40.83456521739131,
+     "years": 2.2040151406257484,
+     "time_in": 0.46335403726708074,
+     "costs_per_year": 0.04083456521739131,
+     "beats_hold_sharpe": false
+    },
+    {
+     "cand": {
+      "form": "spot",
+      "L": 7,
+      "kind": "rel",
+      "X": 0.0005,
+      "source": "own"
+     },
+     "name": "L=7,X=0.0005,form=spot,kind=rel,source=own",
+     "cagr": 0.0022659777330946707,
+     "sharpe": 0.11312892425606366,
+     "end_2000": 2010.0363536261793,
+     "max_dd": -0.2532577903682718,
+     "switches": 4,
+     "switches_per_year": 1.8148695652173914,
+     "years": 2.2040151406257484,
+     "time_in": 0.014906832298136646,
+     "costs_per_year": 0.0018148695652173915,
+     "beats_hold_sharpe": false
+    },
+    {
+     "cand": {
+      "form": "perp",
+      "L": 1,
+      "kind": "level",
+      "X": -0.0005,
+      "source": "own"
+     },
+     "name": "L=1,X=-0.0005,form=perp,kind=level,source=own",
+     "cagr": -0.1325350934986046,
+     "sharpe": 0.3832332128553302,
+     "end_2000": 1460.3996805611548,
+     "max_dd": -0.9495783731956492,
+     "switches": 10,
+     "switches_per_year": 4.537173913043478,
+     "years": 2.2040151406257484,
+     "time_short": 0.006211180124223602,
+     "funding_paid_per_year": -0.1358394388865217,
+     "costs_per_year": 0.004310315217391305,
+     "beats_hold_sharpe": true
+    },
+    {
+     "cand": {
+      "form": "perp",
+      "L": 1,
+      "kind": "level",
+      "X": 0.0,
+      "source": "own"
+     },
+     "name": "L=1,X=0.0,form=perp,kind=level,source=own",
+     "cagr": 1.9245442064512508,
+     "sharpe": 1.54507216394299,
+     "end_2000": 21465.23310124859,
+     "max_dd": -0.7052541956569551,
+     "switches": 233,
+     "switches_per_year": 105.71615217391306,
+     "years": 2.2040151406257484,
+     "time_short": 0.24472049689440994,
+     "funding_paid_per_year": -0.1230753160447826,
+     "costs_per_year": 0.10548929347826089,
+     "beats_hold_sharpe": true
+    },
+    {
+     "cand": {
+      "form": "perp",
+      "L": 1,
+      "kind": "level",
+      "X": 0.0005,
+      "source": "own"
+     },
+     "name": "L=1,X=0.0005,form=perp,kind=level,source=own",
+     "cagr": -0.575741163866781,
+     "sharpe": -0.32998696212308076,
+     "end_2000": 300.276538491912,
+     "max_dd": -0.9278675157485031,
+     "switches": 37,
+     "switches_per_year": 16.787543478260872,
+     "years": 2.2040151406257484,
+     "time_short": 0.9714285714285714,
+     "funding_paid_per_year": -0.08635687500130435,
+     "costs_per_year": 0.016560684782608696,
+     "beats_hold_sharpe": false
+    },
+    {
+     "cand": {
+      "form": "perp",
+      "L": 1,
+      "kind": "level",
+      "X": 0.001,
+      "source": "own"
+     },
+     "name": "L=1,X=0.001,form=perp,kind=level,source=own",
+     "cagr": -0.5264099645710305,
+     "sharpe": -0.20211849244486324,
+     "end_2000": 382.9748580121581,
+     "max_dd": -0.9381078324312043,
+     "switches": 11,
+     "switches_per_year": 4.9908913043478265,
+     "years": 2.2040151406257484,
+     "time_short": 0.9900621118012423,
+     "funding_paid_per_year": -0.08418283367478262,
+     "costs_per_year": 0.0047640326086956526,
+     "beats_hold_sharpe": false
+    },
+    {
+     "cand": {
+      "form": "perp",
+      "L": 1,
+      "kind": "rel",
+      "X": 0.0,
+      "source": "own"
+     },
+     "name": "L=1,X=0.0,form=perp,kind=rel,source=own",
+     "cagr": -0.4194384086397154,
+     "sharpe": -0.1263938955711785,
+     "end_2000": 600.8574211412299,
+     "max_dd": -0.8422228223465087,
+     "switches": 287,
+     "switches_per_year": 130.21689130434783,
+     "years": 2.2040151406257484,
+     "time_short": 0.5329192546583851,
+     "funding_paid_per_year": -0.1228451089147826,
+     "costs_per_year": 0.12999003260869568,
+     "beats_hold_sharpe": false
+    },
+    {
+     "cand": {
+      "form": "perp",
+      "L": 1,
+      "kind": "rel",
+      "X": 0.0005,
+      "source": "own"
+     },
+     "name": "L=1,X=0.0005,form=perp,kind=rel,source=own",
+     "cagr": -0.5873470861872588,
+     "sharpe": -0.3553297703315956,
+     "end_2000": 282.41076835092656,
+     "max_dd": -0.9432939836445033,
+     "switches": 25,
+     "switches_per_year": 11.342934782608697,
+     "years": 2.2040151406257484,
+     "time_short": 0.9788819875776398,
+     "funding_paid_per_year": -0.08719052626173912,
+     "costs_per_year": 0.011116076086956523,
+     "beats_hold_sharpe": false
+    },
+    {
+     "cand": {
+      "form": "perp",
+      "L": 7,
+      "kind": "level",
+      "X": -0.0005,
+      "source": "own"
+     },
+     "name": "L=7,X=-0.0005,form=perp,kind=level,source=own",
+     "cagr": -0.3329700097189252,
+     "sharpe": 0.15004758660957815,
+     "end_2000": 816.8093436044034,
+     "max_dd": -0.9495783731956491,
+     "switches": 3,
+     "switches_per_year": 1.3611521739130437,
+     "years": 2.2040151406257484,
+     "time_short": 0.0012422360248447205,
+     "funding_paid_per_year": -0.15360851827173908,
+     "costs_per_year": 0.0011342934782608697,
+     "beats_hold_sharpe": true
+    },
+    {
+     "cand": {
+      "form": "perp",
+      "L": 7,
+      "kind": "level",
+      "X": 0.0,
+      "source": "own"
+     },
+     "name": "L=7,X=0.0,form=perp,kind=level,source=own",
+     "cagr": -0.20459268451232382,
+     "sharpe": 0.2593019380547966,
+     "end_2000": 1205.5355739968948,
+     "max_dd": -0.912533843860863,
+     "switches": 35,
+     "switches_per_year": 15.880108695652176,
+     "years": 2.2040151406257484,
+     "time_short": 0.10807453416149068,
+     "funding_paid_per_year": -0.1589486267778261,
+     "costs_per_year": 0.015653250000000004,
+     "beats_hold_sharpe": true
+    },
+    {
+     "cand": {
+      "form": "perp",
+      "L": 7,
+      "kind": "level",
+      "X": 0.0005,
+      "source": "own"
+     },
+     "name": "L=7,X=0.0005,form=perp,kind=level,source=own",
+     "cagr": -0.37176740538348096,
+     "sharpe": 0.26840520481065094,
+     "end_2000": 715.4275164599421,
+     "max_dd": -0.9395873126806128,
+     "switches": 5,
+     "switches_per_year": 2.268586956521739,
+     "years": 2.2040151406257484,
+     "time_short": 0.9838509316770186,
+     "funding_paid_per_year": -0.06718932064956523,
+     "costs_per_year": 0.0020417282608695656,
+     "beats_hold_sharpe": true
+    },
+    {
+     "cand": {
+      "form": "perp",
+      "L": 7,
+      "kind": "level",
+      "X": 0.001,
+      "source": "own"
+     },
+     "name": "L=7,X=0.001,form=perp,kind=level,source=own",
+     "cagr": -0.6908724166385454,
+     "sharpe": -0.521813131601955,
+     "end_2000": 149.09052329115573,
+     "max_dd": -0.971717919075305,
+     "switches": 5,
+     "switches_per_year": 2.268586956521739,
+     "years": 2.2040151406257484,
+     "time_short": 0.9975155279503105,
+     "funding_paid_per_year": 0.11743430216478258,
+     "costs_per_year": 0.0020417282608695656,
+     "beats_hold_sharpe": false
+    },
+    {
+     "cand": {
+      "form": "perp",
+      "L": 7,
+      "kind": "rel",
+      "X": 0.0,
+      "source": "own"
+     },
+     "name": "L=7,X=0.0,form=perp,kind=rel,source=own",
+     "cagr": -0.7537085118425506,
+     "sharpe": -0.9489025084135342,
+     "end_2000": 90.19800757309156,
+     "max_dd": -0.9633257414956595,
+     "switches": 91,
+     "switches_per_year": 41.28828260869565,
+     "years": 2.2040151406257484,
+     "time_short": 0.5366459627329192,
+     "funding_paid_per_year": -0.18690948732913046,
+     "costs_per_year": 0.04106142391304348,
+     "beats_hold_sharpe": false
+    },
+    {
+     "cand": {
+      "form": "perp",
+      "L": 7,
+      "kind": "rel",
+      "X": 0.0005,
+      "source": "own"
+     },
+     "name": "L=7,X=0.0005,form=perp,kind=rel,source=own",
+     "cagr": -0.4117759166681403,
+     "sharpe": 0.23154215572207243,
+     "end_2000": 618.5360800513536,
+     "max_dd": -0.9395873126806127,
+     "switches": 5,
+     "switches_per_year": 2.268586956521739,
+     "years": 2.2040151406257484,
+     "time_short": 0.9850931677018634,
+     "funding_paid_per_year": -0.06662566753434784,
+     "costs_per_year": 0.0020417282608695656,
+     "beats_hold_sharpe": true
+    },
+    {
+     "cand": {
+      "form": "spot",
+      "L": 1,
+      "kind": "level",
+      "X": -0.0005,
+      "source": "BTC"
+     },
+     "name": "L=1,X=-0.0005,form=spot,kind=level,source=BTC",
+     "cagr": -0.3443580670190318,
+     "sharpe": 0.15063739421075661,
+     "end_2000": 786.2875517804539,
+     "max_dd": -0.9626949421462017,
+     "switches": 3,
+     "switches_per_year": 1.3611521739130437,
+     "years": 2.2040151406257484,
+     "time_in": 0.9987577639751553,
+     "costs_per_year": 0.0013611521739130437,
+     "beats_hold_sharpe": true
+    },
+    {
+     "cand": {
+      "form": "spot",
+      "L": 1,
+      "kind": "level",
+      "X": 0.0,
+      "source": "BTC"
+     },
+     "name": "L=1,X=0.0,form=spot,kind=level,source=BTC",
+     "cagr": -0.2739032925298128,
+     "sharpe": 0.13618259633094637,
+     "end_2000": 985.4030768899624,
+     "max_dd": -0.9350249840241632,
+     "switches": 223,
+     "switches_per_year": 101.17897826086957,
+     "years": 2.2040151406257484,
+     "time_in": 0.7913043478260869,
+     "costs_per_year": 0.10117897826086958,
+     "beats_hold_sharpe": false
+    },
+    {
+     "cand": {
+      "form": "spot",
+      "L": 1,
+      "kind": "level",
+      "X": 0.0005,
+      "source": "BTC"
+     },
+     "name": "L=1,X=0.0005,form=spot,kind=level,source=BTC",
+     "cagr": -0.048469469662422715,
+     "sharpe": -0.9143745388192508,
+     "end_2000": 1791.8886863597124,
+     "max_dd": -0.10405565682014373,
+     "switches": 4,
+     "switches_per_year": 1.8148695652173914,
+     "years": 2.2040151406257484,
+     "time_in": 0.0037267080745341614,
+     "costs_per_year": 0.0018148695652173915,
+     "beats_hold_sharpe": false
+    },
+    {
+     "cand": {
+      "form": "spot",
+      "L": 1,
+      "kind": "level",
+      "X": 0.001,
+      "source": "BTC"
+     },
+     "name": "L=1,X=0.001,form=spot,kind=level,source=BTC",
+     "cagr": 0.0,
+     "sharpe": 0.0,
+     "end_2000": 2000.0,
+     "max_dd": 0.0,
+     "switches": 0,
+     "switches_per_year": 0.0,
+     "years": 2.2040151406257484,
+     "time_in": 0.0,
+     "costs_per_year": 0.0,
+     "beats_hold_sharpe": false
+    },
+    {
+     "cand": {
+      "form": "spot",
+      "L": 1,
+      "kind": "rel",
+      "X": 0.0,
+      "source": "BTC"
+     },
+     "name": "L=1,X=0.0,form=spot,kind=rel,source=BTC",
+     "cagr": -0.4174322856268582,
+     "sharpe": -0.34901170480363963,
+     "end_2000": 605.4587527545531,
+     "max_dd": -0.9153709196592652,
+     "switches": 310,
+     "switches_per_year": 140.65239130434784,
+     "years": 2.2040151406257484,
+     "time_in": 0.5055900621118012,
+     "costs_per_year": 0.14065239130434784,
+     "beats_hold_sharpe": false
+    },
+    {
+     "cand": {
+      "form": "spot",
+      "L": 1,
+      "kind": "rel",
+      "X": 0.0005,
+      "source": "BTC"
+     },
+     "name": "L=1,X=0.0005,form=spot,kind=rel,source=BTC",
+     "cagr": -0.007645522888742318,
+     "sharpe": -0.6724387801454329,
+     "end_2000": 1966.3397991755305,
+     "max_dd": -0.01683010041223476,
+     "switches": 2,
+     "switches_per_year": 0.9074347826086957,
+     "years": 2.2040151406257484,
+     "time_in": 0.0012422360248447205,
+     "costs_per_year": 0.0009074347826086958,
+     "beats_hold_sharpe": false
+    },
+    {
+     "cand": {
+      "form": "spot",
+      "L": 7,
+      "kind": "level",
+      "X": -0.0005,
+      "source": "BTC"
+     },
+     "name": "L=7,X=-0.0005,form=spot,kind=level,source=BTC",
+     "cagr": -0.347511821744385,
+     "sharpe": 0.14634153931457036,
+     "end_2000": 777.9474720945516,
+     "max_dd": -0.9626949421462017,
+     "switches": 1,
+     "switches_per_year": 0.45371739130434785,
+     "years": 2.2040151406257484,
+     "time_in": 1.0,
+     "costs_per_year": 0.0004537173913043479,
+     "beats_hold_sharpe": false
+    },
+    {
+     "cand": {
+      "form": "spot",
+      "L": 7,
+      "kind": "level",
+      "X": 0.0,
+      "source": "BTC"
+     },
+     "name": "L=7,X=0.0,form=spot,kind=level,source=BTC",
+     "cagr": -0.4030251794364639,
+     "sharpe": -0.044013078510399616,
+     "end_2000": 639.0695173133921,
+     "max_dd": -0.9615383612235299,
+     "switches": 43,
+     "switches_per_year": 19.509847826086958,
+     "years": 2.2040151406257484,
+     "time_in": 0.9217391304347826,
+     "costs_per_year": 0.01950984782608696,
+     "beats_hold_sharpe": false
+    },
+    {
+     "cand": {
+      "form": "spot",
+      "L": 7,
+      "kind": "level",
+      "X": 0.0005,
+      "source": "BTC"
+     },
+     "name": "L=7,X=0.0005,form=spot,kind=level,source=BTC",
+     "cagr": 0.0,
+     "sharpe": 0.0,
+     "end_2000": 2000.0,
+     "max_dd": 0.0,
+     "switches": 0,
+     "switches_per_year": 0.0,
+     "years": 2.2040151406257484,
+     "time_in": 0.0,
+     "costs_per_year": 0.0,
+     "beats_hold_sharpe": false
+    },
+    {
+     "cand": {
+      "form": "spot",
+      "L": 7,
+      "kind": "level",
+      "X": 0.001,
+      "source": "BTC"
+     },
+     "name": "L=7,X=0.001,form=spot,kind=level,source=BTC",
+     "cagr": 0.0,
+     "sharpe": 0.0,
+     "end_2000": 2000.0,
+     "max_dd": 0.0,
+     "switches": 0,
+     "switches_per_year": 0.0,
+     "years": 2.2040151406257484,
+     "time_in": 0.0,
+     "costs_per_year": 0.0,
+     "beats_hold_sharpe": false
+    },
+    {
+     "cand": {
+      "form": "spot",
+      "L": 7,
+      "kind": "rel",
+      "X": 0.0,
+      "source": "BTC"
+     },
+     "name": "L=7,X=0.0,form=spot,kind=rel,source=BTC",
+     "cagr": 0.020832978620111797,
+     "sharpe": 0.40130431210205314,
+     "end_2000": 2093.310447031852,
+     "max_dd": -0.7836662075086535,
+     "switches": 89,
+     "switches_per_year": 40.38084782608696,
+     "years": 2.2040151406257484,
+     "time_in": 0.5366459627329192,
+     "costs_per_year": 0.04038084782608696,
+     "beats_hold_sharpe": true
+    },
+    {
+     "cand": {
+      "form": "spot",
+      "L": 7,
+      "kind": "rel",
+      "X": 0.0005,
+      "source": "BTC"
+     },
+     "name": "L=7,X=0.0005,form=spot,kind=rel,source=BTC",
+     "cagr": 0.0,
+     "sharpe": 0.0,
+     "end_2000": 2000.0,
+     "max_dd": 0.0,
+     "switches": 0,
+     "switches_per_year": 0.0,
+     "years": 2.2040151406257484,
+     "time_in": 0.0,
+     "costs_per_year": 0.0,
+     "beats_hold_sharpe": false
+    },
+    {
+     "cand": {
+      "form": "perp",
+      "L": 1,
+      "kind": "level",
+      "X": -0.0005,
+      "source": "BTC"
+     },
+     "name": "L=1,X=-0.0005,form=perp,kind=level,source=BTC",
+     "cagr": -0.22967795687680082,
+     "sharpe": 0.2711063228801266,
+     "end_2000": 1123.056187441767,
+     "max_dd": -0.9495783731956491,
+     "switches": 3,
+     "switches_per_year": 1.3611521739130437,
+     "years": 2.2040151406257484,
+     "time_short": 0.0012422360248447205,
+     "funding_paid_per_year": -0.15314766844304342,
+     "costs_per_year": 0.0011342934782608697,
+     "beats_hold_sharpe": true
+    },
+    {
+     "cand": {
+      "form": "perp",
+      "L": 1,
+      "kind": "level",
+      "X": 0.0,
+      "source": "BTC"
+     },
+     "name": "L=1,X=0.0,form=perp,kind=level,source=BTC",
+     "cagr": -0.19511602366488234,
+     "sharpe": 0.31184220236946814,
+     "end_2000": 1237.5293910100006,
+     "max_dd": -0.9561290965984692,
+     "switches": 224,
+     "switches_per_year": 101.63269565217392,
+     "years": 2.2040151406257484,
+     "time_short": 0.20869565217391303,
+     "funding_paid_per_year": -0.12288893801478258,
+     "costs_per_year": 0.10140583695652175,
+     "beats_hold_sharpe": true
+    },
+    {
+     "cand": {
+      "form": "perp",
+      "L": 1,
+      "kind": "level",
+      "X": 0.0005,
+      "source": "BTC"
+     },
+     "name": "L=1,X=0.0005,form=perp,kind=level,source=BTC",
+     "cagr": -0.7082618054103473,
+     "sharpe": -0.590174518247383,
+     "end_2000": 131.1722842776773,
+     "max_dd": -0.9732001827160115,
+     "switches": 5,
+     "switches_per_year": 2.268586956521739,
+     "years": 2.2040151406257484,
+     "time_short": 0.9962732919254659,
+     "funding_paid_per_year": 0.1234684349413043,
+     "costs_per_year": 0.0020417282608695656,
+     "beats_hold_sharpe": false
+    },
+    {
+     "cand": {
+      "form": "perp",
+      "L": 1,
+      "kind": "level",
+      "X": 0.001,
+      "source": "BTC"
+     },
+     "name": "L=1,X=0.001,form=perp,kind=level,source=BTC",
+     "cagr": -0.6886496346970566,
+     "sharpe": -0.5138814793650435,
+     "end_2000": 151.47170301235906,
+     "max_dd": -0.9712662155324863,
+     "switches": 1,
+     "switches_per_year": 0.45371739130434785,
+     "years": 2.2040151406257484,
+     "time_short": 1.0,
+     "funding_paid_per_year": 0.15333628783695646,
+     "costs_per_year": 0.00022685869565217394,
+     "beats_hold_sharpe": false
+    },
+    {
+     "cand": {
+      "form": "perp",
+      "L": 1,
+      "kind": "rel",
+      "X": 0.0,
+      "source": "BTC"
+     },
+     "name": "L=1,X=0.0,form=perp,kind=rel,source=BTC",
+     "cagr": -0.6078251341154041,
+     "sharpe": -0.5430685423101738,
+     "end_2000": 252.34508032063613,
+     "max_dd": -0.9487277150993843,
+     "switches": 311,
+     "switches_per_year": 141.10610869565218,
+     "years": 2.2040151406257484,
+     "time_short": 0.49440993788819876,
+     "funding_paid_per_year": -0.09546510644217392,
+     "costs_per_year": 0.14087925,
+     "beats_hold_sharpe": false
+    },
+    {
+     "cand": {
+      "form": "perp",
+      "L": 1,
+      "kind": "rel",
+      "X": 0.0005,
+      "source": "BTC"
+     },
+     "name": "L=1,X=0.0005,form=perp,kind=rel,source=BTC",
+     "cagr": -0.6929899905085388,
+     "sharpe": -0.5320523662267244,
+     "end_2000": 146.8412598918436,
+     "max_dd": -0.9712662155324863,
+     "switches": 3,
+     "switches_per_year": 1.3611521739130437,
+     "years": 2.2040151406257484,
+     "time_short": 0.9987577639751553,
+     "funding_paid_per_year": 0.15360851827173908,
+     "costs_per_year": 0.0011342934782608697,
+     "beats_hold_sharpe": false
+    },
+    {
+     "cand": {
+      "form": "perp",
+      "L": 7,
+      "kind": "level",
+      "X": -0.0005,
+      "source": "BTC"
+     },
+     "name": "L=7,X=-0.0005,form=perp,kind=level,source=BTC",
+     "cagr": -0.23736718708552573,
+     "sharpe": 0.26188645412803996,
+     "end_2000": 1098.4142774541208,
+     "max_dd": -0.9495783731956491,
+     "switches": 1,
+     "switches_per_year": 0.45371739130434785,
+     "years": 2.2040151406257484,
+     "time_short": 0.0,
+     "funding_paid_per_year": -0.15333628783695646,
+     "costs_per_year": 0.00022685869565217394,
+     "beats_hold_sharpe": true
+    },
+    {
+     "cand": {
+      "form": "perp",
+      "L": 7,
+      "kind": "level",
+      "X": 0.0,
+      "source": "BTC"
+     },
+     "name": "L=7,X=0.0,form=perp,kind=level,source=BTC",
+     "cagr": -0.4606562229526796,
+     "sharpe": -0.09096357231157319,
+     "end_2000": 510.5527465934958,
+     "max_dd": -0.9701863645352593,
+     "switches": 43,
+     "switches_per_year": 19.509847826086958,
+     "years": 2.2040151406257484,
+     "time_short": 0.0782608695652174,
+     "funding_paid_per_year": -0.12543892957173913,
+     "costs_per_year": 0.019282989130434785,
+     "beats_hold_sharpe": false
+    },
+    {
+     "cand": {
+      "form": "perp",
+      "L": 7,
+      "kind": "level",
+      "X": 0.0005,
+      "source": "BTC"
+     },
+     "name": "L=7,X=0.0005,form=perp,kind=level,source=BTC",
+     "cagr": -0.6886496346970566,
+     "sharpe": -0.5138814793650435,
+     "end_2000": 151.47170301235906,
+     "max_dd": -0.9712662155324863,
+     "switches": 1,
+     "switches_per_year": 0.45371739130434785,
+     "years": 2.2040151406257484,
+     "time_short": 1.0,
+     "funding_paid_per_year": 0.15333628783695646,
+     "costs_per_year": 0.00022685869565217394,
+     "beats_hold_sharpe": false
+    },
+    {
+     "cand": {
+      "form": "perp",
+      "L": 7,
+      "kind": "level",
+      "X": 0.001,
+      "source": "BTC"
+     },
+     "name": "L=7,X=0.001,form=perp,kind=level,source=BTC",
+     "cagr": -0.6886496346970566,
+     "sharpe": -0.5138814793650435,
+     "end_2000": 151.47170301235906,
+     "max_dd": -0.9712662155324863,
+     "switches": 1,
+     "switches_per_year": 0.45371739130434785,
+     "years": 2.2040151406257484,
+     "time_short": 1.0,
+     "funding_paid_per_year": 0.15333628783695646,
+     "costs_per_year": 0.00022685869565217394,
+     "beats_hold_sharpe": false
+    },
+    {
+     "cand": {
+      "form": "perp",
+      "L": 7,
+      "kind": "rel",
+      "X": 0.0,
+      "source": "BTC"
+     },
+     "name": "L=7,X=0.0,form=perp,kind=rel,source=BTC",
+     "cagr": -0.05201772163926088,
+     "sharpe": 0.5345717824054895,
+     "end_2000": 1777.1446848392955,
+     "max_dd": -0.8106033659370726,
+     "switches": 90,
+     "switches_per_year": 40.83456521739131,
+     "years": 2.2040151406257484,
+     "time_short": 0.46335403726708074,
+     "funding_paid_per_year": -0.04583539293260868,
+     "costs_per_year": 0.04060770652173913,
+     "beats_hold_sharpe": true
+    },
+    {
+     "cand": {
+      "form": "perp",
+      "L": 7,
+      "kind": "rel",
+      "X": 0.0005,
+      "source": "BTC"
+     },
+     "name": "L=7,X=0.0005,form=perp,kind=rel,source=BTC",
+     "cagr": -0.6886496346970566,
+     "sharpe": -0.5138814793650435,
+     "end_2000": 151.47170301235906,
+     "max_dd": -0.9712662155324863,
+     "switches": 1,
+     "switches_per_year": 0.45371739130434785,
+     "years": 2.2040151406257484,
+     "time_short": 1.0,
+     "funding_paid_per_year": 0.15333628783695646,
+     "costs_per_year": 0.00022685869565217394,
+     "beats_hold_sharpe": false
+    }
+   ]
+  },
+  "V4_BTC": {
+   "fit_start": "2020-01-03 00:00:00+00:00",
+   "fit_end": "2023-12-01 00:00:00+00:00",
+   "hold": {
+    "cagr": 0.5378077411559774,
+    "sharpe": 0.9797869795318672,
+    "end_2000": 10820.842766266318,
+    "max_dd": -0.7720084120199678,
+    "switches": 0,
+    "switches_per_year": 0.0,
+    "years": 3.909731205979589,
+    "time_in": 1.0,
+    "costs_per_year": 0.0
+   },
+   "candidates": [
+    {
+     "cand": {
+      "form": "spot",
+      "L": 1,
+      "Y": 0.0,
+      "Z": 0.0
+     },
+     "name": "L=1,Y=0.0,Z=0.0,form=spot",
+     "cagr": -0.8708496614653206,
+     "sharpe": -2.9021257329393926,
+     "end_2000": 0.6513125652437909,
+     "max_dd": -0.9997323157138613,
+     "switches": 12401,
+     "switches_per_year": 3171.8293014705882,
+     "years": 3.909731205979589,
+     "time_in": 0.6659080298786181,
+     "costs_per_year": 3.1718293014705883,
+     "beats_hold_sharpe": false
+    },
+    {
+     "cand": {
+      "form": "spot",
+      "L": 1,
+      "Y": 0.0,
+      "Z": 0.0005
+     },
+     "name": "L=1,Y=0.0,Z=0.0005,form=spot",
+     "cagr": -0.10600428220791125,
+     "sharpe": -0.10122714971698779,
+     "end_2000": 1288.5912489522927,
+     "max_dd": -0.5350860601125583,
+     "switches": 2190,
+     "switches_per_year": 560.1408088235295,
+     "years": 3.909731205979589,
+     "time_in": 0.1567752100840336,
+     "costs_per_year": 0.5601408088235295,
+     "beats_hold_sharpe": false
+    },
+    {
+     "cand": {
+      "form": "spot",
+      "L": 1,
+      "Y": 0.0005,
+      "Z": 0.0
+     },
+     "name": "L=1,Y=0.0005,Z=0.0,form=spot",
+     "cagr": 0.34866064465547963,
+     "sharpe": 0.7991720388176544,
+     "end_2000": 6466.186395913116,
+     "max_dd": -0.8177786077902446,
+     "switches": 925,
+     "switches_per_year": 236.58915441176472,
+     "years": 3.909731205979589,
+     "time_in": 0.9683706816059757,
+     "costs_per_year": 0.23658915441176473,
+     "beats_hold_sharpe": false
+    },
+    {
+     "cand": {
+      "form": "spot",
+      "L": 1,
+      "Y": 0.0005,
+      "Z": 0.0005
+     },
+     "name": "L=1,Y=0.0005,Z=0.0005,form=spot",
+     "cagr": 0.4796162731552962,
+     "sharpe": 0.9397030002001325,
+     "end_2000": 9301.178948188443,
+     "max_dd": -0.7263358611180559,
+     "switches": 685,
+     "switches_per_year": 175.20386029411765,
+     "years": 3.909731205979589,
+     "time_in": 0.7019724556489262,
+     "costs_per_year": 0.17520386029411766,
+     "beats_hold_sharpe": false
+    },
+    {
+     "cand": {
+      "form": "spot",
+      "L": 1,
+      "Y": 0.001,
+      "Z": 0.0
+     },
+     "name": "L=1,Y=0.001,Z=0.0,form=spot",
+     "cagr": 0.462414197365129,
+     "sharpe": 0.9061606842010747,
+     "end_2000": 8884.10845073998,
+     "max_dd": -0.7855510385624701,
+     "switches": 165,
+     "switches_per_year": 42.202389705882354,
+     "years": 3.909731205979589,
+     "time_in": 0.9946020074696545,
+     "costs_per_year": 0.04220238970588236,
+     "beats_hold_sharpe": false
+    },
+    {
+     "cand": {
+      "form": "spot",
+      "L": 1,
+      "Y": 0.001,
+      "Z": 0.0005
+     },
+     "name": "L=1,Y=0.001,Z=0.0005,form=spot",
+     "cagr": 0.43534290111996476,
+     "sharpe": 0.8793801443272894,
+     "end_2000": 8256.179866761438,
+     "max_dd": -0.7913694873286938,
+     "switches": 143,
+     "switches_per_year": 36.57540441176471,
+     "years": 3.909731205979589,
+     "time_in": 0.8995681605975724,
+     "costs_per_year": 0.03657540441176471,
+     "beats_hold_sharpe": false
+    },
+    {
+     "cand": {
+      "form": "spot",
+      "L": 24,
+      "Y": 0.0,
+      "Z": 0.0
+     },
+     "name": "L=24,Y=0.0,Z=0.0,form=spot",
+     "cagr": 0.5654685381252629,
+     "sharpe": 1.0195886190795036,
+     "end_2000": 11604.721683162348,
+     "max_dd": -0.6393211302198814,
+     "switches": 917,
+     "switches_per_year": 234.54297794117647,
+     "years": 3.909731205979589,
+     "time_in": 0.8416491596638656,
+     "costs_per_year": 0.23454297794117648,
+     "beats_hold_sharpe": true
+    },
+    {
+     "cand": {
+      "form": "spot",
+      "L": 24,
+      "Y": 0.0,
+      "Z": 0.0005
+     },
+     "name": "L=24,Y=0.0,Z=0.0005,form=spot",
+     "cagr": 0.29083512124183875,
+     "sharpe": 0.857961863516362,
+     "end_2000": 5444.833046306073,
+     "max_dd": -0.46521730087685154,
+     "switches": 36,
+     "switches_per_year": 9.20779411764706,
+     "years": 3.909731205979589,
+     "time_in": 0.09672619047619048,
+     "costs_per_year": 0.00920779411764706,
+     "beats_hold_sharpe": false
+    },
+    {
+     "cand": {
+      "form": "spot",
+      "L": 24,
+      "Y": 0.0005,
+      "Z": 0.0
+     },
+     "name": "L=24,Y=0.0005,Z=0.0,form=spot",
+     "cagr": 0.46484600180977775,
+     "sharpe": 0.9086303099808022,
+     "end_2000": 8942.2055244014,
+     "max_dd": -0.7846012179296231,
+     "switches": 7,
+     "switches_per_year": 1.790404411764706,
+     "years": 3.909731205979589,
+     "time_in": 0.9987745098039216,
+     "costs_per_year": 0.0017904044117647059,
+     "beats_hold_sharpe": false
+    },
+    {
+     "cand": {
+      "form": "spot",
+      "L": 24,
+      "Y": 0.0005,
+      "Z": 0.0005
+     },
+     "name": "L=24,Y=0.0005,Z=0.0005,form=spot",
+     "cagr": 0.41248889119404186,
+     "sharpe": 0.8623827751779165,
+     "end_2000": 7752.340657379041,
+     "max_dd": -0.775535077012501,
+     "switches": 6,
+     "switches_per_year": 1.5346323529411765,
+     "years": 3.909731205979589,
+     "time_in": 0.8124124649859944,
+     "costs_per_year": 0.0015346323529411765,
+     "beats_hold_sharpe": false
+    },
+    {
+     "cand": {
+      "form": "spot",
+      "L": 24,
+      "Y": 0.001,
+      "Z": 0.0
+     },
+     "name": "L=24,Y=0.001,Z=0.0,form=spot",
+     "cagr": 0.5378077411559774,
+     "sharpe": 0.9797869795318672,
+     "end_2000": 10820.842766266318,
+     "max_dd": -0.7720084120199678,
+     "switches": 1,
+     "switches_per_year": 0.25577205882352944,
+     "years": 3.909731205979589,
+     "time_in": 1.0,
+     "costs_per_year": 0.0002557720588235294,
+     "beats_hold_sharpe": false
+    },
+    {
+     "cand": {
+      "form": "spot",
+      "L": 24,
+      "Y": 0.001,
+      "Z": 0.0005
+     },
+     "name": "L=24,Y=0.001,Z=0.0005,form=spot",
+     "cagr": 0.5378077411559774,
+     "sharpe": 0.9797869795318672,
+     "end_2000": 10820.842766266318,
+     "max_dd": -0.7720084120199678,
+     "switches": 1,
+     "switches_per_year": 0.25577205882352944,
+     "years": 3.909731205979589,
+     "time_in": 1.0,
+     "costs_per_year": 0.0002557720588235294,
+     "beats_hold_sharpe": false
+    },
+    {
+     "cand": {
+      "form": "spot",
+      "L": 168,
+      "Y": 0.0,
+      "Z": 0.0
+     },
+     "name": "L=168,Y=0.0,Z=0.0,form=spot",
+     "cagr": 0.5864340047000611,
+     "sharpe": 1.033583553298426,
+     "end_2000": 12226.466408244009,
+     "max_dd": -0.7524403618105857,
+     "switches": 125,
+     "switches_per_year": 31.971507352941178,
+     "years": 3.909731205979589,
+     "time_in": 0.9457282913165266,
+     "costs_per_year": 0.03197150735294118,
+     "beats_hold_sharpe": true
+    },
+    {
+     "cand": {
+      "form": "spot",
+      "L": 168,
+      "Y": 0.0,
+      "Z": 0.0005
+     },
+     "name": "L=168,Y=0.0,Z=0.0005,form=spot",
+     "cagr": 0.8128913658357624,
+     "sharpe": 1.5360586877884912,
+     "end_2000": 20636.800493178023,
+     "max_dd": -0.28777952884308555,
+     "switches": 2,
+     "switches_per_year": 0.5115441176470589,
+     "years": 3.909731205979589,
+     "time_in": 0.2987861811391223,
+     "costs_per_year": 0.0005115441176470588,
+     "beats_hold_sharpe": true
+    },
+    {
+     "cand": {
+      "form": "spot",
+      "L": 168,
+      "Y": 0.0005,
+      "Z": 0.0
+     },
+     "name": "L=168,Y=0.0005,Z=0.0,form=spot",
+     "cagr": 0.5378077411559774,
+     "sharpe": 0.9797869795318672,
+     "end_2000": 10820.842766266318,
+     "max_dd": -0.7720084120199678,
+     "switches": 1,
+     "switches_per_year": 0.25577205882352944,
+     "years": 3.909731205979589,
+     "time_in": 1.0,
+     "costs_per_year": 0.0002557720588235294,
+     "beats_hold_sharpe": false
+    },
+    {
+     "cand": {
+      "form": "spot",
+      "L": 168,
+      "Y": 0.0005,
+      "Z": 0.0005
+     },
+     "name": "L=168,Y=0.0005,Z=0.0005,form=spot",
+     "cagr": 0.5378077411559774,
+     "sharpe": 0.9797869795318672,
+     "end_2000": 10820.842766266318,
+     "max_dd": -0.7720084120199678,
+     "switches": 1,
+     "switches_per_year": 0.25577205882352944,
+     "years": 3.909731205979589,
+     "time_in": 1.0,
+     "costs_per_year": 0.0002557720588235294,
+     "beats_hold_sharpe": false
+    },
+    {
+     "cand": {
+      "form": "spot",
+      "L": 168,
+      "Y": 0.001,
+      "Z": 0.0
+     },
+     "name": "L=168,Y=0.001,Z=0.0,form=spot",
+     "cagr": 0.5378077411559774,
+     "sharpe": 0.9797869795318672,
+     "end_2000": 10820.842766266318,
+     "max_dd": -0.7720084120199678,
+     "switches": 1,
+     "switches_per_year": 0.25577205882352944,
+     "years": 3.909731205979589,
+     "time_in": 1.0,
+     "costs_per_year": 0.0002557720588235294,
+     "beats_hold_sharpe": false
+    },
+    {
+     "cand": {
+      "form": "spot",
+      "L": 168,
+      "Y": 0.001,
+      "Z": 0.0005
+     },
+     "name": "L=168,Y=0.001,Z=0.0005,form=spot",
+     "cagr": 0.5378077411559774,
+     "sharpe": 0.9797869795318672,
+     "end_2000": 10820.842766266318,
+     "max_dd": -0.7720084120199678,
+     "switches": 1,
+     "switches_per_year": 0.25577205882352944,
+     "years": 3.909731205979589,
+     "time_in": 1.0,
+     "costs_per_year": 0.0002557720588235294,
+     "beats_hold_sharpe": false
+    }
+   ]
+  }
+ }
+}

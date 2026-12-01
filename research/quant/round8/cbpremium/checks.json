@@ -1,0 +1,285 @@
+{
+ "series": {
+  "coinbase BTC-USD": {
+   "warmup_and_fit": {
+    "first": "2019-09-01 00:00:00+00:00",
+    "rows": 37245,
+    "expected": 37248,
+    "missing": 3,
+    "missing_share": 8.054123711340206e-05
+   },
+   "scored_and_after": {
+    "first": "2023-12-01 00:00:00+00:00",
+    "rows": 26275,
+    "expected": 26280,
+    "missing": 5,
+    "missing_share": 0.0001902587519025875
+   }
+  },
+  "coinbase ETH-USD": {
+   "warmup_and_fit": {
+    "first": "2019-09-01 00:00:00+00:00",
+    "rows": 37243,
+    "expected": 37248,
+    "missing": 5,
+    "missing_share": 0.00013423539518900345
+   },
+   "scored_and_after": {
+    "first": "2023-12-01 00:00:00+00:00",
+    "rows": 26280,
+    "expected": 26280,
+    "missing": 0,
+    "missing_share": 0.0
+   }
+  },
+  "coinbase SOL-USD": {
+   "warmup_and_fit": {
+    "first": "2021-06-17 16:00:00+00:00",
+    "rows": 21507,
+    "expected": 21512,
+    "missing": 5,
+    "missing_share": 0.00023242841204908888
+   },
+   "scored_and_after": {
+    "first": "2023-12-01 00:00:00+00:00",
+    "rows": 26275,
+    "expected": 26280,
+    "missing": 5,
+    "missing_share": 0.0001902587519025875
+   }
+  },
+  "coinbase USDT-USD": {
+   "warmup_and_fit": {
+    "first": "2021-05-04 01:00:00+00:00",
+    "rows": 22583,
+    "expected": 22583,
+    "missing": 0,
+    "missing_share": 0.0
+   },
+   "scored_and_after": {
+    "first": "2023-12-01 00:00:00+00:00",
+    "rows": 26274,
+    "expected": 26280,
+    "missing": 6,
+    "missing_share": 0.00022831050228310502
+   }
+  },
+  "binance spot BTCUSDT": {
+   "warmup_and_fit": {
+    "first": "2019-09-01 00:00:00+00:00",
+    "rows": 37213,
+    "expected": 37248,
+    "missing": 35,
+    "missing_share": 0.0009396477663230241
+   },
+   "scored_and_after": {
+    "first": "2023-12-01 00:00:00+00:00",
+    "rows": 26280,
+    "expected": 26280,
+    "missing": 0,
+    "missing_share": 0.0
+   }
+  },
+  "binance spot ETHUSDT": {
+   "warmup_and_fit": {
+    "first": "2019-09-01 00:00:00+00:00",
+    "rows": 37213,
+    "expected": 37248,
+    "missing": 35,
+    "missing_share": 0.0009396477663230241
+   },
+   "scored_and_after": {
+    "first": "2023-12-01 00:00:00+00:00",
+    "rows": 26280,
+    "expected": 26280,
+    "missing": 0,
+    "missing_share": 0.0
+   }
+  },
+  "binance spot SOLUSDT": {
+   "warmup_and_fit": {
+    "first": "2020-08-11 06:00:00+00:00",
+    "rows": 28943,
+    "expected": 28962,
+    "missing": 19,
+    "missing_share": 0.0006560320419860507
+   },
+   "scored_and_after": {
+    "first": "2023-12-01 00:00:00+00:00",
+    "rows": 26280,
+    "expected": 26280,
+    "missing": 0,
+    "missing_share": 0.0
+   }
+  },
+  "binance spot USDCUSDT": {
+   "warmup_and_fit": {
+    "first": "2019-09-01 00:00:00+00:00",
+    "rows": 33218,
+    "expected": 37248,
+    "missing": 4030,
+    "missing_share": 0.10819372852233677
+   },
+   "scored_and_after": {
+    "first": "2023-12-01 00:00:00+00:00",
+    "rows": 26280,
+    "expected": 26280,
+    "missing": 0,
+    "missing_share": 0.0
+   }
+  },
+  "binance perp BTCUSDT": {
+   "warmup_and_fit": {
+    "first": "2020-01-01 00:00:00+00:00",
+    "rows": 34320,
+    "expected": 34320,
+    "missing": 0,
+    "missing_share": 0.0
+   },
+   "scored_and_after": {
+    "first": "2023-12-01 00:00:00+00:00",
+    "rows": 26280,
+    "expected": 26280,
+    "missing": 0,
+    "missing_share": 0.0
+   }
+  },
+  "binance perp ETHUSDT": {
+   "warmup_and_fit": {
+    "first": "2020-01-01 00:00:00+00:00",
+    "rows": 34320,
+    "expected": 34320,
+    "missing": 0,
+    "missing_share": 0.0
+   },
+   "scored_and_after": {
+    "first": "2023-12-01 00:00:00+00:00",
+    "rows": 26280,
+    "expected": 26280,
+    "missing": 0,
+    "missing_share": 0.0
+   }
+  },
+  "binance perp SOLUSDT": {
+   "warmup_and_fit": {
+    "first": "2020-09-14 07:00:00+00:00",
+    "rows": 28025,
+    "expected": 28145,
+    "missing": 120,
+    "missing_share": 0.004263634748623201
+   },
+   "scored_and_after": {
+    "first": "2023-12-01 00:00:00+00:00",
+    "rows": 26280,
+    "expected": 26280,
+    "missing": 0,
+    "missing_share": 0.0
+   }
+  }
+ },
+ "coinbase_first_daily_candle": {
+  "BTC-USD": "2015-07-20T00:00:00+00:00",
+  "ETH-USD": "2016-05-18T00:00:00+00:00",
+  "SOL-USD": "2021-06-17T00:00:00+00:00",
+  "USDT-USD": "2021-05-04T00:00:00+00:00"
+ },
+ "usdt_routes": {
+  "common_hours": 44855,
+  "median_abs_diff": 9.980000000009426e-05,
+  "share_over_0.2pct": 0.0012261732248355812,
+  "by_year": {
+   "2021": {
+    "hours": 5801,
+    "median_abs_diff": 9.999999999998899e-05,
+    "share_over_0.2pct": 0.0006895362868470954
+   },
+   "2022": {
+    "hours": 6435,
+    "median_abs_diff": 9.18069999999993e-05,
+    "share_over_0.2pct": 0.0006216006216006216
+   },
+   "2023": {
+    "hours": 7089,
+    "median_abs_diff": 5.126499999985601e-05,
+    "share_over_0.2pct": 0.006629990125546621
+   },
+   "2024": {
+    "hours": 8784,
+    "median_abs_diff": 8.210100000000109e-05,
+    "share_over_0.2pct": 0.0
+   },
+   "2025": {
+    "hours": 8754,
+    "median_abs_diff": 8.005599999993951e-05,
+    "share_over_0.2pct": 0.0
+   },
+   "2026": {
+    "hours": 7992,
+    "median_abs_diff": 0.0001621988499999616,
+    "share_over_0.2pct": 0.0
+   }
+  },
+  "rule_a_tripped": false,
+  "usdc_hours_before_cb_usdt": 14637
+ },
+ "usdt_route_used": {
+  "warmup_and_fit": {
+   "cb": 0.60629,
+   "usdc": 0.39296,
+   "none": 0.00075
+  },
+  "scored_and_after": {
+   "cb": 0.99977,
+   "usdc": 0.00023
+  }
+ },
+ "november_funding": {
+  "BTC": {
+   "interval_hours": 8,
+   "settlements_compared": 182,
+   "daily_sum_corr": 0.9976043235141475,
+   "median_abs_error": 1.569908913721415e-06,
+   "passes": true,
+   "last_real_settlement": "2026-10-31 16:00:00+00:00",
+   "first_real_settlement": "2020-01-01 00:00:00+00:00",
+   "settlements_per_day": {
+    "1": 1,
+    "2": 1,
+    "3": 2495
+   }
+  },
+  "ETH": {
+   "interval_hours": 8,
+   "settlements_compared": 182,
+   "daily_sum_corr": 0.9947684411912111,
+   "median_abs_error": 2.7551215349965542e-06,
+   "passes": true,
+   "last_real_settlement": "2026-10-31 16:00:00+00:00",
+   "first_real_settlement": "2020-01-01 00:00:00+00:00",
+   "settlements_per_day": {
+    "1": 1,
+    "2": 1,
+    "3": 2495
+   }
+  },
+  "SOL": {
+   "interval_hours": 8,
+   "settlements_compared": 182,
+   "daily_sum_corr": 0.9965389915158451,
+   "median_abs_error": 2.6533719248094383e-06,
+   "passes": true,
+   "last_real_settlement": "2026-10-31 16:00:00+00:00",
+   "first_real_settlement": "2020-09-13 16:00:00+00:00",
+   "settlements_per_day": {
+    "2": 2,
+    "3": 2228,
+    "4": 1,
+    "6": 1,
+    "11": 1,
+    "12": 7
+   }
+  },
+  "decision": "rebuilt"
+ },
+ "note": "Prices and conversion rates only: no premium or return was computed here."
+}

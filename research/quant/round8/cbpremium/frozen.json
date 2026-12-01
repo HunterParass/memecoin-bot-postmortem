@@ -1,0 +1,110 @@
+{
+ "meta": {
+  "split": "2023-12-01 00:00:00+00:00",
+  "sol_first_premium_hour": "2021-06-17 16:00:00+00:00",
+  "fit_starts": {
+   "BTC": "2020-01-03 00:00:00+00:00",
+   "ETH": "2020-01-03 00:00:00+00:00",
+   "SOL": "2021-09-17 00:00:00+00:00"
+  }
+ },
+ "frozen": {
+  "V1_BTC": {
+   "variant": "V1",
+   "coin": "BTC",
+   "cand": {
+    "form": "perp",
+    "L": 24,
+    "kind": "level",
+    "X": 0.0
+   },
+   "name": "L=24,X=0.0,form=perp,kind=level",
+   "fit_sharpe": 1.0304816871141709,
+   "fit_cagr": 0.6223455644660911,
+   "fit_end_2000": 13348.688061942372,
+   "fit_switches_per_year": 234.79875,
+   "hold_fit_sharpe": 0.9797869795318672,
+   "hold_fit_cagr": 0.5378077411559774,
+   "hold_fit_end_2000": 10820.842766266318,
+   "fit_start": "2020-01-03 00:00:00+00:00"
+  },
+  "V2_BTC": {
+   "variant": "V2",
+   "coin": "BTC",
+   "cand": {
+    "form": "spot",
+    "L": 7,
+    "kind": "level",
+    "X": 0.0
+   },
+   "name": "L=7,X=0.0,form=spot,kind=level",
+   "fit_sharpe": 1.0466462573115152,
+   "fit_cagr": 0.6009568982983062,
+   "fit_end_2000": 12671.471295216865,
+   "fit_switches_per_year": 13.55591911764706,
+   "hold_fit_sharpe": 0.9797869795318631,
+   "hold_fit_cagr": 0.537807741155973,
+   "hold_fit_end_2000": 10820.842766266313,
+   "fit_start": "2020-01-03 00:00:00+00:00"
+  },
+  "V3_ETH": {
+   "variant": "V3",
+   "coin": "ETH",
+   "cand": {
+    "form": "spot",
+    "L": 7,
+    "kind": "level",
+    "X": 0.0,
+    "source": "own"
+   },
+   "name": "L=7,X=0.0,form=spot,kind=level,source=own",
+   "fit_sharpe": 1.310204764177093,
+   "fit_cagr": 1.0881114666002976,
+   "fit_end_2000": 35929.259945698315,
+   "fit_switches_per_year": 21.48485294117647,
+   "hold_fit_sharpe": 1.26191709494396,
+   "hold_fit_cagr": 1.031133171943642,
+   "hold_fit_end_2000": 32233.792593757287,
+   "fit_start": "2020-01-03 00:00:00+00:00"
+  },
+  "V3_SOL": {
+   "variant": "V3",
+   "coin": "SOL",
+   "cand": {
+    "form": "perp",
+    "L": 1,
+    "kind": "level",
+    "X": 0.0,
+    "source": "own"
+   },
+   "name": "L=1,X=0.0,form=perp,kind=level,source=own",
+   "fit_sharpe": 1.54507216394299,
+   "fit_cagr": 1.9245442064512508,
+   "fit_end_2000": 21465.23310124859,
+   "fit_switches_per_year": 105.71615217391306,
+   "hold_fit_sharpe": 0.14634153931457036,
+   "hold_fit_cagr": -0.347511821744385,
+   "hold_fit_end_2000": 777.9474720945516,
+   "fit_start": "2021-09-17 00:00:00+00:00"
+  },
+  "V4_BTC": {
+   "variant": "V4",
+   "coin": "BTC",
+   "cand": {
+    "form": "spot",
+    "L": 168,
+    "Y": 0.0,
+    "Z": 0.0005
+   },
+   "name": "L=168,Y=0.0,Z=0.0005,form=spot",
+   "fit_sharpe": 1.5360586877884912,
+   "fit_cagr": 0.8128913658357624,
+   "fit_end_2000": 20636.800493178023,
+   "fit_switches_per_year": 0.5115441176470589,
+   "hold_fit_sharpe": 0.9797869795318672,
+   "hold_fit_cagr": 0.5378077411559774,
+   "hold_fit_end_2000": 10820.842766266318,
+   "fit_start": "2020-01-03 00:00:00+00:00"
+  }
+ }
+}

@@ -1,0 +1,1373 @@
+{
+ "note": "BTC premium, minute closes; one random day a month + event windows (PLAN section 3).",
+ "sample_days_all": {
+  "minutes": 119295,
+  "days": 83,
+  "max": 0.013520938964748597,
+  "min": -0.022274636478331056,
+  "abs_mean": 0.00017891376752971172,
+  "0.0010": {
+   "share_minutes": 0.011324866926526678,
+   "share_still_after_1min": 0.5832716506291635,
+   "share_still_after_60min": 0.20281273131014063
+  },
+  "0.0025": {
+   "share_minutes": 0.0012322394065132655,
+   "share_still_after_1min": 0.7142857142857143,
+   "share_still_after_60min": 0.006802721088435374
+  },
+  "0.0050": {
+   "share_minutes": 0.0005867806697682216,
+   "share_still_after_1min": 0.7142857142857143,
+   "share_still_after_60min": 0.0
+  },
+  "0.0100": {
+   "share_minutes": 0.00023471226790728865,
+   "share_still_after_1min": 0.8571428571428571,
+   "share_still_after_60min": 0.0
+  },
+  "0.0200": {
+   "share_minutes": 1.676516199337776e-05,
+   "share_still_after_1min": 0.0,
+   "share_still_after_60min": 0.0
+  },
+  "captures": {
+   "pro, inventory (0.10%)": {
+    "minutes_above_cost": 1351,
+    "mean_net_capture": 0.000544386020993804,
+    "share_positive": 0.5841363973313566
+   },
+   "small account (1.0%)": {
+    "minutes_above_cost": 28,
+    "mean_net_capture": 0.0021472437114206312,
+    "share_positive": 0.75
+   },
+   "Coinbase app (2.1%)": {
+    "minutes_above_cost": 1,
+    "mean_net_capture": null,
+    "share_positive": null
+   }
+  }
+ },
+ "sample_days_by_year": {
+  "2020": {
+   "minutes": 17145,
+   "days": 12,
+   "max": 0.007687145537948359,
+   "min": -0.008300871440663493,
+   "abs_mean": 0.00029451538431998677,
+   "0.0010": {
+    "share_minutes": 0.025605132691746864,
+    "share_still_after_1min": 0.4783599088838269,
+    "share_still_after_60min": 0.22779043280182232
+   },
+   "0.0025": {
+    "share_minutes": 0.0015164771070282882,
+    "share_still_after_1min": 0.3076923076923077,
+    "share_still_after_60min": 0.038461538461538464
+   },
+   "0.0050": {
+    "share_minutes": 0.00023330417031204432,
+    "share_still_after_1min": 0.25,
+    "share_still_after_60min": 0.0
+   },
+   "0.0100": {
+    "share_minutes": 0.0,
+    "share_still_after_1min": null,
+    "share_still_after_60min": null
+   },
+   "0.0200": {
+    "share_minutes": 0.0,
+    "share_still_after_1min": null,
+    "share_still_after_60min": null
+   },
+   "captures": {
+    "pro, inventory (0.10%)": {
+     "minutes_above_cost": 439,
+     "mean_net_capture": -4.826236289366695e-05,
+     "share_positive": 0.4783599088838269
+    },
+    "small account (1.0%)": {
+     "minutes_above_cost": 0,
+     "mean_net_capture": null,
+     "share_positive": null
+    },
+    "Coinbase app (2.1%)": {
+     "minutes_above_cost": 0,
+     "mean_net_capture": null,
+     "share_positive": null
+    }
+   }
+  },
+  "2021": {
+   "minutes": 17270,
+   "days": 12,
+   "max": 0.0023553300444185687,
+   "min": -0.001624324144978595,
+   "abs_mean": 0.00025249847942842684,
+   "0.0010": {
+    "share_minutes": 0.011638679791546034,
+    "share_still_after_1min": 0.48258706467661694,
+    "share_still_after_60min": 0.07462686567164178
+   },
+   "0.0025": {
+    "share_minutes": 0.0,
+    "share_still_after_1min": null,
+    "share_still_after_60min": null
+   },
+   "0.0050": {
+    "share_minutes": 0.0,
+    "share_still_after_1min": null,
+    "share_still_after_60min": null
+   },
+   "0.0100": {
+    "share_minutes": 0.0,
+    "share_still_after_1min": null,
+    "share_still_after_60min": null
+   },
+   "0.0200": {
+    "share_minutes": 0.0,
+    "share_still_after_1min": null,
+    "share_still_after_60min": null
+   },
+   "captures": {
+    "pro, inventory (0.10%)": {
+     "minutes_above_cost": 201,
+     "mean_net_capture": -4.8772697313088795e-05,
+     "share_positive": 0.48258706467661694
+    },
+    "small account (1.0%)": {
+     "minutes_above_cost": 0,
+     "mean_net_capture": null,
+     "share_positive": null
+    },
+    "Coinbase app (2.1%)": {
+     "minutes_above_cost": 0,
+     "mean_net_capture": null,
+     "share_positive": null
+    }
+   }
+  },
+  "2022": {
+   "minutes": 17280,
+   "days": 12,
+   "max": 0.009173662119622339,
+   "min": -0.005410451175337672,
+   "abs_mean": 0.00019204606407958427,
+   "0.0010": {
+    "share_minutes": 0.01898148148148148,
+    "share_still_after_1min": 0.4695121951219512,
+    "share_still_after_60min": 0.20426829268292682
+   },
+   "0.0025": {
+    "share_minutes": 0.0016782407407407408,
+    "share_still_after_1min": 0.4827586206896552,
+    "share_still_after_60min": 0.0
+   },
+   "0.0050": {
+    "share_minutes": 0.0004050925925925926,
+    "share_still_after_1min": 0.2857142857142857,
+    "share_still_after_60min": 0.0
+   },
+   "0.0100": {
+    "share_minutes": 0.0,
+    "share_still_after_1min": null,
+    "share_still_after_60min": null
+   },
+   "0.0200": {
+    "share_minutes": 0.0,
+    "share_still_after_1min": null,
+    "share_still_after_60min": null
+   },
+   "captures": {
+    "pro, inventory (0.10%)": {
+     "minutes_above_cost": 328,
+     "mean_net_capture": 5.820115759293848e-05,
+     "share_positive": 0.4709480122324159
+    },
+    "small account (1.0%)": {
+     "minutes_above_cost": 0,
+     "mean_net_capture": null,
+     "share_positive": null
+    },
+    "Coinbase app (2.1%)": {
+     "minutes_above_cost": 0,
+     "mean_net_capture": null,
+     "share_positive": null
+    }
+   }
+  },
+  "2023": {
+   "minutes": 17200,
+   "days": 12,
+   "max": 0.013520938964748597,
+   "min": -0.022274636478331056,
+   "abs_mean": 0.00015820130699138393,
+   "0.0010": {
+    "share_minutes": 0.013546511627906977,
+    "share_still_after_1min": 0.8841201716738197,
+    "share_still_after_60min": 0.13733905579399142
+   },
+   "0.0025": {
+    "share_minutes": 0.004883720930232558,
+    "share_still_after_1min": 0.9285714285714286,
+    "share_still_after_60min": 0.0
+   },
+   "0.0050": {
+    "share_minutes": 0.003313953488372093,
+    "share_still_after_1min": 0.8245614035087719,
+    "share_still_after_60min": 0.0
+   },
+   "0.0100": {
+    "share_minutes": 0.0016279069767441861,
+    "share_still_after_1min": 0.8571428571428571,
+    "share_still_after_60min": 0.0
+   },
+   "0.0200": {
+    "share_minutes": 0.00011627906976744187,
+    "share_still_after_1min": 0.0,
+    "share_still_after_60min": 0.0
+   },
+   "captures": {
+    "pro, inventory (0.10%)": {
+     "minutes_above_cost": 233,
+     "mean_net_capture": 0.0029320163722502592,
+     "share_positive": 0.8879310344827587
+    },
+    "small account (1.0%)": {
+     "minutes_above_cost": 28,
+     "mean_net_capture": 0.0021472437114206312,
+     "share_positive": 0.75
+    },
+    "Coinbase app (2.1%)": {
+     "minutes_above_cost": 1,
+     "mean_net_capture": null,
+     "share_positive": null
+    }
+   }
+  },
+  "2024": {
+   "minutes": 17280,
+   "days": 12,
+   "max": 0.005944342074456932,
+   "min": -0.007452277827353471,
+   "abs_mean": 0.00013522805822257258,
+   "0.0010": {
+    "share_minutes": 0.008391203703703705,
+    "share_still_after_1min": 0.8344827586206897,
+    "share_still_after_60min": 0.41379310344827586
+   },
+   "0.0025": {
+    "share_minutes": 0.000462962962962963,
+    "share_still_after_1min": 0.625,
+    "share_still_after_60min": 0.0
+   },
+   "0.0050": {
+    "share_minutes": 0.00011574074074074075,
+    "share_still_after_1min": 0.0,
+    "share_still_after_60min": 0.0
+   },
+   "0.0100": {
+    "share_minutes": 0.0,
+    "share_still_after_1min": null,
+    "share_still_after_60min": null
+   },
+   "0.0200": {
+    "share_minutes": 0.0,
+    "share_still_after_1min": null,
+    "share_still_after_60min": null
+   },
+   "captures": {
+    "pro, inventory (0.10%)": {
+     "minutes_above_cost": 145,
+     "mean_net_capture": 0.00048527704770981635,
+     "share_positive": 0.8344827586206897
+    },
+    "small account (1.0%)": {
+     "minutes_above_cost": 0,
+     "mean_net_capture": null,
+     "share_positive": null
+    },
+    "Coinbase app (2.1%)": {
+     "minutes_above_cost": 0,
+     "mean_net_capture": null,
+     "share_positive": null
+    }
+   }
+  },
+  "2025": {
+   "minutes": 17280,
+   "days": 12,
+   "max": 0.0016609669565716967,
+   "min": -0.0007515313396566636,
+   "abs_mean": 0.00010843650214011228,
+   "0.0010": {
+    "share_minutes": 0.00011574074074074075,
+    "share_still_after_1min": 0.0,
+    "share_still_after_60min": 0.0
+   },
+   "0.0025": {
+    "share_minutes": 0.0,
+    "share_still_after_1min": null,
+    "share_still_after_60min": null
+   },
+   "0.0050": {
+    "share_minutes": 0.0,
+    "share_still_after_1min": null,
+    "share_still_after_60min": null
+   },
+   "0.0100": {
+    "share_minutes": 0.0,
+    "share_still_after_1min": null,
+    "share_still_after_60min": null
+   },
+   "0.0200": {
+    "share_minutes": 0.0,
+    "share_still_after_1min": null,
+    "share_still_after_60min": null
+   },
+   "captures": {
+    "pro, inventory (0.10%)": {
+     "minutes_above_cost": 2,
+     "mean_net_capture": -0.001034701695100725,
+     "share_positive": 0.0
+    },
+    "small account (1.0%)": {
+     "minutes_above_cost": 0,
+     "mean_net_capture": null,
+     "share_positive": null
+    },
+    "Coinbase app (2.1%)": {
+     "minutes_above_cost": 0,
+     "mean_net_capture": null,
+     "share_positive": null
+    }
+   }
+  },
+  "2026": {
+   "minutes": 15840,
+   "days": 11,
+   "max": 0.0008143522699024519,
+   "min": -0.0012993112450182531,
+   "abs_mean": 0.00010626646609517933,
+   "0.0010": {
+    "share_minutes": 0.0001893939393939394,
+    "share_still_after_1min": 0.0,
+    "share_still_after_60min": 0.0
+   },
+   "0.0025": {
+    "share_minutes": 0.0,
+    "share_still_after_1min": null,
+    "share_still_after_60min": null
+   },
+   "0.0050": {
+    "share_minutes": 0.0,
+    "share_still_after_1min": null,
+    "share_still_after_60min": null
+   },
+   "0.0100": {
+    "share_minutes": 0.0,
+    "share_still_after_1min": null,
+    "share_still_after_60min": null
+   },
+   "0.0200": {
+    "share_minutes": 0.0,
+    "share_still_after_1min": null,
+    "share_still_after_60min": null
+   },
+   "captures": {
+    "pro, inventory (0.10%)": {
+     "minutes_above_cost": 3,
+     "mean_net_capture": -0.0007293712105935759,
+     "share_positive": 0.0
+    },
+    "small account (1.0%)": {
+     "minutes_above_cost": 0,
+     "mean_net_capture": null,
+     "share_positive": null
+    },
+    "Coinbase app (2.1%)": {
+     "minutes_above_cost": 0,
+     "mean_net_capture": null,
+     "share_positive": null
+    }
+   }
+  }
+ },
+ "events": {
+  "COVID crash": {
+   "minutes": 4320,
+   "days": 3,
+   "max": 0.22026029631045252,
+   "min": -0.03954242307467737,
+   "abs_mean": 0.004705579939869927,
+   "0.0010": {
+    "share_minutes": 0.4824074074074074,
+    "share_still_after_1min": 0.8344529750479847,
+    "share_still_after_60min": 0.6895393474088292
+   },
+   "0.0025": {
+    "share_minutes": 0.33449074074074076,
+    "share_still_after_1min": 0.8352941176470589,
+    "share_still_after_60min": 0.6775086505190312
+   },
+   "0.0050": {
+    "share_minutes": 0.20902777777777778,
+    "share_still_after_1min": 0.8128460686600222,
+    "share_still_after_60min": 0.6290143964562569
+   },
+   "0.0100": {
+    "share_minutes": 0.0875,
+    "share_still_after_1min": 0.8333333333333334,
+    "share_still_after_60min": 0.43915343915343913
+   },
+   "0.0200": {
+    "share_minutes": 0.05115740740740741,
+    "share_still_after_1min": 0.8778280542986425,
+    "share_still_after_60min": 0.45248868778280543
+   },
+   "captures": {
+    "pro, inventory (0.10%)": {
+     "minutes_above_cost": 2084,
+     "mean_net_capture": 0.0077981194962832324,
+     "share_positive": 0.8348535765722516
+    },
+    "small account (1.0%)": {
+     "minutes_above_cost": 378,
+     "mean_net_capture": 0.030173009942052843,
+     "share_positive": 0.4297082228116711
+    },
+    "Coinbase app (2.1%)": {
+     "minutes_above_cost": 207,
+     "mean_net_capture": 0.042841971937453815,
+     "share_positive": 0.38164251207729466
+    }
+   },
+   "max_at": "2020-03-13 02:32:00+00:00",
+   "min_at": "2020-03-12 10:48:00+00:00"
+  },
+  "May 2021 crash": {
+   "minutes": 4320,
+   "days": 3,
+   "max": 0.07057024617222485,
+   "min": -0.046016791012740255,
+   "abs_mean": 0.0010986894940608672,
+   "0.0010": {
+    "share_minutes": 0.1486111111111111,
+    "share_still_after_1min": 0.7414330218068536,
+    "share_still_after_60min": 0.42990654205607476
+   },
+   "0.0025": {
+    "share_minutes": 0.061342592592592594,
+    "share_still_after_1min": 0.8339622641509434,
+    "share_still_after_60min": 0.39622641509433965
+   },
+   "0.0050": {
+    "share_minutes": 0.037037037037037035,
+    "share_still_after_1min": 0.8,
+    "share_still_after_60min": 0.1125
+   },
+   "0.0100": {
+    "share_minutes": 0.020833333333333332,
+    "share_still_after_1min": 0.8555555555555555,
+    "share_still_after_60min": 0.022222222222222223
+   },
+   "0.0200": {
+    "share_minutes": 0.008796296296296297,
+    "share_still_after_1min": 0.8157894736842105,
+    "share_still_after_60min": 0.0
+   },
+   "captures": {
+    "pro, inventory (0.10%)": {
+     "minutes_above_cost": 642,
+     "mean_net_capture": 0.004078767160044638,
+     "share_positive": 0.7414330218068536
+    },
+    "small account (1.0%)": {
+     "minutes_above_cost": 90,
+     "mean_net_capture": -0.0010565571758988826,
+     "share_positive": 0.4
+    },
+    "Coinbase app (2.1%)": {
+     "minutes_above_cost": 37,
+     "mean_net_capture": -0.002272661050182245,
+     "share_positive": 0.3783783783783784
+    }
+   },
+   "max_at": "2021-05-19 16:52:00+00:00",
+   "min_at": "2021-05-19 13:19:00+00:00"
+  },
+  "Terra/UST, USDT wobble": {
+   "minutes": 4280,
+   "days": 3,
+   "max": 0.009173662119622339,
+   "min": -0.019447198162149792,
+   "abs_mean": 0.0005957626045197416,
+   "0.0010": {
+    "share_minutes": 0.1280373831775701,
+    "share_still_after_1min": 0.3594890510948905,
+    "share_still_after_60min": 0.15693430656934307
+   },
+   "0.0025": {
+    "share_minutes": 0.009813084112149532,
+    "share_still_after_1min": 0.35714285714285715,
+    "share_still_after_60min": 0.0
+   },
+   "0.0050": {
+    "share_minutes": 0.0030373831775700934,
+    "share_still_after_1min": 0.15384615384615385,
+    "share_still_after_60min": 0.0
+   },
+   "0.0100": {
+    "share_minutes": 0.00046728971962616824,
+    "share_still_after_1min": 0.0,
+    "share_still_after_60min": 0.0
+   },
+   "0.0200": {
+    "share_minutes": 0.0,
+    "share_still_after_1min": null,
+    "share_still_after_60min": null
+   },
+   "captures": {
+    "pro, inventory (0.10%)": {
+     "minutes_above_cost": 548,
+     "mean_net_capture": -0.00023000253290818564,
+     "share_positive": 0.36822429906542054
+    },
+    "small account (1.0%)": {
+     "minutes_above_cost": 2,
+     "mean_net_capture": 0.031567793346683796,
+     "share_positive": 1.0
+    },
+    "Coinbase app (2.1%)": {
+     "minutes_above_cost": 0,
+     "mean_net_capture": null,
+     "share_positive": null
+    }
+   },
+   "max_at": "2022-05-12 07:30:00+00:00",
+   "min_at": "2022-05-11 13:49:00+00:00"
+  },
+  "FTX": {
+   "minutes": 4320,
+   "days": 3,
+   "max": 0.019235838744188216,
+   "min": -0.009552811236194114,
+   "abs_mean": 0.0003887046389258834,
+   "0.0010": {
+    "share_minutes": 0.08819444444444445,
+    "share_still_after_1min": 0.7086614173228346,
+    "share_still_after_60min": 0.2388451443569554
+   },
+   "0.0025": {
+    "share_minutes": 0.008101851851851851,
+    "share_still_after_1min": 0.6285714285714286,
+    "share_still_after_60min": 0.0
+   },
+   "0.0050": {
+    "share_minutes": 0.0023148148148148147,
+    "share_still_after_1min": 0.6,
+    "share_still_after_60min": 0.0
+   },
+   "0.0100": {
+    "share_minutes": 0.0006944444444444445,
+    "share_still_after_1min": 0.6666666666666666,
+    "share_still_after_60min": 0.0
+   },
+   "0.0200": {
+    "share_minutes": 0.0,
+    "share_still_after_1min": null,
+    "share_still_after_60min": null
+   },
+   "captures": {
+    "pro, inventory (0.10%)": {
+     "minutes_above_cost": 381,
+     "mean_net_capture": 0.0005342420659846756,
+     "share_positive": 0.7086614173228346
+    },
+    "small account (1.0%)": {
+     "minutes_above_cost": 3,
+     "mean_net_capture": 0.023291442332448526,
+     "share_positive": 0.6666666666666666
+    },
+    "Coinbase app (2.1%)": {
+     "minutes_above_cost": 0,
+     "mean_net_capture": null,
+     "share_positive": null
+    }
+   },
+   "max_at": "2022-11-08 19:32:00+00:00",
+   "min_at": "2022-11-10 13:30:00+00:00"
+  },
+  "USDC wobble": {
+   "minutes": 4316,
+   "days": 3,
+   "max": 0.002820392473434019,
+   "min": -0.005769374907417912,
+   "abs_mean": 0.0003618822332378148,
+   "0.0010": {
+    "share_minutes": 0.06811862835959222,
+    "share_still_after_1min": 0.7721088435374149,
+    "share_still_after_60min": 0.20068027210884354
+   },
+   "0.0025": {
+    "share_minutes": 0.0057924003707136235,
+    "share_still_after_1min": 0.72,
+    "share_still_after_60min": 0.04
+   },
+   "0.0050": {
+    "share_minutes": 0.00023169601482854495,
+    "share_still_after_1min": 0.0,
+    "share_still_after_60min": 0.0
+   },
+   "0.0100": {
+    "share_minutes": 0.0,
+    "share_still_after_1min": null,
+    "share_still_after_60min": null
+   },
+   "0.0200": {
+    "share_minutes": 0.0,
+    "share_still_after_1min": null,
+    "share_still_after_60min": null
+   },
+   "captures": {
+    "pro, inventory (0.10%)": {
+     "minutes_above_cost": 294,
+     "mean_net_capture": 0.0004978100608148425,
+     "share_positive": 0.7747440273037542
+    },
+    "small account (1.0%)": {
+     "minutes_above_cost": 0,
+     "mean_net_capture": null,
+     "share_positive": null
+    },
+    "Coinbase app (2.1%)": {
+     "minutes_above_cost": 0,
+     "mean_net_capture": null,
+     "share_positive": null
+    }
+   },
+   "max_at": "2023-03-11 02:56:00+00:00",
+   "min_at": "2023-03-11 02:43:00+00:00"
+  },
+  "US spot-ETF launch": {
+   "minutes": 4320,
+   "days": 3,
+   "max": 0.0021352047691483023,
+   "min": -0.004236810377133526,
+   "abs_mean": 0.00021945857496305765,
+   "0.0010": {
+    "share_minutes": 0.0525462962962963,
+    "share_still_after_1min": 0.8414096916299559,
+    "share_still_after_60min": 0.31277533039647576
+   },
+   "0.0025": {
+    "share_minutes": 0.001388888888888889,
+    "share_still_after_1min": 0.8333333333333334,
+    "share_still_after_60min": 0.0
+   },
+   "0.0050": {
+    "share_minutes": 0.0,
+    "share_still_after_1min": null,
+    "share_still_after_60min": null
+   },
+   "0.0100": {
+    "share_minutes": 0.0,
+    "share_still_after_1min": null,
+    "share_still_after_60min": null
+   },
+   "0.0200": {
+    "share_minutes": 0.0,
+    "share_still_after_1min": null,
+    "share_still_after_60min": null
+   },
+   "captures": {
+    "pro, inventory (0.10%)": {
+     "minutes_above_cost": 227,
+     "mean_net_capture": 0.0004346342512877341,
+     "share_positive": 0.8414096916299559
+    },
+    "small account (1.0%)": {
+     "minutes_above_cost": 0,
+     "mean_net_capture": null,
+     "share_positive": null
+    },
+    "Coinbase app (2.1%)": {
+     "minutes_above_cost": 0,
+     "mean_net_capture": null,
+     "share_positive": null
+    }
+   },
+   "max_at": "2024-01-11 14:49:00+00:00",
+   "min_at": "2024-01-12 16:05:00+00:00"
+  },
+  "Yen-carry crash": {
+   "minutes": 4320,
+   "days": 3,
+   "max": 0.0009555744733296123,
+   "min": -0.0009074738717045339,
+   "abs_mean": 0.00012821308778329855,
+   "0.0010": {
+    "share_minutes": 0.0,
+    "share_still_after_1min": null,
+    "share_still_after_60min": null
+   },
+   "0.0025": {
+    "share_minutes": 0.0,
+    "share_still_after_1min": null,
+    "share_still_after_60min": null
+   },
+   "0.0050": {
+    "share_minutes": 0.0,
+    "share_still_after_1min": null,
+    "share_still_after_60min": null
+   },
+   "0.0100": {
+    "share_minutes": 0.0,
+    "share_still_after_1min": null,
+    "share_still_after_60min": null
+   },
+   "0.0200": {
+    "share_minutes": 0.0,
+    "share_still_after_1min": null,
+    "share_still_after_60min": null
+   },
+   "captures": {
+    "pro, inventory (0.10%)": {
+     "minutes_above_cost": 0,
+     "mean_net_capture": null,
+     "share_positive": null
+    },
+    "small account (1.0%)": {
+     "minutes_above_cost": 0,
+     "mean_net_capture": null,
+     "share_positive": null
+    },
+    "Coinbase app (2.1%)": {
+     "minutes_above_cost": 0,
+     "mean_net_capture": null,
+     "share_positive": null
+    }
+   },
+   "max_at": "2024-08-05 01:47:00+00:00",
+   "min_at": "2024-08-05 13:37:00+00:00"
+  },
+  "US election": {
+   "minutes": 4320,
+   "days": 3,
+   "max": 0.0014007532544653145,
+   "min": -0.00034795566082423957,
+   "abs_mean": 0.00020668803004616115,
+   "0.0010": {
+    "share_minutes": 0.011342592592592593,
+    "share_still_after_1min": 0.7551020408163265,
+    "share_still_after_60min": 0.02040816326530612
+   },
+   "0.0025": {
+    "share_minutes": 0.0,
+    "share_still_after_1min": null,
+    "share_still_after_60min": null
+   },
+   "0.0050": {
+    "share_minutes": 0.0,
+    "share_still_after_1min": null,
+    "share_still_after_60min": null
+   },
+   "0.0100": {
+    "share_minutes": 0.0,
+    "share_still_after_1min": null,
+    "share_still_after_60min": null
+   },
+   "0.0200": {
+    "share_minutes": 0.0,
+    "share_still_after_1min": null,
+    "share_still_after_60min": null
+   },
+   "captures": {
+    "pro, inventory (0.10%)": {
+     "minutes_above_cost": 49,
+     "mean_net_capture": 8.658285400741839e-05,
+     "share_positive": 0.7551020408163265
+    },
+    "small account (1.0%)": {
+     "minutes_above_cost": 0,
+     "mean_net_capture": null,
+     "share_positive": null
+    },
+    "Coinbase app (2.1%)": {
+     "minutes_above_cost": 0,
+     "mean_net_capture": null,
+     "share_positive": null
+    }
+   },
+   "max_at": "2024-11-06 19:39:00+00:00",
+   "min_at": "2024-11-05 00:49:00+00:00"
+  },
+  "Oct 10, 2025 crash": {
+   "minutes": 4320,
+   "days": 3,
+   "max": 0.04701371939058885,
+   "min": -0.024971454339447474,
+   "abs_mean": 0.00020837268163592578,
+   "0.0010": {
+    "share_minutes": 0.016203703703703703,
+    "share_still_after_1min": 0.6142857142857143,
+    "share_still_after_60min": 0.05714285714285714
+   },
+   "0.0025": {
+    "share_minutes": 0.009953703703703704,
+    "share_still_after_1min": 0.5116279069767442,
+    "share_still_after_60min": 0.046511627906976744
+   },
+   "0.0050": {
+    "share_minutes": 0.005787037037037037,
+    "share_still_after_1min": 0.6,
+    "share_still_after_60min": 0.0
+   },
+   "0.0100": {
+    "share_minutes": 0.0032407407407407406,
+    "share_still_after_1min": 0.42857142857142855,
+    "share_still_after_60min": 0.0
+   },
+   "0.0200": {
+    "share_minutes": 0.000925925925925926,
+    "share_still_after_1min": 0.25,
+    "share_still_after_60min": 0.0
+   },
+   "captures": {
+    "pro, inventory (0.10%)": {
+     "minutes_above_cost": 70,
+     "mean_net_capture": 0.0026945529598095376,
+     "share_positive": 0.6142857142857143
+    },
+    "small account (1.0%)": {
+     "minutes_above_cost": 14,
+     "mean_net_capture": 0.006188555411538009,
+     "share_positive": 0.5
+    },
+    "Coinbase app (2.1%)": {
+     "minutes_above_cost": 4,
+     "mean_net_capture": 0.020198678673394962,
+     "share_positive": 0.75
+    }
+   },
+   "max_at": "2025-10-10 21:19:00+00:00",
+   "min_at": "2025-10-10 21:46:00+00:00"
+  }
+ },
+ "top_gap_days": {
+  "2020-03-12": {
+   "minutes": 1440,
+   "days": 1,
+   "max": 0.07536225448027056,
+   "min": -0.03954242307467737,
+   "abs_mean": 0.002408227626946202,
+   "0.0010": {
+    "share_minutes": 0.49930555555555556,
+    "share_still_after_1min": 0.7830319888734353,
+    "share_still_after_60min": 0.5340751043115438
+   },
+   "0.0025": {
+    "share_minutes": 0.25625,
+    "share_still_after_1min": 0.6991869918699187,
+    "share_still_after_60min": 0.33062330623306235
+   },
+   "0.0050": {
+    "share_minutes": 0.09652777777777778,
+    "share_still_after_1min": 0.6690647482014388,
+    "share_still_after_60min": 0.2302158273381295
+   },
+   "0.0100": {
+    "share_minutes": 0.041666666666666664,
+    "share_still_after_1min": 0.6666666666666666,
+    "share_still_after_60min": 0.0
+   },
+   "0.0200": {
+    "share_minutes": 0.019444444444444445,
+    "share_still_after_1min": 0.6071428571428571,
+    "share_still_after_60min": 0.0
+   },
+   "captures": {
+    "pro, inventory (0.10%)": {
+     "minutes_above_cost": 719,
+     "mean_net_capture": 0.0026162497864071327,
+     "share_positive": 0.7841225626740947
+    },
+    "small account (1.0%)": {
+     "minutes_above_cost": 60,
+     "mean_net_capture": -0.03618558935248998,
+     "share_positive": 0.2
+    },
+    "Coinbase app (2.1%)": {
+     "minutes_above_cost": 26,
+     "mean_net_capture": -0.03702610134409445,
+     "share_positive": 0.0
+    }
+   },
+   "max_at": "2020-03-12 23:47:00+00:00",
+   "min_at": "2020-03-12 10:48:00+00:00"
+  },
+  "2020-03-13": {
+   "minutes": 1440,
+   "days": 1,
+   "max": 0.22026029631045252,
+   "min": -0.014291396566366577,
+   "abs_mean": 0.011251221112033237,
+   "0.0010": {
+    "share_minutes": 0.89375,
+    "share_still_after_1min": 0.8951048951048951,
+    "share_still_after_60min": 0.7839937839937839
+   },
+   "0.0025": {
+    "share_minutes": 0.7472222222222222,
+    "share_still_after_1min": 0.8810408921933085,
+    "share_still_after_60min": 0.766728624535316
+   },
+   "0.0050": {
+    "share_minutes": 0.5305555555555556,
+    "share_still_after_1min": 0.837696335078534,
+    "share_still_after_60min": 0.6910994764397905
+   },
+   "0.0100": {
+    "share_minutes": 0.22083333333333333,
+    "share_still_after_1min": 0.8616352201257862,
+    "share_still_after_60min": 0.5188679245283019
+   },
+   "0.0200": {
+    "share_minutes": 0.13402777777777777,
+    "share_still_after_1min": 0.917098445595855,
+    "share_still_after_60min": 0.5181347150259067
+   },
+   "captures": {
+    "pro, inventory (0.10%)": {
+     "minutes_above_cost": 1287,
+     "mean_net_capture": 0.011171588177208126,
+     "share_positive": 0.895800933125972
+    },
+    "small account (1.0%)": {
+     "minutes_above_cost": 318,
+     "mean_net_capture": 0.04161418013887082,
+     "share_positive": 0.47318611987381703
+    },
+    "Coinbase app (2.1%)": {
+     "minutes_above_cost": 181,
+     "mean_net_capture": 0.05350687364869091,
+     "share_positive": 0.430939226519337
+    }
+   },
+   "max_at": "2020-03-13 02:32:00+00:00",
+   "min_at": "2020-03-13 00:50:00+00:00"
+  },
+  "2020-12-21": {
+   "minutes": 1188,
+   "days": 1,
+   "max": 0.001807401010846199,
+   "min": -0.0021125267516485247,
+   "abs_mean": 0.0003319781479003649,
+   "0.0010": {
+    "share_minutes": 0.026094276094276093,
+    "share_still_after_1min": 0.0967741935483871,
+    "share_still_after_60min": 0.0
+   },
+   "0.0025": {
+    "share_minutes": 0.0,
+    "share_still_after_1min": null,
+    "share_still_after_60min": null
+   },
+   "0.0050": {
+    "share_minutes": 0.0,
+    "share_still_after_1min": null,
+    "share_still_after_60min": null
+   },
+   "0.0100": {
+    "share_minutes": 0.0,
+    "share_still_after_1min": null,
+    "share_still_after_60min": null
+   },
+   "0.0200": {
+    "share_minutes": 0.0,
+    "share_still_after_1min": null,
+    "share_still_after_60min": null
+   },
+   "captures": {
+    "pro, inventory (0.10%)": {
+     "minutes_above_cost": 31,
+     "mean_net_capture": -0.0004971562132699445,
+     "share_positive": 0.0967741935483871
+    },
+    "small account (1.0%)": {
+     "minutes_above_cost": 0,
+     "mean_net_capture": null,
+     "share_positive": null
+    },
+    "Coinbase app (2.1%)": {
+     "minutes_above_cost": 0,
+     "mean_net_capture": null,
+     "share_positive": null
+    }
+   },
+   "max_at": "2020-12-21 13:46:00+00:00",
+   "min_at": "2020-12-21 11:00:00+00:00"
+  },
+  "2021-02-11": {
+   "minutes": 1361,
+   "days": 1,
+   "max": 0.010295804748411186,
+   "min": -0.0017654432662421726,
+   "abs_mean": 0.0005615436997300699,
+   "0.0010": {
+    "share_minutes": 0.05657604702424688,
+    "share_still_after_1min": 0.8311688311688312,
+    "share_still_after_60min": 0.025974025974025976
+   },
+   "0.0025": {
+    "share_minutes": 0.041146216017634095,
+    "share_still_after_1min": 0.9642857142857143,
+    "share_still_after_60min": 0.0
+   },
+   "0.0050": {
+    "share_minutes": 0.027920646583394562,
+    "share_still_after_1min": 0.9210526315789473,
+    "share_still_after_60min": 0.0
+   },
+   "0.0100": {
+    "share_minutes": 0.0007347538574577516,
+    "share_still_after_1min": 0.0,
+    "share_still_after_60min": 0.0
+   },
+   "0.0200": {
+    "share_minutes": 0.0,
+    "share_still_after_1min": null,
+    "share_still_after_60min": null
+   },
+   "captures": {
+    "pro, inventory (0.10%)": {
+     "minutes_above_cost": 77,
+     "mean_net_capture": 0.0036718306108446917,
+     "share_positive": 0.8421052631578947
+    },
+    "small account (1.0%)": {
+     "minutes_above_cost": 1,
+     "mean_net_capture": null,
+     "share_positive": null
+    },
+    "Coinbase app (2.1%)": {
+     "minutes_above_cost": 0,
+     "mean_net_capture": null,
+     "share_positive": null
+    }
+   },
+   "max_at": "2021-02-11 03:10:00+00:00",
+   "min_at": "2021-02-11 13:20:00+00:00"
+  },
+  "2021-04-18": {
+   "minutes": 1440,
+   "days": 1,
+   "max": 0.029348181332318424,
+   "min": -0.0018930771285384784,
+   "abs_mean": 0.0013384849182774402,
+   "0.0010": {
+    "share_minutes": 0.22847222222222222,
+    "share_still_after_1min": 0.8237082066869301,
+    "share_still_after_60min": 0.5349544072948328
+   },
+   "0.0025": {
+    "share_minutes": 0.05416666666666667,
+    "share_still_after_1min": 0.9102564102564102,
+    "share_still_after_60min": 0.21794871794871795
+   },
+   "0.0050": {
+    "share_minutes": 0.044444444444444446,
+    "share_still_after_1min": 0.90625,
+    "share_still_after_60min": 0.09375
+   },
+   "0.0100": {
+    "share_minutes": 0.03263888888888889,
+    "share_still_after_1min": 0.9361702127659575,
+    "share_still_after_60min": 0.0
+   },
+   "0.0200": {
+    "share_minutes": 0.020833333333333332,
+    "share_still_after_1min": 0.8,
+    "share_still_after_60min": 0.0
+   },
+   "captures": {
+    "pro, inventory (0.10%)": {
+     "minutes_above_cost": 329,
+     "mean_net_capture": 0.0033149969093623547,
+     "share_positive": 0.8237082066869301
+    },
+    "small account (1.0%)": {
+     "minutes_above_cost": 47,
+     "mean_net_capture": 0.0009329440766886495,
+     "share_positive": 0.40425531914893614
+    },
+    "Coinbase app (2.1%)": {
+     "minutes_above_cost": 23,
+     "mean_net_capture": -0.00453741611972153,
+     "share_positive": 0.43478260869565216
+    }
+   },
+   "max_at": "2021-04-18 03:40:00+00:00",
+   "min_at": "2021-04-18 03:20:00+00:00"
+  },
+  "2021-05-19": {
+   "minutes": 1440,
+   "days": 1,
+   "max": 0.07057024617222485,
+   "min": -0.046016791012740255,
+   "abs_mean": 0.0025823097036916766,
+   "0.0010": {
+    "share_minutes": 0.34375,
+    "share_still_after_1min": 0.8,
+    "share_still_after_60min": 0.49696969696969695
+   },
+   "0.0025": {
+    "share_minutes": 0.18333333333333332,
+    "share_still_after_1min": 0.8371212121212122,
+    "share_still_after_60min": 0.3977272727272727
+   },
+   "0.0050": {
+    "share_minutes": 0.1111111111111111,
+    "share_still_after_1min": 0.8,
+    "share_still_after_60min": 0.1125
+   },
+   "0.0100": {
+    "share_minutes": 0.0625,
+    "share_still_after_1min": 0.8555555555555555,
+    "share_still_after_60min": 0.022222222222222223
+   },
+   "0.0200": {
+    "share_minutes": 0.02638888888888889,
+    "share_still_after_1min": 0.8157894736842105,
+    "share_still_after_60min": 0.0
+   },
+   "captures": {
+    "pro, inventory (0.10%)": {
+     "minutes_above_cost": 495,
+     "mean_net_capture": 0.005293709239132452,
+     "share_positive": 0.8016194331983806
+    },
+    "small account (1.0%)": {
+     "minutes_above_cost": 90,
+     "mean_net_capture": -0.0010565571758988826,
+     "share_positive": 0.4
+    },
+    "Coinbase app (2.1%)": {
+     "minutes_above_cost": 37,
+     "mean_net_capture": -0.002272661050182245,
+     "share_positive": 0.3783783783783784
+    }
+   },
+   "max_at": "2021-05-19 16:52:00+00:00",
+   "min_at": "2021-05-19 13:19:00+00:00"
+  },
+  "2023-03-24": {
+   "minutes": 1360,
+   "days": 1,
+   "max": 0.0008095764522735305,
+   "min": -0.022274636478331056,
+   "abs_mean": 0.0005119550170762619,
+   "0.0010": {
+    "share_minutes": 0.04191176470588235,
+    "share_still_after_1min": 0.9824561403508771,
+    "share_still_after_60min": 0.0
+   },
+   "0.0025": {
+    "share_minutes": 0.0375,
+    "share_still_after_1min": 0.9607843137254902,
+    "share_still_after_60min": 0.0
+   },
+   "0.0050": {
+    "share_minutes": 0.027941176470588237,
+    "share_still_after_1min": 0.9473684210526315,
+    "share_still_after_60min": 0.0
+   },
+   "0.0100": {
+    "share_minutes": 0.01764705882352941,
+    "share_still_after_1min": 0.9166666666666666,
+    "share_still_after_60min": 0.0
+   },
+   "0.0200": {
+    "share_minutes": 0.0014705882352941176,
+    "share_still_after_1min": 0.0,
+    "share_still_after_60min": 0.0
+   },
+   "captures": {
+    "pro, inventory (0.10%)": {
+     "minutes_above_cost": 57,
+     "mean_net_capture": 0.008534833393594432,
+     "share_positive": 1.0
+    },
+    "small account (1.0%)": {
+     "minutes_above_cost": 24,
+     "mean_net_capture": null,
+     "share_positive": null
+    },
+    "Coinbase app (2.1%)": {
+     "minutes_above_cost": 1,
+     "mean_net_capture": null,
+     "share_positive": null
+    }
+   },
+   "max_at": "2023-03-24 07:54:00+00:00",
+   "min_at": "2023-03-24 11:47:00+00:00"
+  },
+  "2023-08-17": {
+   "minutes": 1440,
+   "days": 1,
+   "max": 0.013520938964748597,
+   "min": -0.0029456057890844267,
+   "abs_mean": 0.00025058732859364083,
+   "0.0010": {
+    "share_minutes": 0.03194444444444444,
+    "share_still_after_1min": 0.9130434782608695,
+    "share_still_after_60min": 0.0
+   },
+   "0.0025": {
+    "share_minutes": 0.022222222222222223,
+    "share_still_after_1min": 0.90625,
+    "share_still_after_60min": 0.0
+   },
+   "0.0050": {
+    "share_minutes": 0.0125,
+    "share_still_after_1min": 0.6111111111111112,
+    "share_still_after_60min": 0.0
+   },
+   "0.0100": {
+    "share_minutes": 0.002777777777777778,
+    "share_still_after_1min": 0.5,
+    "share_still_after_60min": 0.0
+   },
+   "0.0200": {
+    "share_minutes": 0.0,
+    "share_still_after_1min": null,
+    "share_still_after_60min": null
+   },
+   "captures": {
+    "pro, inventory (0.10%)": {
+     "minutes_above_cost": 46,
+     "mean_net_capture": 0.00347479823886078,
+     "share_positive": 0.9130434782608695
+    },
+    "small account (1.0%)": {
+     "minutes_above_cost": 4,
+     "mean_net_capture": 0.0021472437114206312,
+     "share_positive": 0.75
+    },
+    "Coinbase app (2.1%)": {
+     "minutes_above_cost": 0,
+     "mean_net_capture": null,
+     "share_positive": null
+    }
+   },
+   "max_at": "2023-08-17 21:49:00+00:00",
+   "min_at": "2023-08-17 21:42:00+00:00"
+  },
+  "2026-04-06": {
+   "minutes": 1440,
+   "days": 1,
+   "max": 0.000979552714373666,
+   "min": -0.0005190249002171576,
+   "abs_mean": 0.00015132644716654253,
+   "0.0010": {
+    "share_minutes": 0.0,
+    "share_still_after_1min": null,
+    "share_still_after_60min": null
+   },
+   "0.0025": {
+    "share_minutes": 0.0,
+    "share_still_after_1min": null,
+    "share_still_after_60min": null
+   },
+   "0.0050": {
+    "share_minutes": 0.0,
+    "share_still_after_1min": null,
+    "share_still_after_60min": null
+   },
+   "0.0100": {
+    "share_minutes": 0.0,
+    "share_still_after_1min": null,
+    "share_still_after_60min": null
+   },
+   "0.0200": {
+    "share_minutes": 0.0,
+    "share_still_after_1min": null,
+    "share_still_after_60min": null
+   },
+   "captures": {
+    "pro, inventory (0.10%)": {
+     "minutes_above_cost": 0,
+     "mean_net_capture": null,
+     "share_positive": null
+    },
+    "small account (1.0%)": {
+     "minutes_above_cost": 0,
+     "mean_net_capture": null,
+     "share_positive": null
+    },
+    "Coinbase app (2.1%)": {
+     "minutes_above_cost": 0,
+     "mean_net_capture": null,
+     "share_positive": null
+    }
+   },
+   "max_at": "2026-04-06 16:57:00+00:00",
+   "min_at": "2026-04-06 15:02:00+00:00"
+  },
+  "2026-04-16": {
+   "minutes": 1440,
+   "days": 1,
+   "max": 0.0030513333443142887,
+   "min": -0.005768869094907814,
+   "abs_mean": 0.00014750196687565172,
+   "0.0010": {
+    "share_minutes": 0.009027777777777777,
+    "share_still_after_1min": 0.07692307692307693,
+    "share_still_after_60min": 0.0
+   },
+   "0.0025": {
+    "share_minutes": 0.0020833333333333333,
+    "share_still_after_1min": 0.0,
+    "share_still_after_60min": 0.0
+   },
+   "0.0050": {
+    "share_minutes": 0.0006944444444444445,
+    "share_still_after_1min": 0.0,
+    "share_still_after_60min": 0.0
+   },
+   "0.0100": {
+    "share_minutes": 0.0,
+    "share_still_after_1min": null,
+    "share_still_after_60min": null
+   },
+   "0.0200": {
+    "share_minutes": 0.0,
+    "share_still_after_1min": null,
+    "share_still_after_60min": null
+   },
+   "captures": {
+    "pro, inventory (0.10%)": {
+     "minutes_above_cost": 13,
+     "mean_net_capture": -0.001027298857115166,
+     "share_positive": 0.07692307692307693
+    },
+    "small account (1.0%)": {
+     "minutes_above_cost": 0,
+     "mean_net_capture": null,
+     "share_positive": null
+    },
+    "Coinbase app (2.1%)": {
+     "minutes_above_cost": 0,
+     "mean_net_capture": null,
+     "share_positive": null
+    }
+   },
+   "max_at": "2026-04-16 13:54:00+00:00",
+   "min_at": "2026-04-16 13:51:00+00:00"
+  }
+ },
+ "usdt_minutes_coverage": {
+  "cb_usdt_minutes": 126675
+ }
+}
