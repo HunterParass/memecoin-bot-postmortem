@@ -87,6 +87,7 @@ def main():
     ap.add_argument("--list", required=True)
     ap.add_argument("--out", required=True)
     ap.add_argument("--deadline", required=True, help="UTC time the download stops (9 h after the first start)")
+    ap.add_argument("--minutes", type=float, default=100.0, help="this chunk ends after so many minutes")
     a = ap.parse_args()
     os.makedirs(a.out, exist_ok=True)
     ev, order = plan_events(a.list)
@@ -97,10 +98,14 @@ def main():
     if os.path.exists(path):
         done = {json.loads(x)["ticker"] for x in open(path)}
     deadline = ts(a.deadline)
+    chunk_end = time.time() + 60 * a.minutes
     cl = Client()
     for i, (period, e) in enumerate(order):
         if time.time() > deadline:
             print("stopped at the time cap", i, flush=True)
+            break
+        if time.time() > chunk_end:
+            print("chunk done; rerun to resume", i, flush=True)
             break
         L = ev[e]
         series = L[0]["series"]
