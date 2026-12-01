@@ -1,0 +1,36 @@
+{
+ "frozen": {
+  "T1": {
+   "L": 10,
+   "kind": "monthly",
+   "dir": "high_bad"
+  },
+  "T2": {
+   "L": 10,
+   "kind": "monthly",
+   "dir": "high_bad"
+  },
+  "T3": {
+   "L": 10,
+   "kind": "monthly",
+   "dir": "high_bad"
+  },
+  "T4": {
+   "L": 5,
+   "kind": "monthly",
+   "dir": "high_bad",
+   "N": 20
+  },
+  "T5": {
+   "L": 10,
+   "kind": "monthly",
+   "dir": "high_bad",
+   "N": 10
+  }
+ },
+ "rule": "highest growth over the benchmark after costs, fitting years",
+ "fit_span": [
+  "2009-01-02",
+  "2020-12-31"
+ ]
+}
