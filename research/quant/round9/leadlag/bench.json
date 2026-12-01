@@ -1,0 +1,15 @@
+{
+ "start": "2024-03-01",
+ "end": "2026-10-31",
+ "years": 2.6694045174537986,
+ "tbill_13w_avg_pct": 4.325712143928036,
+ "tbill_usd_2000_end": 2239.3602743685365,
+ "spy_price_change_pct": 48.740355849472536,
+ "spy_usd_2000_end_price_only": 2974.8071169894506,
+ "spy_note": "price only; SPY's dividends add about 1.2-1.3% a year",
+ "BTCUSDT_hold_pct": 26.776292568141713,
+ "BTCUSDT_usd_2000_end": 2529.4442404767897,
+ "SOLUSDT_hold_pct": -24.17460317460317,
+ "SOLUSDT_usd_2000_end": 1512.8705012317462,
+ "SOL_staked_5pct_usd_2000_end": 1723.3145925406059
+}

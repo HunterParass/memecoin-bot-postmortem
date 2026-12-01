@@ -1,0 +1,134 @@
+{
+ "fit": {
+  "symbols": 115,
+  "symbol_months": 919,
+  "missing_symbol_months": [
+   "BCHSV 2019-05",
+   "ERD 2020-09",
+   "ERD 2020-11",
+   "BTT 2022-03",
+   "GXS 2022-05",
+   "BTT 2022-05"
+  ],
+  "share_of_minutes_with_a_bar": 0.9977242596469647,
+  "share_of_minutes_with_a_trade": 0.9361772756664262,
+  "open_vs_prev_close_jumps_over_5pct": 53,
+  "btc_traded_share": 0.9986972777193598,
+  "least_traded_altcoins": [
+   {
+    "base": "MITH",
+    "traded_share": 0.2697
+   },
+   {
+    "base": "TROY",
+    "traded_share": 0.2944
+   },
+   {
+    "base": "CELR",
+    "traded_share": 0.4106
+   },
+   {
+    "base": "TOMO",
+    "traded_share": 0.4664
+   },
+   {
+    "base": "HOT",
+    "traded_share": 0.4705
+   },
+   {
+    "base": "ONE",
+    "traded_share": 0.5109
+   },
+   {
+    "base": "RVN",
+    "traded_share": 0.5588
+   },
+   {
+    "base": "TFUEL",
+    "traded_share": 0.5889
+   },
+   {
+    "base": "ENJ",
+    "traded_share": 0.5947
+   },
+   {
+    "base": "NULS",
+    "traded_share": 0.6266
+   }
+  ],
+  "signal_minutes_btc_1min_0.3pct": 26253,
+  "share_altcoins_trading_in_signal_minute_and_next": 0.9681696019538837
+ },
+ "scored": {
+  "symbols": 80,
+  "symbol_months": 982,
+  "missing_symbol_months": [
+   "RNDR 2024-08",
+   "RNDR 2024-09",
+   "RNDR 2024-10",
+   "RNDR 2024-11",
+   "RNDR 2024-12",
+   "FTM 2025-02",
+   "FTM 2025-03",
+   "FTM 2025-04",
+   "FTM 2025-05",
+   "FTM 2025-06"
+  ],
+  "share_of_minutes_with_a_bar": 0.9990391685047791,
+  "share_of_minutes_with_a_trade": 0.9858201230606985,
+  "open_vs_prev_close_jumps_over_5pct": 4,
+  "btc_traded_share": 1.0,
+  "least_traded_altcoins": [
+   {
+    "base": "RNDR",
+    "traded_share": 0.6814
+   },
+   {
+    "base": "AT",
+    "traded_share": 0.6959
+   },
+   {
+    "base": "LUNA",
+    "traded_share": 0.698
+   },
+   {
+    "base": "HOME",
+    "traded_share": 0.7692
+   },
+   {
+    "base": "ASTER",
+    "traded_share": 0.8743
+   },
+   {
+    "base": "\u5e01\u5b89\u4eba\u751f",
+    "traded_share": 0.8982
+   },
+   {
+    "base": "ALLO",
+    "traded_share": 0.9012
+   },
+   {
+    "base": "FTM",
+    "traded_share": 0.912
+   },
+   {
+    "base": "NIGHT",
+    "traded_share": 0.9136
+   },
+   {
+    "base": "WIF",
+    "traded_share": 0.9298
+   }
+  ],
+  "signal_minutes_btc_1min_0.3pct": 6628,
+  "share_altcoins_trading_in_signal_minute_and_next": 0.9961223371416283
+ },
+ "perp": {
+  "perp_symbol_months": 488,
+  "wanted": 496,
+  "perp_vs_spot_close_gaps_over_1pct": {
+   "count": 85898,
+   "minutes": 21129120
+  }
+ }
+}
