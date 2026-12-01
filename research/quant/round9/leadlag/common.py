@@ -42,6 +42,7 @@ _last = [0.0]
 
 def get(url, tries=6, ok404=False):
     """GET with a fixed pause between requests; returns bytes, or None on 404 when ok404."""
+    url = urllib.parse.quote(url, safe=":/?&=%+")  # a few tickers are not ASCII
     for i in range(tries):
         d = time.time() - _last[0]
         if d < GAP:

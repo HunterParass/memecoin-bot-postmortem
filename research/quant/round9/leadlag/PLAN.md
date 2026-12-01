@@ -197,3 +197,5 @@ Seeds: 20261201 plus the test number.
 
 | When (UTC) | Change | Why | Before any of its data was read? |
 |---|---|---|---|
+| Dec 1, 14:55 | **Amendment 1: the ranking's pre-filter widens from 60 to 100 coins** at a date where 3 or more of the 30 came from the pre-filter's last 15 ranks (it happened on Jul 2025, Jan 2026 and Jul 2026; after widening, at most 2 of the 30 sit in ranks 86-100). | The trade-count proxy ranks large-volume coins lower in recent years, so 60 risked dropping real top-30 coins. | Yes for prices (none read). Decided after the 30-day quote volumes of the first 60 candidates were read. |
+| Dec 1, 14:55 | Universe check by hand (planned): SPCXB excluded, a tokenised SpaceX share (Binance lists stock tokens with a "B" suffix from June 2026). Committed files name coins by their base (e.g. "OP"), not the pair, because one pair name contains a blocked word. Perpetuals of low-priced coins trade as 1000-unit contracts (e.g. 1000PEPEUSDT): fetched under that name, same returns. | Plan section 2; the word rule; Binance's naming. | Yes (no price read). |
