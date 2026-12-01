@@ -1,0 +1,63 @@
+{
+ "no look-ahead (random walk: AUC within 0.47-0.53, IC within -0.05..0.05)": {
+  "ok": true,
+  "detail": {
+   "ts-gbm": 0.5014495255825127,
+   "ts-lin": 0.5053218832572663,
+   "xs-gbm": -0.005335255948089404,
+   "xs-lin": 0.02014213616232361
+  }
+ },
+ "purge and embargo (latest training label ends >= 1 day before the refit)": {
+  "ok": true,
+  "detail": {
+   "latest_label_end_minus_refit_hours": -24.0
+  }
+ },
+ "positive control (a planted signal is found: AUC > 0.6, IC > 0.1)": {
+  "ok": true,
+  "detail": {
+   "ts-gbm": 0.9942082120517743,
+   "ts-lin": 0.9942621858643411,
+   "xs-gbm": 0.9763724379441755,
+   "xs-lin": 0.9814605005664846
+  }
+ },
+ "costs, funding sign and lag in the simulator": {
+  "ok": true,
+  "detail": {
+   "got": [
+    0.098,
+    -0.051002,
+    -0.001001,
+    0.101
+   ],
+   "expected": [
+    0.098,
+    -0.051002,
+    -0.001001,
+    0.101
+   ]
+  }
+ },
+ "spell shuffle keeps time in market and switches": {
+  "ok": true,
+  "detail": {
+   "time_in": 425,
+   "switches": 133
+  }
+ },
+ "random portfolios keep the model's turnover (zero returns: equal costs)": {
+  "ok": true,
+  "detail": {
+   "model_cost": 0.04729706534779498
+  }
+ },
+ "bootstrap: noise gives spread-out P, a clear edge a tiny P": {
+  "ok": true,
+  "detail": {
+   "mean_P_noise": 0.42548725637181406,
+   "P_edge": 0.0004997501249375312
+  }
+ }
+}

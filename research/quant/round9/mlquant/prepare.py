@@ -79,7 +79,7 @@ def load_metrics(files):
         return None
     d = pd.concat(parts, ignore_index=True)
     ts = pd.to_datetime(d["create_time"], utc=True, format="mixed")
-    out = pd.DataFrame({"ts": ts.astype("int64") // 10**6})
+    out = pd.DataFrame({"ts": ts.dt.as_unit("ms").astype("int64")})
     for c, src in zip(MET_COLS, ["sum_open_interest", "sum_open_interest_value", "count_toptrader_long_short_ratio",
                                  "sum_toptrader_long_short_ratio", "count_long_short_ratio",
                                  "sum_taker_long_short_vol_ratio"]):
@@ -93,7 +93,7 @@ def main():
     uni = json.loads((lst / "universe.json").read_text())
     syms = sorted({s for v in uni.values() for s in v})
     g = grid()
-    gms = (g.astype("int64") // 10**6).to_numpy()
+    gms = g.as_unit("ms").asi8
     T, S = len(g), len(syms)
     arr = {k: np.full((S, T), np.nan) for k in
            ["close", "high", "low", "qv", "tbqv", "fund", "fund_last8", "fund_n"] + MET_COLS}

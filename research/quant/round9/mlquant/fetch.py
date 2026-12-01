@@ -24,19 +24,25 @@ LAST_DAY = date(2026, 11, 30)  # the last complete UTC day before this study ran
 RATE = "4/s"
 
 
-def curl_batch(jobs, label):
-    """Download (url, dest) pairs not yet on disk with one curl process (keep-alive, rate-limited), then check each
-    zip; a broken file is deleted (a rerun fetches it again). Returns counts."""
+def curl_batch(jobs, label, streams=1):
+    """Download (url, dest) pairs not yet on disk with curl (keep-alive, rate-limited; with streams=2, two processes
+    at half the rate each, so never more than four requests a second in all), then check each zip; a broken file is
+    deleted (a rerun fetches it again). Returns counts."""
     todo = [(u, d) for u, d in jobs if not (os.path.exists(d) and os.path.getsize(d) > 0)]
     print(f"{label}: {len(jobs)} files, {len(todo)} to fetch", flush=True)
+    rate = RATE if streams == 1 else f"{4 // streams}/s"
     for i in range(0, len(todo), 2000):
         chunk = todo[i:i + 2000]
-        cfg = raw_dir("curlcfg") / f"{label}.cfg"
-        with open(cfg, "w") as f:
-            for u, d in chunk:
-                f.write(f'url = "{urllib.parse.quote(u, safe=":/?=&")}"\noutput = "{d}.part"\n')
-        subprocess.run(["curl", "--silent", "--show-error", "--fail", "--retry", "4", "--retry-delay", "15",
-                        "--rate", RATE, "-A", UA, "-K", str(cfg)], check=False)
+        procs = []
+        for k in range(streams):
+            cfg = raw_dir("curlcfg") / f"{label}_{k}.cfg"
+            with open(cfg, "w") as f:
+                for u, d in chunk[k::streams]:
+                    f.write(f'url = "{urllib.parse.quote(u, safe=":/?=&")}"\noutput = "{d}.part"\n')
+            procs.append(subprocess.Popen(["curl", "--silent", "--show-error", "--fail", "--retry", "4",
+                                           "--retry-delay", "15", "--rate", rate, "-A", UA, "-K", str(cfg)]))
+        for pr in procs:
+            pr.wait()
         for u, d in chunk:
             p = d + ".part"
             if os.path.exists(p):
@@ -76,7 +82,7 @@ def kl_job(s, m):
 def rank():
     pre = json.loads((raw_dir("listing") / "prefilter.json").read_text())
     jobs = sorted({kl_job(s, month_add(m, -1)) for m, ss in pre.items() for s in ss})
-    curl_batch(jobs, "rank")
+    curl_batch(jobs, "rank", streams=2)
 
 
 def members():
@@ -97,7 +103,8 @@ def members():
             if m == "2026-11":  # no monthly candle file yet: the daily files
                 for day in range(1, 31):
                     ds = f"2026-11-{day:02d}"
-                    kl.add((f"{VISION}/data/futures/um/daily/klines/{s}/4h/{s}-4h-{ds}.zip", str(dk / f"{s}-4h-{ds}.zip")))
+                    kl.add((f"{VISION}/data/futures/um/daily/klines/{s}/4h/{s}-4h-{ds}.zip",
+                            str(dk / f"{s}-4h-{ds}.zip")))
             y, mo = map(int, m.split("-"))
             first = date(y, mo, 1) - timedelta(days=8)
             last = min(date(y + (mo == 12), mo % 12 + 1, 1) - timedelta(days=1), LAST_DAY)
@@ -105,18 +112,19 @@ def members():
             while d <= last:
                 met.add((s, d.isoformat()))
                 d += timedelta(days=1)
-    curl_batch(sorted(kl), "kl4h")
-    curl_batch(sorted(fund), "funding")
+    curl_batch(sorted(kl), "kl4h", streams=2)
+    curl_batch(sorted(fund), "funding", streams=2)
     # metrics: only days the archive lists (one listing per symbol), to avoid a flood of 404s
     listed = {}
     for s in sorted({s for s, _ in met}):
         keys = s3_list(f"data/futures/um/daily/metrics/{s}/")
         listed[s] = {k.rsplit("-metrics-", 1)[1][:10] for k in keys if k.endswith(".zip")}
-    jobs = sorted((f"{VISION}/data/futures/um/daily/metrics/{s}/{s}-metrics-{d}.zip", str(dme / f"{s}-metrics-{d}.zip"))
-                  for s, d in met if d in listed[s])
+    # oldest days first, so the development years are complete before the scored years
+    jobs = [(f"{VISION}/data/futures/um/daily/metrics/{s}/{s}-metrics-{d}.zip", str(dme / f"{s}-metrics-{d}.zip"))
+            for d, s in sorted((d, s) for s, d in met if d in listed[s])]
     print(f"metrics: {len(met)} member-days wanted, {len(jobs)} listed in the archive", flush=True)
     (raw_dir("listing") / "metrics_listed.json").write_text(json.dumps({s: sorted(v) for s, v in listed.items()}))
-    curl_batch(jobs, "metrics")
+    curl_batch(jobs, "metrics", streams=2)
 
 
 def spot():
@@ -134,5 +142,19 @@ def spot():
         print(s, len(rows), "daily rows", flush=True)
 
 
+def other():
+    """Comparison only: US Treasury bill rates (2024-2026) and SPY's daily closes (Nasdaq's public quote API)."""
+    d = raw_dir("treasury")
+    base = "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv"
+    for y in (2024, 2025, 2026):
+        b = get(f"{base}/{y}/all?type=daily_treasury_bill_rates&field_tdr_date_value={y}&page&_format=csv")
+        (d / f"bills_{y}.csv").write_bytes(b)
+    d = raw_dir("spy")
+    # Nasdaq's quote API did not answer this script (no reply in minutes); stockanalysis.com's public API did
+    b = get("https://stockanalysis.com/api/symbol/e/spy/history?range=5Y&period=Daily")
+    (d / "SPY_sa.json").write_bytes(b)
+    print("treasury and SPY saved", flush=True)
+
+
 if __name__ == "__main__":
-    {"aggsizes": aggsizes, "rank": rank, "members": members, "spot": spot}[sys.argv[1]]()
+    {"aggsizes": aggsizes, "rank": rank, "members": members, "spot": spot, "other": other}[sys.argv[1]]()

@@ -118,10 +118,13 @@ def build(h_bars, cut_ms=None, daily_only=None):
     months = idx.strftime("%Y-%m")
     member = np.zeros((T, S), bool)
     pos = {s: i for i, s in enumerate(syms)}
+    dp = raw_dir("listing") / "dropped.json"
+    dropped = json.loads(dp.read_text()) if dp.exists() else {}  # member-months with > 5% of candles missing
     for m, ss in uni.items():
         rows = months == m
         for s in ss:
-            member[rows, pos[s]] = True
+            if s not in dropped.get(m, []):
+                member[rows, pos[s]] = True
     c = close.to_numpy()
     member &= ~np.isnan(c)  # a decision needs a close at t
     # next-h price return (target) and the trading return (a delisted coin's last close)
@@ -184,4 +187,8 @@ def build(h_bars, cut_ms=None, daily_only=None):
     n = g.transform("count")
     p["yrank"] = (g.rank(method="average") - 0.5) / n - 0.5
     p["up"] = (p["y"] > 0).astype(float).where(p["y"].notna())
-    return p.sort_values(["t", "sym"]).reset_index(drop=True)
+    p = p.sort_values(["t", "sym"]).reset_index(drop=True)
+    # dense inputs for the trading rules at every decision time (non-members too, to close their positions)
+    dense = {"times": gms[dec], "syms": syms, "member": member[dec], "ret": ret[dec], "fnext": fnext[dec],
+             "avgvol": avgvol.to_numpy()[dec], "r_30d": f["r_30d"].to_numpy()[dec], "btc": b}
+    return p, dense

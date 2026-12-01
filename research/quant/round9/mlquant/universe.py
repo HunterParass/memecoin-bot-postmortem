@@ -14,7 +14,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # -I drops the s
 from common import HERE, masked, raw_dir
 
 FIRST_MONTH, LAST_MONTH = "2020-03", "2026-11"  # member months
-N_MEMBERS, N_PREFILTER = 20, 50
+N_MEMBERS, N_PREFILTER = 20, 150
 BLIND_FIRST_MONTH = "2026-10"  # symbols whose first candle file is this month or later are never used
 
 STABLE = {"USDC", "BUSD", "TUSD", "FDUSD", "USDP", "DAI", "USDE", "USD1", "RLUSD", "PYUSD", "USTC", "UST", "EUR", "GBP",
@@ -142,9 +142,9 @@ def members():
     (lst / "universe.json").write_text(json.dumps(uni))
     (HERE / "universe.csv").write_text("month,rank,symbol,median_daily_quote_volume_prev_month,prefilter_rank\n"
                                        + "\n".join(rows) + "\n")
-    late = sum(r > 40 for r in recall)
+    late = sum(r > 0.8 * N_PREFILTER for r in recall)
     print(f"months {len(uni)}; members ever {len({s for v in uni.values() for s in v})}; "
-          f"months whose worst member pre-filter rank is 41-50: {late}", flush=True)
+          f"months whose worst member pre-filter rank is in the last fifth: {late}", flush=True)
 
 
 if __name__ == "__main__":
