@@ -44,6 +44,7 @@ Last updated: Nov 15, 2026 (the L99 and E120 build).
 
 ## 2. Where things stand
 
+- Dec 1 ~14:00 UTC (the owner): "lets get more tests going, focussing on analysis of patterns and stock/crypto numbers. Run some quants and lets also try to improve our scoring (All the coins we buy score 100 obviously by we should look into making that scoring more harsh)". The 100 is hard-coded for every BOOST buy (memebot/engine.py, Signal score=100.0; the rule is pass/fail). ROUND 9 launched, 9 Opus agents (research/quant/round9/): score (a graded harsher buy score on PRE-BLIND data only: shadow_oct2.csv + shadow_oct16.csv; must beat a random skip of the same size, sign-stable every week; any pass becomes a registered read-once test on post-Oct-17 buys, built but not run; no live change before certification test 3 reads ~Jan 29, 2027), chartcrypto and chartstocks (Lo-Mamaysky-Wang chart patterns), candles (candlestick patterns), roundnum (round numbers as support), leadlag (BTC leading alts intraday), mlquant (walk-forward LightGBM/linear on perps), volspike (high-volume return premium), cryptorev (crypto cross-sectional short-term reversal).
 - Dec 1: ROUND 8'S ACTIVIST READ (research/quant/round8/activist/RESULTS.md; plan b6ab553 before any price; fit 2005-2016 4ac2465; scored once on 2017 - Nov 2026 filings; k 5, bar P < 0.01): NOTHING PASSED. Buying at the first close after an initial 13D, 12 months: activists +10.3% a trade vs SPY +15.2% and random similar stocks +15.9% (114 trades; P 0.86 vs SPY). Targets rise ~6% over SPY before a public reader can buy, then lag (-4.9% at 12 months in 2017-2026). $2,000 -> $3,570 (10 slots) vs SPY $6,508 price-only. Coverage thin: 243 of 804 activist events priced; 77% of unpriced targets were later taken over; a post-score what-if (+25% per missing takeover) still trails SPY (break-even needs +37%). Activist list partly from general knowledge (archive blocked).
 DAY SUMMARY (Dec 1): 24 studies merged today, 0 passes. Both leads weakened: shortnew failed two independent replications (shortpop, shortxv); CEF rule 3 stands only against the CEF basket (ex-energy lags SPY) with the survivor doubt unresolvable for free (deadcef) and its mechanism not general (trustdisc). Five forward tests registered with a monthly job (research/forward/). The owner called it a day after this round.
 - Dec 1: ROUND 8'S CPINOW READ (research/quant/round8/cpinow/RESULTS.md; plan c9d94ee before any price; fit 2021-2024, X = 12 frozen 6edb520; test 21 releases Jan 2025 - Nov 2026 scored once; k 4 (unemployment dropped: no keyless forecast archive), bar P < 0.0125 plus random picks): NOTHING PASSED (best P 0.28). Kalshi's CPI brackets beat the free Cleveland Fed nowcast on every check (headline, day before: Brier 0.085 vs 0.106); a 50/50 mix never beat Kalshi alone. V1 +3.6% per $1 on 32 bets, all from one 9-cent bet (without it -27%); V2 core +29.6% on 12 bets but the "same as last month" placebo did better; V3 and V4 about -60% to -69%. Every rule lost in the fit period. Median tradeable bet ~$24.
@@ -644,6 +645,14 @@ Round 7+ queue (the owner's Nov 30 "don't stop": launch the top one whenever an 
     launch; a "don't buy the hot theme fund" check.
 74. Emerging-market currency carry (MXN, ZAR, PLN, HUF, CZK, BRL, TRY...) as its own pre-registered study, after
     round8/fxcarry's side table (7.4% a year in 2017-2026, seen in hindsight): fresh split and data, crash risk, access.
+75. (LAUNCHED Dec 1 as round9/score/) A graded, harsher BOOST buy score (today every buy scores 100), pre-blind data only.
+76. (LAUNCHED Dec 1 as round9/chartcrypto/ and round9/chartstocks/) Lo-Mamaysky-Wang chart patterns on crypto and US stocks.
+77. (LAUNCHED Dec 1 as round9/candles/) Candlestick patterns on crypto and SPY/QQQ.
+78. (LAUNCHED Dec 1 as round9/roundnum/) Round numbers as support/resistance (Osler) on BTC/ETH/SOL and SPY/QQQ.
+79. (LAUNCHED Dec 1 as round9/leadlag/) BTC leading altcoins at 1-5 minutes.
+80. (LAUNCHED Dec 1 as round9/mlquant/) Walk-forward machine-learning forecasts on Binance perps.
+81. (LAUNCHED Dec 1 as round9/volspike/) The high-volume return premium (Gervais, Kaniel & Mingelgrin) on stocks and crypto.
+82. (LAUNCHED Dec 1 as round9/cryptorev/) Crypto cross-sectional short-term reversal across ~100 coins.
 37. (DONE Dec 1, failed; round8/splits/) Stock-split and buyback announcement drift (Ikenberry et al.), after publication; Yahoo-heavy, run when it's free.
 
 Strategy and research
