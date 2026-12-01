@@ -53,6 +53,9 @@ def nasdaq():
         print('nasdaq hist', t, common.get(url, d + t + '_hist.json.gz'), flush=True)
         url = f'https://api.nasdaq.com/api/quote/{t}/dividends?assetclass=etf'
         print('nasdaq div', t, common.get(url, d + t + '_div.json.gz'), flush=True)
+        # The historical endpoint only reaches back 10 years; the chart endpoint has 2002 on (PLAN.md section 3).
+        url = f'https://api.nasdaq.com/api/quote/{t}/chart?assetclass=etf&fromdate=2002-07-01&todate=2026-11-30'
+        print('nasdaq chart', t, common.get(url, d + t + '_chart.json.gz'), flush=True)
 
 
 def treasury():
@@ -64,11 +67,12 @@ def treasury():
 
 
 def yahoo():
-    """Optional cross-check: dividend-adjusted closes, one request per fund (PLAN.md section 3)."""
+    """Optional cross-check: dividend-adjusted closes, one request per fund (PLAN.md section 3); SPY's dividends too,
+    which Nasdaq doesn't serve (Amendment 4)."""
     d = newdir('yahoo')
-    for t in ['IEF', 'TLT']:
+    for t in ['IEF', 'TLT', 'SPY']:
         url = (f'https://query2.finance.yahoo.com/v8/finance/chart/{t}?period1=1041379200&period2=1796083200'
-               '&interval=1d&events=div')
+               '&interval=1d&events=div&includeAdjustedClose=true')
         code = common.get(url, d + t + '.json.gz', tries=2)
         print('yahoo', t, code, flush=True)
         if code == 429:

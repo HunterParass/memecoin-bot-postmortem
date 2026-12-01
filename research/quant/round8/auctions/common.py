@@ -138,17 +138,54 @@ def _num(x):
         return np.nan
 
 
-def load_prices(t):
-    """Nasdaq closes for ticker t, Series indexed by date (historical endpoint; chart endpoint as fallback)."""
-    p = S + 'nasdaq/' + t + '_hist.json.gz'
-    j = read_gz_json(p)
-    rows = j['data']['tradesTable']['rows']
-    s = pd.Series({pd.Timestamp(pd.to_datetime(r['date'], format='%m/%d/%Y')): _num(r['close']) for r in rows})
+def load_prices(t, source='chart'):
+    """Nasdaq closes for ticker t, Series indexed by date. 'chart' reaches back to 2002; 'hist' (the historical
+    endpoint) only to Nov 2016 and is used as a check."""
+    j = read_gz_json(S + 'nasdaq/' + t + '_' + source + '.json.gz')
+    if source == 'chart':
+        rows = j['data']['chart']
+        s = pd.Series({pd.Timestamp(pd.to_datetime(r['z']['dateTime'], format='%m/%d/%Y')): _num(r['z']['close'])
+                       for r in rows})
+    else:
+        rows = j['data']['tradesTable']['rows']
+        s = pd.Series({pd.Timestamp(pd.to_datetime(r['date'], format='%m/%d/%Y')): _num(r['close']) for r in rows})
     return s.sort_index()
 
 
+def load_yahoo(t):
+    """Yahoo's closes, adjusted closes and dividends for t (cross-check; SPY's dividends)."""
+    j = read_gz_json(S + 'yahoo/' + t + '.json.gz')['chart']['result'][0]
+    idx = pd.to_datetime(j['timestamp'], unit='s').normalize()
+    q = j['indicators']
+    df = pd.DataFrame({'close': q['quote'][0]['close'], 'adjclose': q['adjclose'][0]['adjclose']}, index=idx)
+    divs = (j.get('events') or {}).get('dividends') or {}
+    dv = pd.Series({pd.to_datetime(int(v['date']), unit='s').normalize(): v['amount'] for v in divs.values()},
+                   dtype=float).sort_index()
+    return df[~df.index.duplicated()], dv
+
+
 def load_dividends(t):
-    """Cash dividends by ex-date for ticker t (Nasdaq), Series indexed by date."""
+    """Cash dividends by ex-date for ticker t (Amendment 4): Nasdaq's list misses most dividends before 2011-2013 and
+    has none for SPY, so the list is Nasdaq's amounts where Nasdaq has the ex-date, plus Yahoo's other ex-dates."""
+    nas = load_dividends_nasdaq(t)
+    yah = load_yahoo(t)[1]
+    extra = yah[~yah.index.isin(nas.index)]
+    out = pd.concat([nas, extra]).sort_index()
+    # Amendment 5: three Yahoo-only IEF amounts in 2003 disagree with the ex-date price drop (after the yield move)
+    # and with Nasdaq's 2003 amounts; Jul 1 and Aug 1 take the median of the fund's amounts within 6 months, and the
+    # Dec 16 "distribution" (no price drop) is dropped. Fit years only.
+    if t == 'IEF':
+        out = out.drop(pd.Timestamp('2003-12-16'), errors='ignore')
+        for d in ['2003-07-01', '2003-08-01']:
+            d = pd.Timestamp(d)
+            if d in out.index and out[d] > 0.5:
+                w = out[(out.index >= d - pd.Timedelta(days=183)) & (out.index <= d + pd.Timedelta(days=183))]
+                out[d] = float(w[w < 0.5].median())
+    return out
+
+
+def load_dividends_nasdaq(t):
+    """Cash dividends by ex-date for ticker t from Nasdaq, Series indexed by date."""
     j = read_gz_json(S + 'nasdaq/' + t + '_div.json.gz')
     rows = ((j.get('data') or {}).get('dividends') or {}).get('rows') or []
     out = {}
@@ -158,7 +195,7 @@ def load_dividends(t):
             continue
         dt = pd.Timestamp(pd.to_datetime(ex, format='%m/%d/%Y'))
         out[dt] = out.get(dt, 0.0) + _num(r.get('amount'))
-    return pd.Series(out, dtype=float).sort_index()
+    return pd.Series(out, index=pd.DatetimeIndex(sorted(out)), dtype=float)
 
 
 def total_returns(t):
@@ -206,35 +243,3 @@ def bill_returns(days):
     r = (prev_y / 100 - BILL_FEE) * gap / 365
     return r.iloc[1:]
 
-
-# ---------------------------------------------------------------- engine
-
-def event_index(days, dates):
-    """Trading-day position of each auction date (the next trading day if it isn't one)."""
-    days = pd.DatetimeIndex(days)
-    pos = days.searchsorted(pd.DatetimeIndex(dates))
-    return np.asarray(pos)
-
-
-def net_returns(p, rf, rb, cost):
-    """Daily net returns of a 0/1 position array p (p[t] applies to day t)."""
-    p = np.asarray(p, dtype=float)
-    sw = np.abs(np.diff(np.concatenate([[p[0]], p])))
-    return p * rf + (1 - p) * rb - cost * sw
-
-
-def growth(r):
-    """Log growth per year of daily simple returns (252 trading days a year)."""
-    r = np.asarray(r)
-    return np.log1p(r).sum() * 252 / len(r)
-
-
-def cagr(r, days):
-    days = pd.DatetimeIndex(days)
-    yrs = (days[-1] - days[0]).days / 365.25 + 1 / 252
-    return float(np.exp(np.log1p(np.asarray(r)).sum() / yrs) - 1)
-
-
-def max_drawdown(r):
-    w = np.cumprod(1 + np.asarray(r))
-    return float((w / np.maximum.accumulate(w) - 1).min())
