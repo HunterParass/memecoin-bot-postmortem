@@ -101,6 +101,34 @@ def spearman_changes(a, b):
     return float(pd.Series(np.diff(np.log(a))).corr(pd.Series(np.diff(np.log(b))), method='spearman'))
 
 
+def volume_check(cal, member, nvol, sv, tv, ticks):
+    """Amendment 2: per company and calendar year (at least 120 days), the FINRA rows used must move with the
+    company's Nasdaq volume (Spearman correlation of daily changes in log volume >= VOL_MIN); a year that fails gets
+    no FINRA data (sv, tv set to NaN in place). Returns the log."""
+    T, N = tv.shape
+    flagged, year_stats = [], []
+    for j in range(N):
+        for y in range(2009, 2027):
+            m = cal.year == y
+            ok = m & (tv[:, j] > 0) & (nvol[:, j] > 0)
+            if ok.sum() < 120:
+                continue
+            sc = spearman_changes(tv[ok, j].astype(float), nvol[ok, j])
+            year_stats.append(sc)
+            if sc < VOL_MIN:
+                flagged.append([ticks[j], y, round(sc, 3), int((m & member[:, j]).sum()),
+                                round(float(np.median(tv[ok, j] / nvol[ok, j])), 3)])
+                sv[m, j] = np.nan
+                tv[m, j] = np.nan
+    ys = np.array(year_stats)
+    return {'threshold': VOL_MIN, 'company_years': int(len(ys)),
+            'spearman_quantiles_0.5_1_2_5_50pct': [round(float(x), 3) for x in
+                                                   np.quantile(ys, [.005, .01, .02, .05, .5])],
+            'histogram_from_-0.4_step_0.1': np.histogram(ys, bins=np.arange(-0.4, 1.01, 0.1))[0].tolist(),
+            'flagged': {'cols': ['ticker', 'year', 'Spearman of changes', 'member days',
+                                 'median FINRA / Nasdaq volume'], 'rows': flagged}}
+
+
 def search_symbols(cal, member, have_file, nvol, sv, tv, px, ticks, sample=40, min_sc=0.5, margin=0.15):
     """Amendment 1, step 3: days a company needs (member days and the 80 trading days before them) that still have
     no FINRA row, in blocks of at least 20 days, are matched against every FINRA symbol by volume: the symbol whose
@@ -115,7 +143,10 @@ def search_symbols(cal, member, have_file, nvol, sv, tv, px, ticks, sample=40, m
         idx = np.where(miss[:, j])[0]
         if len(idx) < 20:
             continue
-        cut = np.where(np.diff(idx) > 10)[0] + 1
+        # blocks: runs of missing days, cut at gaps of more than 10 days and at each new year (a company may have
+        # used two old tickers in one run, e.g. MHP then MHFI for S&P Global)
+        yr = cal.year.values[idx]
+        cut = np.where((np.diff(idx) > 10) | (np.diff(yr) != 0))[0] + 1
         for b in np.split(idx, cut):
             if len(b) >= 20:
                 blocks.append((j, b))
@@ -357,34 +388,11 @@ def main():
                                        'days linked'], 'rows': links}
     checks['ticker_link_candidates'] = tried
     print('links', links, flush=True)
+    # The volume check (Amendment 2) runs first, so that rows of another security are dropped and then searched for
+    # like missing ones (Amendment 3), and once more on the final data.
+    checks['volume_check_first'] = volume_check(cal, member, nvol, sv, tv, ticks)
     checks['symbol_search'] = search_symbols(cal, member, have_file, nvol, sv, tv, px, ticks)
-
-
-    # Volume check per company-year (Amendment 2): the FINRA rows used must move with the company's Nasdaq volume.
-    yrs_all = cal.year
-    flagged, year_stats = [], []
-    for j in range(N):
-        for y in range(2009, 2027):
-            m = yrs_all == y
-            ok = m & (tv[:, j] > 0) & (nvol[:, j] > 0)
-            if ok.sum() < 120:
-                continue
-            la, lb = np.log(tv[ok, j].astype(float)), np.log(nvol[ok, j])
-            sc = float(pd.Series(np.diff(la)).corr(pd.Series(np.diff(lb)), method='spearman'))
-            year_stats.append(sc)
-            if sc < VOL_MIN:
-                flagged.append([ticks[j], y, round(sc, 3), int((m & member[:, j]).sum()),
-                                round(float(np.median(np.exp(la - lb))), 3)])
-                sv[m, j] = np.nan
-                tv[m, j] = np.nan
-    ys = np.array(year_stats)
-    checks['volume_check'] = {'threshold': VOL_MIN, 'company_years': int(len(ys)),
-                              'spearman_quantiles_0.5_1_2_5_50pct': [round(float(x), 3) for x in
-                                                                     np.quantile(ys, [.005, .01, .02, .05, .5])],
-                              'histogram_from_-0.4_step_0.1': np.histogram(ys, bins=np.arange(-0.4, 1.01, 0.1))[0]
-                              .tolist(),
-                              'flagged': {'cols': ['ticker', 'year', 'Spearman of changes', 'member days',
-                                                   'median FINRA / Nasdaq volume'], 'rows': flagged}}
+    checks['volume_check'] = volume_check(cal, member, nvol, sv, tv, ticks)
     print('volume check', checks['volume_check'], flush=True)
 
     # Missing prices by fifth (month-ends): members ranked by that day's FINRA ratio (any member ticker listed),
