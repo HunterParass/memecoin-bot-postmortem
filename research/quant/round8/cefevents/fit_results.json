@@ -1,0 +1,382 @@
+{
+ "period": [
+  "2005-01-01",
+  "2016-12-31",
+  "2016-12-30"
+ ],
+ "by_X": {
+  "none": {
+   "R1_tender": {
+    "stats": {
+     "n": 58,
+     "mean_net": -0.01390582982005556,
+     "mean_basket": 0.010063384388690812,
+     "mean_e": -0.023969214208746367,
+     "median_e": -0.012969679704552185,
+     "share_e_pos": 0.41379310344827586,
+     "mean_hold_days": 50.1551724137931,
+     "mean_spy": 0.010129156011839469,
+     "mean_disc_entry": -0.08002608139785443,
+     "p_basket": 0.9586041395860414,
+     "null2_events": 58,
+     "null2_dropped": 0,
+     "mean_null2": -0.00765663325789649,
+     "mean_d": -0.016312580950849878,
+     "p_random": 0.8828117188281172,
+     "uncentred_share": 0.9535232383808095,
+     "random_draws_mean": -0.0078016745217972085,
+     "random_draws_p95": 0.008175055660211034,
+     "pass": false
+    },
+    "dropped": {
+     "not_in_panel": 0,
+     "not_eligible": 15,
+     "filter_X": 0,
+     "fund_already_held": 5,
+     "no_days_left": 0
+    }
+   },
+   "R2_settlement": {
+    "stats": {
+     "n": 9,
+     "mean_net": -0.03688110257149488,
+     "mean_basket": 0.00659056171924181,
+     "mean_e": -0.04347166429073669,
+     "median_e": -0.043341777415223,
+     "share_e_pos": 0.2222222222222222,
+     "mean_hold_days": 58.666666666666664,
+     "mean_spy": -0.005817436905789681,
+     "mean_disc_entry": -0.0647295209401071,
+     "p_basket": 1.0,
+     "null2_events": 9,
+     "null2_dropped": 0,
+     "mean_null2": -0.011074939712124943,
+     "mean_d": -0.03239672457861175,
+     "p_random": 0.978002199780022,
+     "uncentred_share": 0.9420289855072463,
+     "random_draws_mean": -0.011842961988289866,
+     "random_draws_p95": 0.023820929662310884,
+     "pass": false
+    },
+    "dropped": {
+     "not_in_panel": 0,
+     "not_eligible": 1,
+     "filter_X": 0,
+     "fund_already_held": 0,
+     "no_days_left": 0
+    }
+   },
+   "R3_activist_13d": {
+    "stats": {
+     "n": 46,
+     "mean_net": 0.04483795637661089,
+     "mean_basket": 0.043666086935215065,
+     "mean_e": 0.0011718694413958024,
+     "median_e": 0.0040625107461718735,
+     "share_e_pos": 0.5217391304347826,
+     "mean_hold_days": 62.630434782608695,
+     "mean_spy": 0.05109322845896271,
+     "mean_disc_entry": -0.08203858977082276,
+     "p_basket": 0.47425257474252575,
+     "null2_events": 46,
+     "null2_dropped": 0,
+     "mean_null2": -0.009285480648369345,
+     "mean_d": 0.010457350089765149,
+     "p_random": 0.18238176182381763,
+     "uncentred_share": 0.1634182908545727,
+     "random_draws_mean": -0.00914738763877362,
+     "random_draws_p95": 0.008488323613184317,
+     "pass": false
+    },
+    "dropped": {
+     "not_in_panel": 0,
+     "not_eligible": 11,
+     "filter_X": 0,
+     "fund_already_held": 0,
+     "no_days_left": 0
+    }
+   },
+   "R4_pooled": {
+    "stats": {
+     "n": 103,
+     "mean_net": 0.009738595524207668,
+     "mean_basket": 0.023657234268734124,
+     "mean_e": -0.013918638744526451,
+     "median_e": -0.0075782776054715215,
+     "share_e_pos": 0.4563106796116505,
+     "mean_hold_days": 56.20388349514563,
+     "mean_spy": 0.02820064389219492,
+     "mean_disc_entry": -0.0795967345316386,
+     "p_basket": 0.9505049495050495,
+     "null2_events": 103,
+     "null2_dropped": 0,
+     "mean_null2": -0.008334967353624025,
+     "mean_d": -0.005583671390902426,
+     "p_random": 0.7547245275472453,
+     "uncentred_share": 0.7796101949025487,
+     "random_draws_mean": -0.00846291128225867,
+     "random_draws_p95": 0.003800057537038674,
+     "pass": false
+    },
+    "dropped": {
+     "not_in_panel": 0,
+     "not_eligible": 27,
+     "filter_X": 0,
+     "fund_already_held": 15,
+     "no_days_left": 0
+    }
+   }
+  },
+  "-0.03": {
+   "R1_tender": {
+    "stats": {
+     "n": 49,
+     "mean_net": -0.012654296213879696,
+     "mean_basket": 0.007609955395870034,
+     "mean_e": -0.020264251609749734,
+     "median_e": -0.008301097324782248,
+     "share_e_pos": 0.4489795918367347,
+     "mean_hold_days": 48.714285714285715,
+     "mean_spy": 0.011544326230729814,
+     "mean_disc_entry": -0.09795297237176782,
+     "p_basket": 0.9346065393460654,
+     "null2_events": 49,
+     "null2_dropped": 0,
+     "mean_null2": -0.007864574513389507,
+     "mean_d": -0.012399677096360221,
+     "p_random": 0.8306169383061693,
+     "uncentred_share": 0.8800599700149925,
+     "random_draws_mean": -0.0076438542030037165,
+     "random_draws_p95": 0.009555167371204704,
+     "pass": false
+    },
+    "dropped": {
+     "not_in_panel": 0,
+     "not_eligible": 15,
+     "filter_X": 9,
+     "fund_already_held": 5,
+     "no_days_left": 0
+    }
+   },
+   "R2_settlement": {
+    "stats": {
+     "n": 7,
+     "mean_net": -0.03938131823919766,
+     "mean_basket": 0.00678312406017227,
+     "mean_e": -0.04616444229936993,
+     "median_e": -0.06278858480266987,
+     "share_e_pos": 0.2857142857142857,
+     "mean_hold_days": 57.42857142857143,
+     "mean_spy": -0.019688450781690507,
+     "mean_disc_entry": -0.08500833852420708,
+     "p_basket": 1.0,
+     "null2_events": 7,
+     "null2_dropped": 0,
+     "mean_null2": -0.009574325201970754,
+     "mean_d": -0.03659011709739918,
+     "p_random": 0.97000299970003,
+     "uncentred_share": 0.9705147426286856,
+     "random_draws_mean": -0.009948664275214814,
+     "random_draws_p95": 0.02356228310603334,
+     "pass": false
+    },
+    "dropped": {
+     "not_in_panel": 0,
+     "not_eligible": 1,
+     "filter_X": 2,
+     "fund_already_held": 0,
+     "no_days_left": 0
+    }
+   },
+   "R3_activist_13d": {
+    "stats": {
+     "n": 38,
+     "mean_net": 0.05130097577132506,
+     "mean_basket": 0.0425985606608684,
+     "mean_e": 0.00870241511045665,
+     "median_e": 0.0054271020501369185,
+     "share_e_pos": 0.5526315789473685,
+     "mean_hold_days": 62.55263157894737,
+     "mean_spy": 0.04988335234717667,
+     "mean_disc_entry": -0.11035691988895167,
+     "p_basket": 0.20027997200279973,
+     "null2_events": 38,
+     "null2_dropped": 0,
+     "mean_null2": -0.007093349653044967,
+     "mean_d": 0.015795764763501616,
+     "p_random": 0.06239376062393761,
+     "uncentred_share": 0.08445777111444278,
+     "random_draws_mean": -0.0069278669833096294,
+     "random_draws_p95": 0.0120345433868818,
+     "pass": false
+    },
+    "dropped": {
+     "not_in_panel": 0,
+     "not_eligible": 11,
+     "filter_X": 8,
+     "fund_already_held": 0,
+     "no_days_left": 0
+    }
+   },
+   "R4_pooled": {
+    "stats": {
+     "n": 87,
+     "mean_net": 0.013083359855245173,
+     "mean_basket": 0.021576732066295953,
+     "mean_e": -0.008493372211050784,
+     "median_e": -0.000926715585238394,
+     "share_e_pos": 0.4827586206896552,
+     "mean_hold_days": 54.758620689655174,
+     "mean_spy": 0.027713459802396794,
+     "mean_disc_entry": -0.10309832852212202,
+     "p_basket": 0.8555144485551445,
+     "null2_events": 87,
+     "null2_dropped": 0,
+     "mean_null2": -0.00749246588500478,
+     "mean_d": -0.0010009063260460057,
+     "p_random": 0.5517448255174483,
+     "uncentred_share": 0.5507246376811594,
+     "random_draws_mean": -0.007266319418372803,
+     "random_draws_p95": 0.0065391133741770704,
+     "pass": false
+    },
+    "dropped": {
+     "not_in_panel": 0,
+     "not_eligible": 27,
+     "filter_X": 18,
+     "fund_already_held": 13,
+     "no_days_left": 0
+    }
+   }
+  },
+  "-0.06": {
+   "R1_tender": {
+    "stats": {
+     "n": 46,
+     "mean_net": -0.01217821615723097,
+     "mean_basket": 0.010433122618134286,
+     "mean_e": -0.022611338775365256,
+     "median_e": -0.010675892873902377,
+     "share_e_pos": 0.43478260869565216,
+     "mean_hold_days": 49.08695652173913,
+     "mean_spy": 0.013932789774903871,
+     "mean_disc_entry": -0.1018950200656407,
+     "p_basket": 0.9392060793920608,
+     "null2_events": 46,
+     "null2_dropped": 0,
+     "mean_null2": -0.007597835496739473,
+     "mean_d": -0.015013503278625785,
+     "p_random": 0.8583141685831417,
+     "uncentred_share": 0.9115442278860569,
+     "random_draws_mean": -0.007684726333617682,
+     "random_draws_p95": 0.01104810097702771,
+     "pass": false
+    },
+    "dropped": {
+     "not_in_panel": 0,
+     "not_eligible": 15,
+     "filter_X": 12,
+     "fund_already_held": 5,
+     "no_days_left": 0
+    }
+   },
+   "R2_settlement": {
+    "stats": {
+     "n": 6,
+     "mean_net": -0.0451722892330601,
+     "mean_basket": 0.01194200457501073,
+     "mean_e": -0.05711429380807084,
+     "median_e": -0.07038830757173244,
+     "share_e_pos": 0.16666666666666666,
+     "mean_hold_days": 56.5,
+     "mean_spy": -0.006442213349862984,
+     "mean_disc_entry": -0.09361311260832966,
+     "p_basket": 1.0,
+     "null2_events": 6,
+     "null2_dropped": 0,
+     "mean_null2": -0.010211322923304032,
+     "mean_d": -0.046902970884766804,
+     "p_random": 1.0,
+     "uncentred_share": 0.9820089955022488,
+     "random_draws_mean": -0.010327412170941113,
+     "random_draws_p95": 0.02459682886557915,
+     "pass": false
+    },
+    "dropped": {
+     "not_in_panel": 0,
+     "not_eligible": 1,
+     "filter_X": 3,
+     "fund_already_held": 0,
+     "no_days_left": 0
+    }
+   },
+   "R3_activist_13d": {
+    "stats": {
+     "n": 34,
+     "mean_net": 0.060695077001854655,
+     "mean_basket": 0.048764607558392466,
+     "mean_e": 0.011930469443462191,
+     "median_e": 0.007390719107994978,
+     "share_e_pos": 0.5588235294117647,
+     "mean_hold_days": 62.5,
+     "mean_spy": 0.052928636637584715,
+     "mean_disc_entry": -0.11749943467542422,
+     "p_basket": 0.12968703129687031,
+     "null2_events": 34,
+     "null2_dropped": 0,
+     "mean_null2": -0.006125479197358208,
+     "mean_d": 0.018055948640820395,
+     "p_random": 0.0453954604539546,
+     "uncentred_share": 0.06296851574212893,
+     "random_draws_mean": -0.006208636237000451,
+     "random_draws_p95": 0.01313492948757496,
+     "pass": false
+    },
+    "dropped": {
+     "not_in_panel": 0,
+     "not_eligible": 11,
+     "filter_X": 12,
+     "fund_already_held": 0,
+     "no_days_left": 0
+    }
+   },
+   "R4_pooled": {
+    "stats": {
+     "n": 80,
+     "mean_net": 0.016589366058062983,
+     "mean_basket": 0.025716304312164096,
+     "mean_e": -0.009126938254101113,
+     "median_e": -0.003522595463191107,
+     "share_e_pos": 0.475,
+     "mean_hold_days": 54.7875,
+     "mean_spy": 0.03079172411025668,
+     "mean_disc_entry": -0.1083992033912089,
+     "p_basket": 0.861013898610139,
+     "null2_events": 80,
+     "null2_dropped": 0,
+     "mean_null2": -0.006883598052159945,
+     "mean_d": -0.0022433402019411686,
+     "p_random": 0.6094390560943905,
+     "uncentred_share": 0.5897051474262869,
+     "random_draws_mean": -0.0070798361384187235,
+     "random_draws_p95": 0.006536287839878978,
+     "pass": false
+    },
+    "dropped": {
+     "not_in_panel": 0,
+     "not_eligible": 27,
+     "filter_X": 27,
+     "fund_already_held": 11,
+     "no_days_left": 0
+    }
+   }
+  }
+ },
+ "run_at": "2026-12-01 01:35 UTC",
+ "chosen_X": "-0.03",
+ "score_R4_mean_e": {
+  "none": -0.013918638744526451,
+  "-0.03": -0.008493372211050784,
+  "-0.06": -0.009126938254101113
+ }
+}
