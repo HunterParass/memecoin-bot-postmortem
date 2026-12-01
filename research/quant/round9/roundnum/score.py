@@ -47,12 +47,18 @@ def pooled_rate(cs):
 
 def main():
     t0 = time.time()
+    # --dry: a code check on fit-period data only (data cut at the split, "scored" = 2022-2023); writes
+    # results_dry.json and never loads anything after Dec 31, 2023.
+    dry = "--dry" in sys.argv
+    end = common.SPLIT if dry else None
+    split = np.datetime64("2022-01-01T00:00") if dry else common.SPLIT
     fz = json.load(open(os.path.join(common.HERE, "frozen.json")))
     k1, k2, h2 = fz["T1"]["kappa"], fz["T2"]["kappa"], fz["T2"]["crypto_h"]
     k3, k4, k5 = fz["T3"]["kappa"], fz["T4"]["kappa"], fz["T5"]["kappa"]
     kappas = sorted({k1, k2, k3, k4})
-    lo_day = common.SPLIT.astype("datetime64[D]")
-    last = max(np.load(os.path.join(common.scratch(), "prepared", f"{a}.npz"))["t"][-1] for a in common.ASSETS)
+    lo_day = split.astype("datetime64[D]")
+    last = (common.SPLIT - np.timedelta64(1, "m")) if dry else \
+        max(np.load(os.path.join(common.scratch(), "prepared", f"{a}.npz"))["t"][-1] for a in common.ASSETS)
     days = S.period_days(str(lo_day), str(last.astype("datetime64[D]")))
     rf = S.rf_for(days)
     rng = np.random.default_rng(common.SEED_ENTRIES)
@@ -66,7 +72,7 @@ def main():
     trade_info = {}
     hold = {}
     for a in common.ASSETS:
-        A = E.load(a)
+        A = E.load(a, end=end)
         info = {"bars": A.n, "last_bar": str(A.t[-1])}
         h = common.CRYPTO_H[h2] * 5 if A.crypto else 1
         tabs = {}
@@ -103,15 +109,15 @@ def main():
         # T3 / T4: fade the touch, follow the cross (round, controls, placebo; random entries; cost variants)
         for test, rule, k in (("T3", "R1", k3), ("T4", "R2", k4)):
             for g in ("R",) + S.CTRL + PLAC:
-                r, ti = S.sleeve(A, k, S.rule_entries(tabs[k][g], rule), days, rf, common.COST[a], common.SPLIT)
+                r, ti = S.sleeve(A, k, S.rule_entries(tabs[k][g], rule), days, rf, common.COST[a], split)
                 sl.setdefault((test, g), []).append(r)
                 if g == "R":
                     trade_info[f"{test}|{a}"] = ti
                     for var, cost in (("gross", 0.0), ("low", common.COST_LOW[a])):
-                        r2, _ = S.sleeve(A, k, S.rule_entries(tabs[k][g], rule), days, rf, cost, common.SPLIT)
+                        r2, _ = S.sleeve(A, k, S.rule_entries(tabs[k][g], rule), days, rf, cost, split)
                         sl_cost.setdefault((test, var), []).append(r2)
             nsig = trade_info[f"{test}|{a}"]["signals"]
-            rand[test] += S.random_entry_sleeves(A, k, nsig, days, rf, common.COST[a], common.SPLIT,
+            rand[test] += S.random_entry_sleeves(A, k, nsig, days, rf, common.COST[a], split,
                                                  common.N_RANDOM_ENTRIES, rng) / len(common.ASSETS)
             print(a, test, f"{time.time() - t0:.0f}s", flush=True)
         del tabs
@@ -121,16 +127,16 @@ def main():
         names = ("ATH",) + ATH_CTRL + ATH_PLAC
         ev = E.ath_events(A, k5, mults, g)
         for m, nm in zip(mults, names):
-            r, ti = S.sleeve(A, k5, ev[m], days, rf, common.COST[a], common.SPLIT)
+            r, ti = S.sleeve(A, k5, ev[m], days, rf, common.COST[a], split)
             sl.setdefault(("T5", nm), []).append(r)
             if nm == "ATH":
                 trade_info[f"T5|{a}"] = ti
                 for var, cost in (("gross", 0.0), ("low", common.COST_LOW[a])):
-                    r2, _ = S.sleeve(A, k5, ev[m], days, rf, cost, common.SPLIT)
+                    r2, _ = S.sleeve(A, k5, ev[m], days, rf, cost, split)
                     sl_cost.setdefault(("T5", var), []).append(r2)
         rand["T5"] += S.random_entry_sleeves(A, k5, trade_info[f"T5|{a}"]["signals"], days, rf, common.COST[a],
-                                             common.SPLIT, common.N_RANDOM_ENTRIES, rng) / len(common.ASSETS)
-        hold[a] = S.hold_sleeve(A, days, rf, common.COST[a], common.SPLIT)
+                                             split, common.N_RANDOM_ENTRIES, rng) / len(common.ASSETS)
+        hold[a] = S.hold_sleeve(A, days, rf, common.COST[a], split)
         out["assets"][a] = info
         print(a, "done", f"{time.time() - t0:.0f}s", flush=True)
         del A
@@ -218,7 +224,7 @@ def main():
     for t in ("T3", "T4", "T5"):
         tests[t]["practical"] = bool(tests[t]["passes"] and tests[t]["perf"]["sharpe"] > bench["basket"]["sharpe"])
     out["runtime_s"] = round(time.time() - t0)
-    with open(os.path.join(common.HERE, "results.json"), "w") as f:
+    with open(os.path.join(common.HERE, "results_dry.json" if dry else "results.json"), "w") as f:
         json.dump(out, f, indent=1, default=float)
     for t in ("T1", "T2"):
         x = tests[t]

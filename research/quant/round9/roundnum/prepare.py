@@ -111,7 +111,11 @@ def main():
             "misaligned": misaligned, "expected_bars": expected, "missing_share": round(1 - len(t) / expected, 5),
             "bad_ohlc_bars": bad, "gaps_over_30min": len(gaps),
             "gaps_list": [[str(t[g]), int(dt_min[g])] for g in gaps[:60]],
-            "ok": bool(misaligned == 0 and bad == 0 and (1 - len(t) / expected) < 0.01),
+            "misaligned_window": [str(t[np.flatnonzero(t.astype(np.int64) % 5 != 0)][0]),
+                                  str(t[np.flatnonzero(t.astype(np.int64) % 5 != 0)][-1])] if misaligned else None,
+            # Amendment 5: a few off-grid bars (Binance restarted 3 minutes off the grid after its Feb 2018
+            # outage) are real 5-minute bars and are kept.
+            "ok": bool(misaligned < 0.001 * len(t) and bad == 0 and (1 - len(t) / expected) < 0.01),
         }
         print(a, checks[a]["bars"], checks[a]["first"], checks[a]["last"], "ok" if checks[a]["ok"] else "FAIL",
               flush=True)
