@@ -1,0 +1,32 @@
+{
+ "IPO": {
+  "days": 3299,
+  "days_gap_over_1pct": 0,
+  "first": 20131016,
+  "growth_nasdaq_with_divs": 2.343271154443197,
+  "growth_yahoo_adjclose": 2.3440410909997693,
+  "last": 20261127,
+  "max_close_gap": 0.00027022490630279616,
+  "median_close_gap": 0.0
+ },
+ "IWM": {
+  "days": 4252,
+  "days_gap_over_1pct": 0,
+  "first": 20100104,
+  "growth_nasdaq_with_divs": 5.359577430527495,
+  "growth_yahoo_adjclose": 5.356750686289664,
+  "last": 20261127,
+  "max_close_gap": 0.001512776316914044,
+  "median_close_gap": 0.0
+ },
+ "SPY": {
+  "days": 4252,
+  "days_gap_over_1pct": 0,
+  "first": 20100104,
+  "growth_nasdaq_with_divs": 8.639403610804434,
+  "growth_yahoo_adjclose": 8.632557483399513,
+  "last": 20261127,
+  "max_close_gap": 0.003107265415627114,
+  "median_close_gap": 0.0
+ }
+}

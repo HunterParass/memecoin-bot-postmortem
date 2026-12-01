@@ -49,6 +49,16 @@ class Panel:
             for x in open(p):
                 d = json.loads(x)
                 self.divs[d["symbol"]] = d["divs"]
+        # amendment 9: Nasdaq gives no dividend history for symbols listed elsewhere; SPY, IPO and IWM (NYSE Arca)
+        # take theirs from Yahoo's chart reply (ex-dates and cash amounts; these ETFs never split)
+        from datetime import datetime, timezone
+        for s in ("SPY", "IPO", "IWM"):
+            q = raw("yahoo", f"{s}.json")
+            if os.path.exists(q) and not self.divs.get(s):
+                res = json.load(open(q))["chart"]["result"][0]
+                ev = (res.get("events") or {}).get("dividends") or {}
+                self.divs[s] = [[datetime.fromtimestamp(int(v["date"]), tz=timezone.utc).strftime("%Y-%m-%d"),
+                                 float(v["amount"]), "Cash", "USD"] for v in ev.values()]
 
     def total_return(self, sym):
         """TR[t] / TR[t-1] = close[t] / close[t-1] + dividend / close[t-1] on ex-dates (reinvested)."""
@@ -101,8 +111,8 @@ def trade_net(P, sym, e, x, cap_e, cap_x, move_e=None, mult=1.0):
 class Pool:
     """Today's screener stocks (pool.csv) placed in the panel, with size on any day = today's cap x price ratio."""
 
-    def __init__(self, P, pool_rows):
-        rows = [r for r in pool_rows if r["symbol"] in P.col]
+    def __init__(self, P, pool_rows, only=None):
+        rows = [r for r in pool_rows if r["symbol"] in P.col and (only is None or r["symbol"] in only)]
         self.sym = [r["symbol"] for r in rows]
         self.j = np.array([P.col[s] for s in self.sym])
         self.sector = np.array([r["sector"] for r in rows])

@@ -1,0 +1,11 @@
+{
+ "bar": "per trade: mean excess over SPY and over the null both > 0, each P < 0.01 (block bootstrap over entry months); and (amendment 2) calendar time: mean monthly excess over SPY and over the null portfolio both > 0, each P < 0.01 (3-month blocks)",
+ "frozen_at_utc": "2026-12-01 02:02",
+ "hot_X": 0.1,
+ "rule": "highest min(mean excess over SPY, over null) at 12 months, >= 30 fitting trades",
+ "scored": {
+  "priced_from": "2018-01-01",
+  "priced_to": "2025-11-30",
+  "priced_to_36m": "2023-11-30"
+ }
+}

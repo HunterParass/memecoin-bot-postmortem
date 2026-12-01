@@ -109,15 +109,24 @@ def factor_after(spl, yyyymmdd):
     return f
 
 
+def nasdaq_listed():
+    """Symbols listed on Nasdaq today (the screener filtered by exchange): the only ones with dividend histories."""
+    rows = json.load(open(raw("screener_nasdaq", "screener.json")))["data"]["rows"]
+    return {(r.get("symbol") or "").strip().upper() for r in rows}
+
+
 class Study:
-    def __init__(self, with_divs=True):
+    def __init__(self, with_divs=True, pool="nasdaq"):
         self.P = Panel()
         if with_divs:
             self.P.load_dividends()
         else:
             self.P.divs = {}
         self.pool_rows = list(csv.DictReader(open(os.path.join(HERE, "pool.csv"))))
-        self.pool = Pool(self.P, self.pool_rows)
+        # amendment 9: the null pool is the Nasdaq-listed seasoned stocks (complete dividend histories);
+        # pool="all" keeps the NYSE ones too, price only (a sensitivity)
+        self.nasdaq = nasdaq_listed()
+        self.pool = Pool(self.P, self.pool_rows, only=self.nasdaq if pool == "nasdaq" else None)
         self.sec, self.scap = screener_sectors()
         self.splits = split_factors()
         self.xb = xbrl_points()
