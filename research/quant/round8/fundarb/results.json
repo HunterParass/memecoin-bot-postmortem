@@ -1,0 +1,2473 @@
+{
+ "scored_period": [
+  "2025-10-01",
+  "2026-11-29"
+ ],
+ "k": 5,
+ "level": 0.01,
+ "variants": {
+  "V1": {
+   "cagr_pct": 0.11,
+   "end_usd": 2003.0,
+   "end_usd_own_capital": 2002.6,
+   "tbill_cagr_pct": 3.9,
+   "lend_cagr_pct": 3.57,
+   "excess_vs_tbill_pts": -3.79,
+   "excess_vs_lend_pts": -3.46,
+   "p_vs_tbill": 1.0,
+   "share_resamples_not_beating_tbill": 1.0,
+   "p_vs_lend": 1.0,
+   "share_resamples_not_beating_lend": 1.0,
+   "sharpe_excess_tbill": -16.39,
+   "worst_week_pct": -0.11,
+   "worst_week_start": "2025-12-03",
+   "losing_weeks": 4,
+   "weeks_below_tbill": 58,
+   "weeks": 61,
+   "max_drawdown_pct": -0.23,
+   "opens": 1,
+   "coin_days_on": 51,
+   "funding_usd": 10.4,
+   "trading_cost_usd": 5.0,
+   "transfer_cost_usd": 3.2,
+   "transfers": 2,
+   "rebalances": 0,
+   "liquidations": 0,
+   "liquidation_events": [],
+   "closest_call_pct": 32.0,
+   "closest_call": [
+    "BTC",
+    "2025-11-21",
+    "BN"
+   ],
+   "weekly_returns_pct": [
+    -0.075,
+    0.0,
+    -0.0203,
+    0.0852,
+    0.0896,
+    0.0662,
+    0.0237,
+    0.1118,
+    0.0455,
+    -0.1148,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0828
+   ],
+   "random_timing": {
+    "p_rand": 0.5068,
+    "median_random_end_usd": 2002.6,
+    "random_runs_liquidated_share": 0.0
+   },
+   "passes": false,
+   "verdict": "no evidence",
+   "settings": {
+    "coins": [
+     "BTC"
+    ],
+    "X": 10,
+    "Y": 0,
+    "D": 7,
+    "tuned": true
+   }
+  },
+  "V2": {
+   "cagr_pct": 0.59,
+   "end_usd": 2014.0,
+   "end_usd_own_capital": 2013.8,
+   "tbill_cagr_pct": 3.9,
+   "lend_cagr_pct": 3.57,
+   "excess_vs_tbill_pts": -3.3,
+   "excess_vs_lend_pts": -2.98,
+   "p_vs_tbill": 1.0,
+   "share_resamples_not_beating_tbill": 1.0,
+   "p_vs_lend": 1.0,
+   "share_resamples_not_beating_lend": 1.0,
+   "sharpe_excess_tbill": -7.01,
+   "worst_week_pct": -0.19,
+   "worst_week_start": "2026-11-25",
+   "losing_weeks": 25,
+   "weeks_below_tbill": 53,
+   "weeks": 61,
+   "max_drawdown_pct": -0.39,
+   "opens": 6,
+   "coin_days_on": 903,
+   "funding_usd": 45.4,
+   "trading_cost_usd": 16.8,
+   "transfer_cost_usd": 15.1,
+   "transfers": 13,
+   "rebalances": 20,
+   "liquidations": 0,
+   "liquidation_events": [],
+   "closest_call_pct": 12.5,
+   "closest_call": [
+    "SOL",
+    "2025-10-10",
+    "BN"
+   ],
+   "weekly_returns_pct": [
+    -0.1692,
+    0.0498,
+    0.1229,
+    0.0294,
+    -0.0397,
+    0.0617,
+    -0.0266,
+    -0.0146,
+    -0.0053,
+    -0.0056,
+    0.0931,
+    0.0258,
+    0.0127,
+    0.0112,
+    0.0954,
+    0.0393,
+    -0.0283,
+    0.0019,
+    -0.0255,
+    0.082,
+    -0.0299,
+    0.0651,
+    -0.0352,
+    0.0449,
+    0.0365,
+    0.1045,
+    -0.0715,
+    0.1078,
+    -0.0405,
+    0.0719,
+    0.0686,
+    0.0046,
+    -0.0618,
+    -0.005,
+    -0.0462,
+    0.0171,
+    0.0222,
+    0.0432,
+    -0.0286,
+    -0.0004,
+    0.0609,
+    0.0528,
+    0.0413,
+    0.0026,
+    0.0301,
+    0.0336,
+    -0.0162,
+    0.0155,
+    -0.0128,
+    0.0602,
+    -0.0608,
+    0.1528,
+    0.0556,
+    0.074,
+    -0.0945,
+    0.0514,
+    0.0467,
+    -0.0638,
+    -0.0578,
+    -0.0699,
+    -0.1879
+   ],
+   "random_timing": {
+    "p_rand": 0.6035,
+    "median_random_end_usd": 2014.7,
+    "random_runs_liquidated_share": 0.0
+   },
+   "passes": false,
+   "verdict": "no evidence",
+   "settings": {
+    "coins": [
+     "BTC",
+     "ETH",
+     "SOL"
+    ],
+    "X": 5,
+    "Y": 0,
+    "D": 30,
+    "tuned": true
+   }
+  },
+  "V3": {
+   "cagr_pct": -6.28,
+   "end_usd": 1855.0,
+   "end_usd_own_capital": 1854.6,
+   "tbill_cagr_pct": 3.9,
+   "lend_cagr_pct": 3.57,
+   "excess_vs_tbill_pts": -10.18,
+   "excess_vs_lend_pts": -9.85,
+   "p_vs_tbill": 0.924,
+   "share_resamples_not_beating_tbill": 1.0,
+   "p_vs_lend": 0.924,
+   "share_resamples_not_beating_lend": 1.0,
+   "sharpe_excess_tbill": -1.52,
+   "worst_week_pct": -7.14,
+   "worst_week_start": "2025-10-08",
+   "losing_weeks": 30,
+   "weeks_below_tbill": 59,
+   "weeks": 61,
+   "max_drawdown_pct": -7.41,
+   "opens": 37,
+   "coin_days_on": 1457,
+   "funding_usd": 37.8,
+   "trading_cost_usd": 41.2,
+   "transfer_cost_usd": 5.1,
+   "transfers": 4,
+   "rebalances": 53,
+   "liquidations": 3,
+   "liquidation_events": [
+    [
+     "XRP",
+     "2025-10-10",
+     "BN"
+    ],
+    [
+     "ENA",
+     "2025-10-10",
+     "BN"
+    ],
+    [
+     "AVAX",
+     "2025-10-10",
+     "BN"
+    ]
+   ],
+   "closest_call_pct": -136.2,
+   "closest_call": [
+    "ENA",
+    "2025-10-10",
+    "BN"
+   ],
+   "weekly_returns_pct": [
+    -0.0805,
+    -7.135,
+    -0.0076,
+    0.0012,
+    -0.0228,
+    -0.0797,
+    -0.0856,
+    0.1206,
+    0.0803,
+    -0.0039,
+    0.0654,
+    0.0189,
+    0.0256,
+    0.0362,
+    0.0437,
+    -0.0332,
+    -0.0309,
+    -0.0885,
+    -0.0647,
+    -0.0164,
+    -0.014,
+    -0.024,
+    -0.0192,
+    -0.022,
+    -0.0379,
+    0.0059,
+    0.0192,
+    0.0047,
+    0.0142,
+    0.0065,
+    0.013,
+    -0.0195,
+    0.0372,
+    0.0401,
+    0.0215,
+    -0.0212,
+    0.0249,
+    -0.0095,
+    -0.0164,
+    0.0472,
+    0.0231,
+    0.0223,
+    0.0325,
+    -0.0221,
+    -0.0366,
+    0.0187,
+    -0.023,
+    0.0415,
+    0.0132,
+    0.0532,
+    0.0287,
+    -0.0025,
+    0.0413,
+    0.0631,
+    -0.0371,
+    0.0253,
+    -0.0619,
+    -0.0932,
+    -0.0574,
+    0.0002,
+    -0.1025
+   ],
+   "random_timing": {
+    "p_rand": 0.9377,
+    "median_random_end_usd": 1927.1,
+    "random_runs_liquidated_share": 0.7879
+   },
+   "passes": false,
+   "verdict": "no evidence",
+   "settings": {
+    "coins": [
+     "ETH",
+     "BTC",
+     "SOL",
+     "HYPE",
+     "XRP",
+     "ENA",
+     "SUI",
+     "LINK",
+     "AVAX",
+     "AAVE"
+    ],
+    "X": 10,
+    "Y": 0,
+    "D": 7,
+    "tuned": true
+   }
+  },
+  "V4": {
+   "cagr_pct": -0.32,
+   "end_usd": 1992.0,
+   "end_usd_own_capital": 1992.5,
+   "tbill_cagr_pct": 3.9,
+   "lend_cagr_pct": 3.57,
+   "excess_vs_tbill_pts": -4.22,
+   "excess_vs_lend_pts": -3.9,
+   "p_vs_tbill": 1.0,
+   "share_resamples_not_beating_tbill": 1.0,
+   "p_vs_lend": 1.0,
+   "share_resamples_not_beating_lend": 1.0,
+   "sharpe_excess_tbill": -20.95,
+   "worst_week_pct": -0.1,
+   "worst_week_start": "2026-02-11",
+   "losing_weeks": 8,
+   "weeks_below_tbill": 61,
+   "weeks": 61,
+   "max_drawdown_pct": -0.39,
+   "opens": 5,
+   "coin_days_on": 59,
+   "funding_usd": 6.2,
+   "trading_cost_usd": 10.9,
+   "transfer_cost_usd": 3.1,
+   "transfers": 2,
+   "rebalances": 0,
+   "liquidations": 0,
+   "liquidation_events": [],
+   "closest_call_pct": 14.6,
+   "closest_call": [
+    "SOL",
+    "2025-10-10",
+    "BN"
+   ],
+   "weekly_returns_pct": [
+    -0.075,
+    0.0115,
+    -0.0413,
+    0.0284,
+    -0.0965,
+    -0.0565,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0585,
+    -0.0971,
+    0.0695,
+    0.0478,
+    -0.0294,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0795
+   ],
+   "random_timing": {
+    "p_rand": 0.0589,
+    "median_random_end_usd": 1989.4,
+    "random_runs_liquidated_share": 0.0
+   },
+   "passes": false,
+   "verdict": "no evidence",
+   "settings": {
+    "coins": [
+     "BTC",
+     "ETH",
+     "SOL"
+    ],
+    "X": 10,
+    "Y": 5,
+    "D": 7,
+    "tuned": false
+   }
+  },
+  "V5": {
+   "cagr_pct": -7.12,
+   "end_usd": 1835.0,
+   "end_usd_own_capital": 1835.2,
+   "tbill_cagr_pct": 3.9,
+   "lend_cagr_pct": 3.57,
+   "excess_vs_tbill_pts": -11.02,
+   "excess_vs_lend_pts": -10.69,
+   "p_vs_tbill": 0.924,
+   "share_resamples_not_beating_tbill": 1.0,
+   "p_vs_lend": 0.924,
+   "share_resamples_not_beating_lend": 1.0,
+   "sharpe_excess_tbill": -1.66,
+   "worst_week_pct": -7.14,
+   "worst_week_start": "2025-10-08",
+   "losing_weeks": 38,
+   "weeks_below_tbill": 60,
+   "weeks": 61,
+   "max_drawdown_pct": -8.24,
+   "opens": 46,
+   "coin_days_on": 592,
+   "funding_usd": 20.9,
+   "trading_cost_usd": 45.9,
+   "transfer_cost_usd": 3.0,
+   "transfers": 2,
+   "rebalances": 21,
+   "liquidations": 3,
+   "liquidation_events": [
+    [
+     "XRP",
+     "2025-10-10",
+     "BN"
+    ],
+    [
+     "ENA",
+     "2025-10-10",
+     "BN"
+    ],
+    [
+     "AVAX",
+     "2025-10-10",
+     "BN"
+    ]
+   ],
+   "closest_call_pct": -136.2,
+   "closest_call": [
+    "ENA",
+    "2025-10-10",
+    "BN"
+   ],
+   "weekly_returns_pct": [
+    -0.0805,
+    -7.1366,
+    -0.0622,
+    -0.041,
+    -0.0966,
+    -0.1055,
+    -0.0686,
+    0.0834,
+    0.0085,
+    -0.0049,
+    0.048,
+    -0.0235,
+    0.0052,
+    0.0084,
+    -0.0178,
+    -0.0721,
+    -0.0439,
+    0.0098,
+    -0.0393,
+    -0.0431,
+    0.0469,
+    0.0291,
+    -0.0422,
+    -0.0329,
+    -0.0408,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.0202,
+    -0.0486,
+    0.0041,
+    0.009,
+    -0.0208,
+    -0.0187,
+    -0.0004,
+    0.0278,
+    -0.0485,
+    -0.0063,
+    -0.0232,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    -0.024,
+    -0.1085,
+    0.0126,
+    -0.0182,
+    -0.0429,
+    -0.0625,
+    -0.0218,
+    -0.0014,
+    -0.0213,
+    0.0,
+    -0.0374,
+    -0.0238,
+    -0.0227,
+    -0.0228,
+    -0.0797
+   ],
+   "random_timing": {
+    "p_rand": 0.8933,
+    "median_random_end_usd": 1900.3,
+    "random_runs_liquidated_share": 0.7984
+   },
+   "passes": false,
+   "verdict": "no evidence",
+   "settings": {
+    "coins": [
+     "ETH",
+     "BTC",
+     "SOL",
+     "HYPE",
+     "XRP",
+     "ENA",
+     "SUI",
+     "LINK",
+     "AVAX",
+     "AAVE"
+    ],
+    "X": 10,
+    "Y": 5,
+    "D": 7,
+    "tuned": false
+   }
+  }
+ },
+ "sensitivities": {
+  "V1": {
+   "maker": {
+    "cagr_pct": 0.27,
+    "end_usd_own_capital": 2006.3,
+    "excess_vs_tbill_pts": -3.63,
+    "p_vs_tbill": 1.0,
+    "liquidations": 0,
+    "liquidation_events": [],
+    "closest_call_pct": 32.0,
+    "closest_call": [
+     "BTC",
+     "2025-11-21",
+     "BN"
+    ],
+    "trading_cost_usd": 1.3,
+    "transfer_cost_usd": 3.2,
+    "transfers": 2
+   },
+   "costs_x2": {
+    "cagr_pct": -0.24,
+    "end_usd_own_capital": 1994.4,
+    "excess_vs_tbill_pts": -4.14,
+    "p_vs_tbill": 1.0,
+    "liquidations": 0,
+    "liquidation_events": [],
+    "closest_call_pct": 31.9,
+    "closest_call": [
+     "BTC",
+     "2025-11-21",
+     "BN"
+    ],
+    "trading_cost_usd": 10.0,
+    "transfer_cost_usd": 6.3,
+    "transfers": 2
+   },
+   "lev_1x": {
+    "cagr_pct": -0.01,
+    "end_usd_own_capital": 1999.8,
+    "excess_vs_tbill_pts": -3.91,
+    "p_vs_tbill": 1.0,
+    "liquidations": 0,
+    "liquidation_events": [],
+    "closest_call_pct": 79.2,
+    "closest_call": [
+     "BTC",
+     "2025-10-27",
+     "HL"
+    ],
+    "trading_cost_usd": 2.5,
+    "transfer_cost_usd": 3.1,
+    "transfers": 2
+   },
+   "lev_3x": {
+    "cagr_pct": 0.17,
+    "end_usd_own_capital": 2003.9,
+    "excess_vs_tbill_pts": -3.73,
+    "p_vs_tbill": 1.0,
+    "liquidations": 0,
+    "liquidation_events": [],
+    "closest_call_pct": 17.7,
+    "closest_call": [
+     "BTC",
+     "2025-11-19",
+     "BN"
+    ],
+    "trading_cost_usd": 8.6,
+    "transfer_cost_usd": 4.2,
+    "transfers": 3
+   },
+   "lev_5x": {
+    "cagr_pct": 0.12,
+    "end_usd_own_capital": 2002.7,
+    "excess_vs_tbill_pts": -3.78,
+    "p_vs_tbill": 1.0,
+    "liquidations": 0,
+    "liquidation_events": [],
+    "closest_call_pct": 5.3,
+    "closest_call": [
+     "BTC",
+     "2025-11-04",
+     "BN"
+    ],
+    "trading_cost_usd": 16.4,
+    "transfer_cost_usd": 9.1,
+    "transfers": 7
+   },
+   "idle_earns_tbill": {
+    "cagr_pct": 4.02,
+    "end_usd_own_capital": 2093.8,
+    "excess_vs_tbill_pts": 0.12,
+    "p_vs_tbill": 0.3144,
+    "liquidations": 0,
+    "liquidation_events": [],
+    "closest_call_pct": 32.2,
+    "closest_call": [
+     "BTC",
+     "2025-11-21",
+     "BN"
+    ],
+    "trading_cost_usd": 5.0,
+    "transfer_cost_usd": 3.2,
+    "transfers": 2
+   },
+   "capital_700": {
+    "cagr_pct": -0.05,
+    "end_usd_own_capital": 699.6,
+    "excess_vs_tbill_pts": -3.95,
+    "p_vs_tbill": 1.0,
+    "liquidations": 0,
+    "liquidation_events": [],
+    "closest_call_pct": 32.0,
+    "closest_call": [
+     "BTC",
+     "2025-11-21",
+     "BN"
+    ],
+    "trading_cost_usd": 1.7,
+    "transfer_cost_usd": 2.4,
+    "transfers": 2
+   },
+   "capital_20000": {
+    "cagr_pct": 0.19,
+    "end_usd_own_capital": 20043.8,
+    "excess_vs_tbill_pts": -3.71,
+    "p_vs_tbill": 1.0,
+    "liquidations": 0,
+    "liquidation_events": [],
+    "closest_call_pct": 31.9,
+    "closest_call": [
+     "BTC",
+     "2025-11-21",
+     "BN"
+    ],
+    "trading_cost_usd": 49.9,
+    "transfer_cost_usd": 13.6,
+    "transfers": 2
+   }
+  },
+  "V2": {
+   "maker": {
+    "cagr_pct": 1.22,
+    "end_usd_own_capital": 2028.5,
+    "excess_vs_tbill_pts": -2.68,
+    "p_vs_tbill": 1.0,
+    "liquidations": 0,
+    "liquidation_events": [],
+    "closest_call_pct": 13.5,
+    "closest_call": [
+     "ETH",
+     "2026-08-19",
+     "HL"
+    ],
+    "trading_cost_usd": 3.7,
+    "transfer_cost_usd": 14.1,
+    "transfers": 12
+   },
+   "costs_x2": {
+    "cagr_pct": -0.76,
+    "end_usd_own_capital": 1982.3,
+    "excess_vs_tbill_pts": -4.66,
+    "p_vs_tbill": 1.0,
+    "liquidations": 0,
+    "liquidation_events": [],
+    "closest_call_pct": 12.0,
+    "closest_call": [
+     "ETH",
+     "2026-08-19",
+     "HL"
+    ],
+    "trading_cost_usd": 33.1,
+    "transfer_cost_usd": 30.2,
+    "transfers": 13
+   },
+   "lev_1x": {
+    "cagr_pct": 0.23,
+    "end_usd_own_capital": 2005.4,
+    "excess_vs_tbill_pts": -3.67,
+    "p_vs_tbill": 1.0,
+    "liquidations": 0,
+    "liquidation_events": [],
+    "closest_call_pct": 62.3,
+    "closest_call": [
+     "SOL",
+     "2026-09-27",
+     "HL"
+    ],
+    "trading_cost_usd": 5.7,
+    "transfer_cost_usd": 5.3,
+    "transfers": 4
+   },
+   "lev_3x": {
+    "cagr_pct": -5.35,
+    "end_usd_own_capital": 1875.9,
+    "excess_vs_tbill_pts": -9.25,
+    "p_vs_tbill": 0.924,
+    "liquidations": 1,
+    "liquidation_events": [
+     [
+      "SOL",
+      "2025-10-10",
+      "BN"
+     ]
+    ],
+    "closest_call_pct": -16.6,
+    "closest_call": [
+     "SOL",
+     "2025-10-10",
+     "BN"
+    ],
+    "trading_cost_usd": 27.6,
+    "transfer_cost_usd": 30.1,
+    "transfers": 27
+   },
+   "lev_5x": {
+    "cagr_pct": -25.57,
+    "end_usd_own_capital": 1418.1,
+    "excess_vs_tbill_pts": -29.47,
+    "p_vs_tbill": 0.9896,
+    "liquidations": 9,
+    "liquidation_events": [
+     [
+      "ETH",
+      "2025-10-10",
+      "BN"
+     ],
+     [
+      "SOL",
+      "2025-10-10",
+      "BN"
+     ],
+     [
+      "SOL",
+      "2025-11-03",
+      "BN"
+     ],
+     [
+      "ETH",
+      "2025-11-04",
+      "BN"
+     ],
+     [
+      "ETH",
+      "2026-01-31",
+      "BN"
+     ],
+     [
+      "BTC",
+      "2026-02-05",
+      "BN"
+     ],
+     [
+      "ETH",
+      "2026-02-05",
+      "BN"
+     ],
+     [
+      "SOL",
+      "2026-02-25",
+      "BN"
+     ],
+     [
+      "ETH",
+      "2026-08-19",
+      "HL"
+     ]
+    ],
+    "closest_call_pct": -32.3,
+    "closest_call": [
+     "SOL",
+     "2025-10-10",
+     "BN"
+    ],
+    "trading_cost_usd": 65.0,
+    "transfer_cost_usd": 56.5,
+    "transfers": 52
+   },
+   "idle_earns_tbill": {
+    "cagr_pct": 4.52,
+    "end_usd_own_capital": 2105.6,
+    "excess_vs_tbill_pts": 0.62,
+    "p_vs_tbill": 0.0773,
+    "liquidations": 0,
+    "liquidation_events": [],
+    "closest_call_pct": 12.6,
+    "closest_call": [
+     "SOL",
+     "2025-10-10",
+     "BN"
+    ],
+    "trading_cost_usd": 17.3,
+    "transfer_cost_usd": 15.2,
+    "transfers": 13
+   },
+   "capital_700": {
+    "cagr_pct": -0.45,
+    "end_usd_own_capital": 696.4,
+    "excess_vs_tbill_pts": -4.35,
+    "p_vs_tbill": 1.0,
+    "liquidations": 0,
+    "liquidation_events": [],
+    "closest_call_pct": 12.5,
+    "closest_call": [
+     "SOL",
+     "2025-10-10",
+     "BN"
+    ],
+    "trading_cost_usd": 5.9,
+    "transfer_cost_usd": 13.7,
+    "transfers": 13
+   },
+   "capital_20000": {
+    "cagr_pct": 1.09,
+    "end_usd_own_capital": 20254.9,
+    "excess_vs_tbill_pts": -2.81,
+    "p_vs_tbill": 1.0,
+    "liquidations": 0,
+    "liquidation_events": [],
+    "closest_call_pct": 12.5,
+    "closest_call": [
+     "SOL",
+     "2025-10-10",
+     "BN"
+    ],
+    "trading_cost_usd": 168.8,
+    "transfer_cost_usd": 35.5,
+    "transfers": 14
+   }
+  },
+  "V3": {
+   "maker": {
+    "cagr_pct": -4.73,
+    "end_usd_own_capital": 1890.3,
+    "excess_vs_tbill_pts": -8.63,
+    "p_vs_tbill": 0.924,
+    "liquidations": 3,
+    "liquidation_events": [
+     [
+      "XRP",
+      "2025-10-10",
+      "BN"
+     ],
+     [
+      "ENA",
+      "2025-10-10",
+      "BN"
+     ],
+     [
+      "AVAX",
+      "2025-10-10",
+      "BN"
+     ]
+    ],
+    "closest_call_pct": -135.6,
+    "closest_call": [
+     "ENA",
+     "2025-10-10",
+     "BN"
+    ],
+    "trading_cost_usd": 5.2,
+    "transfer_cost_usd": 5.2,
+    "transfers": 4
+   },
+   "costs_x2": {
+    "cagr_pct": -8.23,
+    "end_usd_own_capital": 1809.6,
+    "excess_vs_tbill_pts": -12.13,
+    "p_vs_tbill": 0.9265,
+    "liquidations": 3,
+    "liquidation_events": [
+     [
+      "XRP",
+      "2025-10-10",
+      "BN"
+     ],
+     [
+      "ENA",
+      "2025-10-10",
+      "BN"
+     ],
+     [
+      "AVAX",
+      "2025-10-10",
+      "BN"
+     ]
+    ],
+    "closest_call_pct": -136.7,
+    "closest_call": [
+     "ENA",
+     "2025-10-10",
+     "BN"
+    ],
+    "trading_cost_usd": 81.3,
+    "transfer_cost_usd": 10.3,
+    "transfers": 4
+   },
+   "lev_1x": {
+    "cagr_pct": 0.09,
+    "end_usd_own_capital": 2002.1,
+    "excess_vs_tbill_pts": -3.81,
+    "p_vs_tbill": 1.0,
+    "liquidations": 0,
+    "liquidation_events": [],
+    "closest_call_pct": 26.9,
+    "closest_call": [
+     "ENA",
+     "2026-08-20",
+     "HL"
+    ],
+    "trading_cost_usd": 18.8,
+    "transfer_cost_usd": 3.1,
+    "transfers": 2
+   },
+   "lev_3x": {
+    "cagr_pct": -9.16,
+    "end_usd_own_capital": 1788.2,
+    "excess_vs_tbill_pts": -13.06,
+    "p_vs_tbill": 0.9879,
+    "liquidations": 8,
+    "liquidation_events": [
+     [
+      "SOL",
+      "2025-10-10",
+      "BN"
+     ],
+     [
+      "XRP",
+      "2025-10-10",
+      "BN"
+     ],
+     [
+      "ENA",
+      "2025-10-10",
+      "BN"
+     ],
+     [
+      "AVAX",
+      "2025-10-10",
+      "BN"
+     ],
+     [
+      "XRP",
+      "2026-02-06",
+      "BN"
+     ],
+     [
+      "AAVE",
+      "2026-06-26",
+      "HL"
+     ],
+     [
+      "ENA",
+      "2026-08-20",
+      "HL"
+     ],
+     [
+      "ENA",
+      "2026-08-21",
+      "HL"
+     ]
+    ],
+    "closest_call_pct": -215.0,
+    "closest_call": [
+     "ENA",
+     "2025-10-10",
+     "BN"
+    ],
+    "trading_cost_usd": 73.5,
+    "transfer_cost_usd": 14.2,
+    "transfers": 13
+   },
+   "lev_5x": {
+    "cagr_pct": -39.66,
+    "end_usd_own_capital": 1110.7,
+    "excess_vs_tbill_pts": -43.55,
+    "p_vs_tbill": 0.9999,
+    "liquidations": 62,
+    "liquidation_events": [
+     [
+      "SOL",
+      "2025-10-10",
+      "BN"
+     ],
+     [
+      "XRP",
+      "2025-10-10",
+      "BN"
+     ],
+     [
+      "ENA",
+      "2025-10-10",
+      "BN"
+     ],
+     [
+      "AVAX",
+      "2025-10-10",
+      "BN"
+     ],
+     [
+      "ENA",
+      "2025-10-11",
+      "BN"
+     ],
+     [
+      "ENA",
+      "2025-10-12",
+      "HL"
+     ],
+     [
+      "HYPE",
+      "2025-10-13",
+      "BN"
+     ],
+     [
+      "ENA",
+      "2025-10-13",
+      "HL"
+     ],
+     [
+      "ENA",
+      "2025-10-30",
+      "BN"
+     ],
+     [
+      "ENA",
+      "2025-11-03",
+      "BN"
+     ],
+     [
+      "AAVE",
+      "2025-11-14",
+      "BN"
+     ],
+     [
+      "AVAX",
+      "2025-11-21",
+      "BN"
+     ],
+     [
+      "AAVE",
+      "2025-11-21",
+      "BN"
+     ],
+     [
+      "ENA",
+      "2025-12-03",
+      "HL"
+     ],
+     [
+      "AAVE",
+      "2025-12-21",
+      "BN"
+     ],
+     [
+      "LINK",
+      "2026-01-05",
+      "HL"
+     ],
+     [
+      "HYPE",
+      "2026-01-27",
+      "HL"
+     ],
+     [
+      "XRP",
+      "2026-01-31",
+      "BN"
+     ],
+     [
+      "SUI",
+      "2026-01-31",
+      "BN"
+     ],
+     [
+      "LINK",
+      "2026-01-31",
+      "BN"
+     ],
+     [
+      "HYPE",
+      "2026-02-03",
+      "HL"
+     ],
+     [
+      "XRP",
+      "2026-02-05",
+      "HL"
+     ],
+     [
+      "SUI",
+      "2026-02-05",
+      "BN"
+     ],
+     [
+      "XRP",
+      "2026-02-06",
+      "BN"
+     ],
+     [
+      "SUI",
+      "2026-02-06",
+      "HL"
+     ],
+     [
+      "AVAX",
+      "2026-02-25",
+      "HL"
+     ],
+     [
+      "HYPE",
+      "2026-05-20",
+      "HL"
+     ],
+     [
+      "HYPE",
+      "2026-05-21",
+      "HL"
+     ],
+     [
+      "AVAX",
+      "2026-06-05",
+      "BN"
+     ],
+     [
+      "AAVE",
+      "2026-06-05",
+      "BN"
+     ],
+     [
+      "HYPE",
+      "2026-06-08",
+      "HL"
+     ],
+     [
+      "AAVE",
+      "2026-06-15",
+      "HL"
+     ],
+     [
+      "HYPE",
+      "2026-06-16",
+      "HL"
+     ],
+     [
+      "AAVE",
+      "2026-06-26",
+      "HL"
+     ],
+     [
+      "ENA",
+      "2026-08-19",
+      "HL"
+     ],
+     [
+      "ENA",
+      "2026-08-20",
+      "HL"
+     ],
+     [
+      "ENA",
+      "2026-08-21",
+      "HL"
+     ],
+     [
+      "ENA",
+      "2026-08-22",
+      "HL"
+     ],
+     [
+      "ENA",
+      "2026-08-23",
+      "HL"
+     ],
+     [
+      "AAVE",
+      "2026-08-23",
+      "HL"
+     ],
+     [
+      "ENA",
+      "2026-08-27",
+      "HL"
+     ],
+     [
+      "LINK",
+      "2026-09-06",
+      "HL"
+     ],
+     [
+      "ENA",
+      "2026-09-18",
+      "HL"
+     ],
+     [
+      "ENA",
+      "2026-09-19",
+      "HL"
+     ],
+     [
+      "SUI",
+      "2026-09-21",
+      "HL"
+     ],
+     [
+      "ENA",
+      "2026-09-25",
+      "HL"
+     ],
+     [
+      "SUI",
+      "2026-09-25",
+      "HL"
+     ],
+     [
+      "AAVE",
+      "2026-09-29",
+      "HL"
+     ],
+     [
+      "ENA",
+      "2026-10-08",
+      "BN"
+     ],
+     [
+      "SUI",
+      "2026-10-08",
+      "BN"
+     ],
+     [
+      "AVAX",
+      "2026-10-08",
+      "BN"
+     ],
+     [
+      "ENA",
+      "2026-10-11",
+      "HL"
+     ],
+     [
+      "ENA",
+      "2026-10-18",
+      "BN"
+     ],
+     [
+      "ENA",
+      "2026-10-21",
+      "HL"
+     ],
+     [
+      "ENA",
+      "2026-10-29",
+      "BN"
+     ],
+     [
+      "AAVE",
+      "2026-10-29",
+      "BN"
+     ],
+     [
+      "ENA",
+      "2026-11-08",
+      "BN"
+     ],
+     [
+      "ENA",
+      "2026-11-09",
+      "BN"
+     ],
+     [
+      "ENA",
+      "2026-11-10",
+      "BN"
+     ],
+     [
+      "ENA",
+      "2026-11-11",
+      "BN"
+     ],
+     [
+      "ENA",
+      "2026-11-12",
+      "BN"
+     ],
+     [
+      "AVAX",
+      "2026-11-14",
+      "HL"
+     ]
+    ],
+    "closest_call_pct": -278.0,
+    "closest_call": [
+     "ENA",
+     "2025-10-10",
+     "BN"
+    ],
+    "trading_cost_usd": 138.1,
+    "transfer_cost_usd": 17.3,
+    "transfers": 16
+   },
+   "idle_earns_tbill": {
+    "cagr_pct": -2.62,
+    "end_usd_own_capital": 1939.0,
+    "excess_vs_tbill_pts": -6.52,
+    "p_vs_tbill": 0.8365,
+    "liquidations": 3,
+    "liquidation_events": [
+     [
+      "XRP",
+      "2025-10-10",
+      "BN"
+     ],
+     [
+      "ENA",
+      "2025-10-10",
+      "BN"
+     ],
+     [
+      "AVAX",
+      "2025-10-10",
+      "BN"
+     ]
+    ],
+    "closest_call_pct": -136.1,
+    "closest_call": [
+     "ENA",
+     "2025-10-10",
+     "BN"
+    ],
+    "trading_cost_usd": 42.0,
+    "transfer_cost_usd": 5.2,
+    "transfers": 4
+   },
+   "capital_700": {
+    "cagr_pct": -6.6,
+    "end_usd_own_capital": 646.5,
+    "excess_vs_tbill_pts": -10.5,
+    "p_vs_tbill": 0.924,
+    "liquidations": 3,
+    "liquidation_events": [
+     [
+      "XRP",
+      "2025-10-10",
+      "BN"
+     ],
+     [
+      "ENA",
+      "2025-10-10",
+      "BN"
+     ],
+     [
+      "AVAX",
+      "2025-10-10",
+      "BN"
+     ]
+    ],
+    "closest_call_pct": -136.0,
+    "closest_call": [
+     "ENA",
+     "2025-10-10",
+     "BN"
+    ],
+    "trading_cost_usd": 14.4,
+    "transfer_cost_usd": 4.4,
+    "transfers": 4
+   },
+   "capital_20000": {
+    "cagr_pct": -6.12,
+    "end_usd_own_capital": 18582.7,
+    "excess_vs_tbill_pts": -10.02,
+    "p_vs_tbill": 0.924,
+    "liquidations": 3,
+    "liquidation_events": [
+     [
+      "XRP",
+      "2025-10-10",
+      "BN"
+     ],
+     [
+      "ENA",
+      "2025-10-10",
+      "BN"
+     ],
+     [
+      "AVAX",
+      "2025-10-10",
+      "BN"
+     ]
+    ],
+    "closest_call_pct": -136.3,
+    "closest_call": [
+     "ENA",
+     "2025-10-10",
+     "BN"
+    ],
+    "trading_cost_usd": 412.7,
+    "transfer_cost_usd": 15.5,
+    "transfers": 4
+   }
+  },
+  "V4": {
+   "maker": {
+    "cagr_pct": 0.05,
+    "end_usd_own_capital": 2001.1,
+    "excess_vs_tbill_pts": -3.85,
+    "p_vs_tbill": 1.0,
+    "liquidations": 0,
+    "liquidation_events": [],
+    "closest_call_pct": 14.8,
+    "closest_call": [
+     "SOL",
+     "2025-10-10",
+     "BN"
+    ],
+    "trading_cost_usd": 2.3,
+    "transfer_cost_usd": 3.1,
+    "transfers": 2
+   },
+   "costs_x2": {
+    "cagr_pct": -0.92,
+    "end_usd_own_capital": 1978.5,
+    "excess_vs_tbill_pts": -4.82,
+    "p_vs_tbill": 1.0,
+    "liquidations": 0,
+    "liquidation_events": [],
+    "closest_call_pct": 14.5,
+    "closest_call": [
+     "SOL",
+     "2025-10-10",
+     "BN"
+    ],
+    "trading_cost_usd": 21.8,
+    "transfer_cost_usd": 6.2,
+    "transfers": 2
+   },
+   "lev_1x": {
+    "cagr_pct": -0.23,
+    "end_usd_own_capital": 1994.7,
+    "excess_vs_tbill_pts": -4.13,
+    "p_vs_tbill": 1.0,
+    "liquidations": 0,
+    "liquidation_events": [],
+    "closest_call_pct": 75.5,
+    "closest_call": [
+     "ETH",
+     "2026-03-04",
+     "HL"
+    ],
+    "trading_cost_usd": 5.5,
+    "transfer_cost_usd": 3.0,
+    "transfers": 2
+   },
+   "lev_3x": {
+    "cagr_pct": -7.15,
+    "end_usd_own_capital": 1834.5,
+    "excess_vs_tbill_pts": -11.05,
+    "p_vs_tbill": 0.924,
+    "liquidations": 1,
+    "liquidation_events": [
+     [
+      "SOL",
+      "2025-10-10",
+      "BN"
+     ]
+    ],
+    "closest_call_pct": -13.8,
+    "closest_call": [
+     "SOL",
+     "2025-10-10",
+     "BN"
+    ],
+    "trading_cost_usd": 17.3,
+    "transfer_cost_usd": 3.1,
+    "transfers": 2
+   },
+   "lev_5x": {
+    "cagr_pct": -2.41,
+    "end_usd_own_capital": 1944.1,
+    "excess_vs_tbill_pts": -6.31,
+    "p_vs_tbill": 0.9972,
+    "liquidations": 1,
+    "liquidation_events": [
+     [
+      "SOL",
+      "2025-10-10",
+      "BN"
+     ]
+    ],
+    "closest_call_pct": -36.6,
+    "closest_call": [
+     "SOL",
+     "2025-10-10",
+     "BN"
+    ],
+    "trading_cost_usd": 33.6,
+    "transfer_cost_usd": 3.2,
+    "transfers": 2
+   },
+   "idle_earns_tbill": {
+    "cagr_pct": 3.57,
+    "end_usd_own_capital": 2083.3,
+    "excess_vs_tbill_pts": -0.33,
+    "p_vs_tbill": 0.9547,
+    "liquidations": 0,
+    "liquidation_events": [],
+    "closest_call_pct": 14.7,
+    "closest_call": [
+     "SOL",
+     "2025-10-10",
+     "BN"
+    ],
+    "trading_cost_usd": 11.0,
+    "transfer_cost_usd": 3.1,
+    "transfers": 2
+   },
+   "capital_700": {
+    "cagr_pct": -0.48,
+    "end_usd_own_capital": 696.1,
+    "excess_vs_tbill_pts": -4.38,
+    "p_vs_tbill": 1.0,
+    "liquidations": 0,
+    "liquidation_events": [],
+    "closest_call_pct": 14.7,
+    "closest_call": [
+     "SOL",
+     "2025-10-10",
+     "BN"
+    ],
+    "trading_cost_usd": 3.8,
+    "transfer_cost_usd": 2.4,
+    "transfers": 2
+   },
+   "capital_20000": {
+    "cagr_pct": -0.25,
+    "end_usd_own_capital": 19942.8,
+    "excess_vs_tbill_pts": -4.15,
+    "p_vs_tbill": 1.0,
+    "liquidations": 0,
+    "liquidation_events": [],
+    "closest_call_pct": 14.6,
+    "closest_call": [
+     "SOL",
+     "2025-10-10",
+     "BN"
+    ],
+    "trading_cost_usd": 109.3,
+    "transfer_cost_usd": 12.9,
+    "transfers": 2
+   }
+  },
+  "V5": {
+   "maker": {
+    "cagr_pct": -5.4,
+    "end_usd_own_capital": 1874.8,
+    "excess_vs_tbill_pts": -9.3,
+    "p_vs_tbill": 0.924,
+    "liquidations": 3,
+    "liquidation_events": [
+     [
+      "XRP",
+      "2025-10-10",
+      "BN"
+     ],
+     [
+      "ENA",
+      "2025-10-10",
+      "BN"
+     ],
+     [
+      "AVAX",
+      "2025-10-10",
+      "BN"
+     ]
+    ],
+    "closest_call_pct": -135.6,
+    "closest_call": [
+     "ENA",
+     "2025-10-10",
+     "BN"
+    ],
+    "trading_cost_usd": 5.8,
+    "transfer_cost_usd": 3.0,
+    "transfers": 2
+   },
+   "costs_x2": {
+    "cagr_pct": -9.17,
+    "end_usd_own_capital": 1788.2,
+    "excess_vs_tbill_pts": -13.07,
+    "p_vs_tbill": 0.9503,
+    "liquidations": 3,
+    "liquidation_events": [
+     [
+      "XRP",
+      "2025-10-10",
+      "BN"
+     ],
+     [
+      "ENA",
+      "2025-10-10",
+      "BN"
+     ],
+     [
+      "AVAX",
+      "2025-10-10",
+      "BN"
+     ]
+    ],
+    "closest_call_pct": -136.7,
+    "closest_call": [
+     "ENA",
+     "2025-10-10",
+     "BN"
+    ],
+    "trading_cost_usd": 90.3,
+    "transfer_cost_usd": 5.9,
+    "transfers": 2
+   },
+   "lev_1x": {
+    "cagr_pct": -0.53,
+    "end_usd_own_capital": 1987.7,
+    "excess_vs_tbill_pts": -4.43,
+    "p_vs_tbill": 1.0,
+    "liquidations": 0,
+    "liquidation_events": [],
+    "closest_call_pct": 43.1,
+    "closest_call": [
+     "ENA",
+     "2026-08-28",
+     "HL"
+    ],
+    "trading_cost_usd": 24.5,
+    "transfer_cost_usd": 3.0,
+    "transfers": 2
+   },
+   "lev_3x": {
+    "cagr_pct": -7.6,
+    "end_usd_own_capital": 1824.2,
+    "excess_vs_tbill_pts": -11.5,
+    "p_vs_tbill": 0.983,
+    "liquidations": 5,
+    "liquidation_events": [
+     [
+      "SOL",
+      "2025-10-10",
+      "BN"
+     ],
+     [
+      "XRP",
+      "2025-10-10",
+      "BN"
+     ],
+     [
+      "ENA",
+      "2025-10-10",
+      "BN"
+     ],
+     [
+      "AVAX",
+      "2025-10-10",
+      "BN"
+     ],
+     [
+      "XRP",
+      "2026-02-06",
+      "BN"
+     ]
+    ],
+    "closest_call_pct": -215.0,
+    "closest_call": [
+     "ENA",
+     "2025-10-10",
+     "BN"
+    ],
+    "trading_cost_usd": 77.0,
+    "transfer_cost_usd": 2.9,
+    "transfers": 2
+   },
+   "lev_5x": {
+    "cagr_pct": -23.39,
+    "end_usd_own_capital": 1466.6,
+    "excess_vs_tbill_pts": -27.29,
+    "p_vs_tbill": 1.0,
+    "liquidations": 31,
+    "liquidation_events": [
+     [
+      "SOL",
+      "2025-10-10",
+      "BN"
+     ],
+     [
+      "XRP",
+      "2025-10-10",
+      "BN"
+     ],
+     [
+      "ENA",
+      "2025-10-10",
+      "BN"
+     ],
+     [
+      "AVAX",
+      "2025-10-10",
+      "BN"
+     ],
+     [
+      "ENA",
+      "2025-10-11",
+      "BN"
+     ],
+     [
+      "ENA",
+      "2025-10-12",
+      "HL"
+     ],
+     [
+      "HYPE",
+      "2025-10-13",
+      "BN"
+     ],
+     [
+      "ENA",
+      "2025-10-13",
+      "HL"
+     ],
+     [
+      "ENA",
+      "2025-10-30",
+      "BN"
+     ],
+     [
+      "ENA",
+      "2025-11-03",
+      "BN"
+     ],
+     [
+      "ENA",
+      "2025-12-03",
+      "HL"
+     ],
+     [
+      "HYPE",
+      "2026-01-27",
+      "HL"
+     ],
+     [
+      "HYPE",
+      "2026-02-03",
+      "HL"
+     ],
+     [
+      "XRP",
+      "2026-02-05",
+      "HL"
+     ],
+     [
+      "XRP",
+      "2026-02-06",
+      "BN"
+     ],
+     [
+      "AVAX",
+      "2026-02-25",
+      "HL"
+     ],
+     [
+      "HYPE",
+      "2026-05-20",
+      "HL"
+     ],
+     [
+      "HYPE",
+      "2026-05-21",
+      "HL"
+     ],
+     [
+      "HYPE",
+      "2026-06-08",
+      "HL"
+     ],
+     [
+      "AAVE",
+      "2026-06-15",
+      "HL"
+     ],
+     [
+      "HYPE",
+      "2026-06-16",
+      "HL"
+     ],
+     [
+      "ENA",
+      "2026-08-22",
+      "HL"
+     ],
+     [
+      "ENA",
+      "2026-08-23",
+      "HL"
+     ],
+     [
+      "AAVE",
+      "2026-08-23",
+      "HL"
+     ],
+     [
+      "ENA",
+      "2026-08-27",
+      "HL"
+     ],
+     [
+      "SUI",
+      "2026-09-18",
+      "HL"
+     ],
+     [
+      "SUI",
+      "2026-09-21",
+      "HL"
+     ],
+     [
+      "ENA",
+      "2026-09-25",
+      "HL"
+     ],
+     [
+      "SUI",
+      "2026-09-25",
+      "HL"
+     ],
+     [
+      "SUI",
+      "2026-10-08",
+      "BN"
+     ],
+     [
+      "AVAX",
+      "2026-11-14",
+      "HL"
+     ]
+    ],
+    "closest_call_pct": -278.0,
+    "closest_call": [
+     "ENA",
+     "2025-10-10",
+     "BN"
+    ],
+    "trading_cost_usd": 146.6,
+    "transfer_cost_usd": 4.8,
+    "transfers": 4
+   },
+   "idle_earns_tbill": {
+    "cagr_pct": -3.5,
+    "end_usd_own_capital": 1918.7,
+    "excess_vs_tbill_pts": -7.4,
+    "p_vs_tbill": 0.9238,
+    "liquidations": 3,
+    "liquidation_events": [
+     [
+      "XRP",
+      "2025-10-10",
+      "BN"
+     ],
+     [
+      "ENA",
+      "2025-10-10",
+      "BN"
+     ],
+     [
+      "AVAX",
+      "2025-10-10",
+      "BN"
+     ]
+    ],
+    "closest_call_pct": -136.1,
+    "closest_call": [
+     "ENA",
+     "2025-10-10",
+     "BN"
+    ],
+    "trading_cost_usd": 46.7,
+    "transfer_cost_usd": 3.0,
+    "transfers": 2
+   },
+   "capital_700": {
+    "cagr_pct": -7.27,
+    "end_usd_own_capital": 641.1,
+    "excess_vs_tbill_pts": -11.17,
+    "p_vs_tbill": 0.924,
+    "liquidations": 3,
+    "liquidation_events": [
+     [
+      "XRP",
+      "2025-10-10",
+      "BN"
+     ],
+     [
+      "ENA",
+      "2025-10-10",
+      "BN"
+     ],
+     [
+      "AVAX",
+      "2025-10-10",
+      "BN"
+     ]
+    ],
+    "closest_call_pct": -136.0,
+    "closest_call": [
+     "ENA",
+     "2025-10-10",
+     "BN"
+    ],
+    "trading_cost_usd": 16.0,
+    "transfer_cost_usd": 2.3,
+    "transfers": 2
+   },
+   "capital_20000": {
+    "cagr_pct": -7.04,
+    "end_usd_own_capital": 18370.6,
+    "excess_vs_tbill_pts": -10.94,
+    "p_vs_tbill": 0.924,
+    "liquidations": 3,
+    "liquidation_events": [
+     [
+      "XRP",
+      "2025-10-10",
+      "BN"
+     ],
+     [
+      "ENA",
+      "2025-10-10",
+      "BN"
+     ],
+     [
+      "AVAX",
+      "2025-10-10",
+      "BN"
+     ]
+    ],
+    "closest_call_pct": -136.3,
+    "closest_call": [
+     "ENA",
+     "2025-10-10",
+     "BN"
+    ],
+    "trading_cost_usd": 459.2,
+    "transfer_cost_usd": 11.7,
+    "transfers": 2
+   }
+  }
+ },
+ "quarters": {
+  "V1": {
+   "2023Q2": {
+    "rule_pct": 0.33,
+    "tbill_pct": 0.29
+   },
+   "2023Q3": {
+    "rule_pct": 1.63,
+    "tbill_pct": 1.38
+   },
+   "2023Q4": {
+    "rule_pct": 4.12,
+    "tbill_pct": 1.38
+   },
+   "2024Q1": {
+    "rule_pct": 4.2,
+    "tbill_pct": 1.35
+   },
+   "2024Q2": {
+    "rule_pct": 2.16,
+    "tbill_pct": 1.35
+   },
+   "2024Q3": {
+    "rule_pct": 1.64,
+    "tbill_pct": 1.3
+   },
+   "2024Q4": {
+    "rule_pct": 2.87,
+    "tbill_pct": 1.14
+   },
+   "2025Q1": {
+    "rule_pct": 0.92,
+    "tbill_pct": 1.07
+   },
+   "2025Q2": {
+    "rule_pct": 1.03,
+    "tbill_pct": 1.09
+   },
+   "2025Q3": {
+    "rule_pct": 1.76,
+    "tbill_pct": 1.06
+   },
+   "2025Q4": {
+    "rule_pct": 0.69,
+    "tbill_pct": 0.97
+   },
+   "2026Q1": {
+    "rule_pct": 0.0,
+    "tbill_pct": 0.91
+   },
+   "2026Q2": {
+    "rule_pct": 0.0,
+    "tbill_pct": 0.93
+   },
+   "2026Q3": {
+    "rule_pct": 0.0,
+    "tbill_pct": 0.98
+   },
+   "2026Q4": {
+    "rule_pct": -0.06,
+    "tbill_pct": 0.69
+   },
+   "liquidations_whole_run": []
+  },
+  "V2": {
+   "2023Q2": {
+    "rule_pct": -0.08,
+    "tbill_pct": 0.29
+   },
+   "2023Q3": {
+    "rule_pct": 0.29,
+    "tbill_pct": 1.38
+   },
+   "2023Q4": {
+    "rule_pct": 4.34,
+    "tbill_pct": 1.38
+   },
+   "2024Q1": {
+    "rule_pct": 4.49,
+    "tbill_pct": 1.35
+   },
+   "2024Q2": {
+    "rule_pct": 1.71,
+    "tbill_pct": 1.35
+   },
+   "2024Q3": {
+    "rule_pct": 0.76,
+    "tbill_pct": 1.3
+   },
+   "2024Q4": {
+    "rule_pct": 3.0,
+    "tbill_pct": 1.14
+   },
+   "2025Q1": {
+    "rule_pct": 0.26,
+    "tbill_pct": 1.07
+   },
+   "2025Q2": {
+    "rule_pct": 0.51,
+    "tbill_pct": 1.09
+   },
+   "2025Q3": {
+    "rule_pct": 1.63,
+    "tbill_pct": 1.06
+   },
+   "2025Q4": {
+    "rule_pct": 0.42,
+    "tbill_pct": 0.97
+   },
+   "2026Q1": {
+    "rule_pct": 0.38,
+    "tbill_pct": 0.91
+   },
+   "2026Q2": {
+    "rule_pct": 0.08,
+    "tbill_pct": 0.93
+   },
+   "2026Q3": {
+    "rule_pct": 0.34,
+    "tbill_pct": 0.98
+   },
+   "2026Q4": {
+    "rule_pct": -0.22,
+    "tbill_pct": 0.69
+   },
+   "liquidations_whole_run": []
+  },
+  "V3": {
+   "2023Q2": {
+    "rule_pct": 1.25,
+    "tbill_pct": 0.29
+   },
+   "2023Q3": {
+    "rule_pct": 4.25,
+    "tbill_pct": 1.38
+   },
+   "2023Q4": {
+    "rule_pct": 3.89,
+    "tbill_pct": 1.38
+   },
+   "2024Q1": {
+    "rule_pct": 3.07,
+    "tbill_pct": 1.35
+   },
+   "2024Q2": {
+    "rule_pct": 0.52,
+    "tbill_pct": 1.35
+   },
+   "2024Q3": {
+    "rule_pct": -0.2,
+    "tbill_pct": 1.3
+   },
+   "2024Q4": {
+    "rule_pct": 1.77,
+    "tbill_pct": 1.14
+   },
+   "2025Q1": {
+    "rule_pct": 0.24,
+    "tbill_pct": 1.07
+   },
+   "2025Q2": {
+    "rule_pct": -0.02,
+    "tbill_pct": 1.09
+   },
+   "2025Q3": {
+    "rule_pct": 1.36,
+    "tbill_pct": 1.06
+   },
+   "2025Q4": {
+    "rule_pct": -8.04,
+    "tbill_pct": 0.97
+   },
+   "2026Q1": {
+    "rule_pct": -0.28,
+    "tbill_pct": 0.91
+   },
+   "2026Q2": {
+    "rule_pct": 0.12,
+    "tbill_pct": 0.93
+   },
+   "2026Q3": {
+    "rule_pct": 0.18,
+    "tbill_pct": 0.98
+   },
+   "2026Q4": {
+    "rule_pct": -0.19,
+    "tbill_pct": 0.69
+   },
+   "liquidations_whole_run": [
+    [
+     "XRP",
+     "2023-07-13",
+     "BN"
+    ],
+    [
+     "XRP",
+     "2025-10-10",
+     "BN"
+    ],
+    [
+     "ENA",
+     "2025-10-10",
+     "BN"
+    ],
+    [
+     "LINK",
+     "2025-10-10",
+     "BN"
+    ],
+    [
+     "AVAX",
+     "2025-10-10",
+     "BN"
+    ],
+    [
+     "AAVE",
+     "2025-10-10",
+     "BN"
+    ]
+   ]
+  },
+  "V4": {
+   "2023Q2": {
+    "rule_pct": 0.28,
+    "tbill_pct": 0.29
+   },
+   "2023Q3": {
+    "rule_pct": 1.66,
+    "tbill_pct": 1.38
+   },
+   "2023Q4": {
+    "rule_pct": 4.11,
+    "tbill_pct": 1.38
+   },
+   "2024Q1": {
+    "rule_pct": 3.03,
+    "tbill_pct": 1.35
+   },
+   "2024Q2": {
+    "rule_pct": 0.96,
+    "tbill_pct": 1.35
+   },
+   "2024Q3": {
+    "rule_pct": 0.46,
+    "tbill_pct": 1.3
+   },
+   "2024Q4": {
+    "rule_pct": 2.61,
+    "tbill_pct": 1.14
+   },
+   "2025Q1": {
+    "rule_pct": -0.17,
+    "tbill_pct": 1.07
+   },
+   "2025Q2": {
+    "rule_pct": -0.18,
+    "tbill_pct": 1.09
+   },
+   "2025Q3": {
+    "rule_pct": 0.31,
+    "tbill_pct": 1.06
+   },
+   "2025Q4": {
+    "rule_pct": -0.06,
+    "tbill_pct": 0.97
+   },
+   "2026Q1": {
+    "rule_pct": -0.07,
+    "tbill_pct": 0.91
+   },
+   "2026Q2": {
+    "rule_pct": 0.0,
+    "tbill_pct": 0.93
+   },
+   "2026Q3": {
+    "rule_pct": 0.0,
+    "tbill_pct": 0.98
+   },
+   "2026Q4": {
+    "rule_pct": -0.08,
+    "tbill_pct": 0.69
+   },
+   "liquidations_whole_run": []
+  },
+  "V5": {
+   "2023Q2": {
+    "rule_pct": 1.27,
+    "tbill_pct": 0.29
+   },
+   "2023Q3": {
+    "rule_pct": 3.78,
+    "tbill_pct": 1.38
+   },
+   "2023Q4": {
+    "rule_pct": 3.39,
+    "tbill_pct": 1.38
+   },
+   "2024Q1": {
+    "rule_pct": 2.92,
+    "tbill_pct": 1.35
+   },
+   "2024Q2": {
+    "rule_pct": 0.17,
+    "tbill_pct": 1.35
+   },
+   "2024Q3": {
+    "rule_pct": -0.32,
+    "tbill_pct": 1.3
+   },
+   "2024Q4": {
+    "rule_pct": 1.15,
+    "tbill_pct": 1.14
+   },
+   "2025Q1": {
+    "rule_pct": -0.42,
+    "tbill_pct": 1.07
+   },
+   "2025Q2": {
+    "rule_pct": -0.65,
+    "tbill_pct": 1.09
+   },
+   "2025Q3": {
+    "rule_pct": 0.17,
+    "tbill_pct": 1.06
+   },
+   "2025Q4": {
+    "rule_pct": -6.64,
+    "tbill_pct": 0.97
+   },
+   "2026Q1": {
+    "rule_pct": -0.25,
+    "tbill_pct": 0.91
+   },
+   "2026Q2": {
+    "rule_pct": -0.12,
+    "tbill_pct": 0.93
+   },
+   "2026Q3": {
+    "rule_pct": -0.29,
+    "tbill_pct": 0.98
+   },
+   "2026Q4": {
+    "rule_pct": -0.2,
+    "tbill_pct": 0.69
+   },
+   "liquidations_whole_run": [
+    [
+     "XRP",
+     "2023-07-13",
+     "BN"
+    ],
+    [
+     "XRP",
+     "2025-10-10",
+     "BN"
+    ],
+    [
+     "ENA",
+     "2025-10-10",
+     "BN"
+    ],
+    [
+     "AVAX",
+     "2025-10-10",
+     "BN"
+    ]
+   ]
+  }
+ },
+ "context": {
+  "hold_BTC": {
+   "cagr_pct": -42.4,
+   "end_usd": 1052,
+   "max_drawdown_pct": -53.0
+  },
+  "hold_SOL": {
+   "cagr_pct": -60.2,
+   "end_usd": 684,
+   "max_drawdown_pct": -73.5
+  },
+  "tbill": {
+   "cagr_pct": 3.9,
+   "end_usd": 2091
+  },
+  "usdc_lending_aave_v3": {
+   "cagr_pct": 3.57,
+   "end_usd": 2083
+  }
+ }
+}

@@ -28,7 +28,8 @@ def main():
     rows = []
     for v, s in res["variants"].items():
         f = s["settings"]
-        rows.append([f"{v} {NAMES[v]}", f"X {f['X']}, Y {f['Y']}, D {f['D']}", f"{s['cagr_pct']}%", f"${s['end_usd']:.0f}",
+        rows.append([f"{v} {NAMES[v]}", f"X {f['X']}, Y {f['Y']}, D {f['D']}", f"{s['cagr_pct']}%",
+                     f"${s['end_usd']:.0f}",
                      f"{s['excess_vs_tbill_pts']:+}", s["p_vs_tbill"], s["share_resamples_not_beating_tbill"],
                      f"{s['excess_vs_lend_pts']:+}", s["p_vs_lend"], s["random_timing"]["p_rand"],
                      f"{s['worst_week_pct']}% ({s['worst_week_start']})", f"{s['max_drawdown_pct']}%",
@@ -43,7 +44,8 @@ def main():
     c = res["context"]
     L += ["", f"T-bills {c['tbill']['cagr_pct']}% a year (${c['tbill']['end_usd']}); USDC lending (Aave v3) "
                f"{c['usdc_lending_aave_v3']['cagr_pct']}% (${c['usdc_lending_aave_v3']['end_usd']}); hold BTC "
-               f"{c['hold_BTC']['cagr_pct']}% (${c['hold_BTC']['end_usd']}, worst drop {c['hold_BTC']['max_drawdown_pct']}%);"
+               f"{c['hold_BTC']['cagr_pct']}% (${c['hold_BTC']['end_usd']}, worst drop "
+               f"{c['hold_BTC']['max_drawdown_pct']}%);"
                f" hold SOL {c['hold_SOL']['cagr_pct']}% (${c['hold_SOL']['end_usd']}, worst drop "
                f"{c['hold_SOL']['max_drawdown_pct']}%).", ""]
     L += ["## 2. Sensitivities on the scored period (shown, not tested)", ""]
@@ -121,7 +123,8 @@ def main():
              x["rebuild_check"].get("daily_corr"), x["rebuild_check"].get("median_abs_err_pp"),
              x["hl_modal_hourly_rate"]] for c, x in chk["coins"].items()]
     L.append(table(rows, ["Coin", "First shared day", "Incomplete days (fit)", "Incomplete days (scored)",
-                          "Days HL/BN close differ > 2%", "Nov rebuild passes", "Rebuild corr", "Rebuild median error pp",
+                          "Days HL/BN close differ > 2%", "Nov rebuild passes", "Rebuild corr",
+                          "Rebuild median error pp",
                           "HL modal hourly rate"]))
     (HERE / "TABLES.md").write_text("\n".join(L) + "\n")
 
