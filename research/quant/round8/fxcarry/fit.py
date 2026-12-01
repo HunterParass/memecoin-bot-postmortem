@@ -17,7 +17,8 @@ NAMED = ['2008-09', '2008-10', '2008-11', '2008-12', '2011-08', '2015-01']
 
 
 def relation(p, months, sigfun):
-    """Average next-month excess return (rx, % a year) by signal rank (1 = highest), and the top-3 minus bottom-3 gap."""
+    """Average next-month excess return (rx, % a year) by signal rank (1 = highest) and the top-3 minus bottom-3
+    gap."""
     by_rank = {k: [] for k in range(1, len(p.curs) + 1)}
     gaps = []
     for m in months:

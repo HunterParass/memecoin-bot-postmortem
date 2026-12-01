@@ -77,7 +77,8 @@ def main():
             if x.notna().all() and y.notna().all():
                 rhos.append(x.rank().corr(y.rank()))
     out['carry_rank_agreement_oecd_vs_policy'] = {'months': len(rhos), 'mean_spearman': round(float(np.mean(rhos)), 3),
-                                                  'share_months_rho_ge_0.8': round(float(np.mean(np.array(rhos) >= 0.8)), 3)}
+                                                  'share_months_rho_ge_0.8':
+                                                      round(float(np.mean(np.array(rhos) >= 0.8)), 3)}
 
     # T-bills
     rf, h15, tm = C.tbill_monthly()
@@ -111,7 +112,8 @@ def main():
         j = pd.concat([px, close], axis=1, keys=['n', 'y'], sort=True).dropna()
         rel = (j.y / j.n - 1).abs()
         yh[t] = {'rows': int(len(close)), 'first': str(close.index[0].date()), 'last': str(close.index[-1].date()),
-                 'distributions': int(len(div)), 'distributions_2017_2026': int((div.index >= pd.Timestamp('2017-01-01')).sum()),
+                 'distributions': int(len(div)),
+                 'distributions_2017_2026': int((div.index >= pd.Timestamp('2017-01-01')).sum()),
                  'days_compared_with_nasdaq': int(len(j)), 'share_days_close_differs_over_0.1pct':
                  round(float((rel > 0.001).mean()), 4), 'max_rel_diff': round(float(rel.max()), 4)}
     out['yahoo'] = yh

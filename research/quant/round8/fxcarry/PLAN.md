@@ -4,8 +4,8 @@
 hold the currencies that rose most over the last year) beat holding US dollar T-bills, and beat a simple
 equal-weight basket of the currencies, after realistic small-investor costs, on months not used to choose the rule?
 
-Written before 03:47 UTC, Dec 1, 2026 (commit 5b6f1df). Before writing it I only checked which public sources answer: HTTP status codes
-and byte counts (`probe.sh`), the ECB's list of currency series keys (no observations), the OECD's description of
+Written before 03:47 UTC, Dec 1, 2026 (commit 5b6f1df). Before writing it I only checked which public sources
+answer: HTTP status codes and byte counts (`probe.sh`), the ECB's list of currency series keys (no observations), the OECD's description of
 its "Financial market" dataflow and its availability metadata (which countries and which rate codes exist, no
 values), and the brokers' published cost pages and the currency ETFs' expense ratios cited in section 6. The probe
 also downloaded the VIX file and one year of Treasury bill rates; both were deleted unread. **No exchange rate,
@@ -194,3 +194,5 @@ scoring; then the results.
 | Dec 1, 04:07 | **Nasdaq** answers curl (as the brief says) but not Python's urllib; same User-Agent. Its price history returns only Nov 30, 2016 - Nov 30, 2026 (enough for the scored months), and its dividends endpoint returns no rows, even for SPY. **The ETFs' and SPY's cash distributions come from Yahoo's chart API** (7 requests, 3 s apart); Yahoo's closes match Nasdaq's within 0.1% on 99.96% of days. | after reading only row counts and the two sources' agreement; before any ETF return was computed |
 | Dec 1, 04:07 | ETFs that still trade: FXA, FXB, FXC, FXE, FXF, FXY (FXS, FXSG, FXCH: no listing on Nasdaq). Nasdaq shows no expense ratio; FXB's 0.40% confirmed at stockanalysis.com and Weiss Ratings. No change to the costs. | yes (no price read) |
 | Dec 1, 04:07 | Rate fills, all by the planned order (`checks.json`): the OECD's 3-month rate starts Apr 2002 for JPY and Jul 1999 for CHF, ends Feb 2026 for GBP, and misses Apr 2020 for USD and 28 scattered months for HUF; those months use the OECD call-money rate. Latest months not yet published are carried forward (1 month). No gaps. The JPY level correlation with the BIS policy rate is 0.84 (rates near zero for most of the period; mean gap 0.13 points); no stop rule applies. | after reading the rates; before any rule's return was computed |
+| Dec 1, 04:16 | `common.run` got an `expense` switch for S5 (real ETF returns are already net of the fund's fee); the default is unchanged, so the fit results and frozen choices are unaffected. | yes (before scoring) |
+| Dec 1, 04:19 | After the one scored run (04:17-04:18): V1 and V2 showed the same P_rand (0.1852). A code check with two other seeds gave 0.19-0.20 (V1) and 0.17-0.18 (V2): a coincidence. Nothing changed; the reported values are the first run's. | after scoring |

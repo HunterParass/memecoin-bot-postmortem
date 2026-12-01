@@ -407,7 +407,8 @@ def is_long_only(rule):
     return rule in ('V1', 'EW')
 
 
-def run(p, rule, months, setting=None, cost_mult=1.0, n=3, lag=2, source='oecd', fin=FIN_G10, wfun=None):
+def run(p, rule, months, setting=None, cost_mult=1.0, n=3, lag=2, source='oecd', fin=FIN_G10, wfun=None,
+        expense=True):
     """Monthly net returns over `months` (all must be runnable). Starts from no position (the entry is charged).
     Returns a DataFrame: gross, cost, net, turnover (sum |trade|), trades (count of currencies changed), w (dict)."""
     prev = pd.Series(0.0, index=p.curs)
@@ -422,7 +423,8 @@ def run(p, rule, months, setting=None, cost_mult=1.0, n=3, lag=2, source='oecd',
             dep = p.dep.loc[m]
             trade = (w - prev).abs()
             tc = sum(trade[c] * (TBILL_SIDE if c == 'USD' else ETF_SIDE) for c in p.curs)
-            exp = ETF_EXP / 12.0 * w.drop('USD').sum()
+            # expense=False: the deposit returns are real ETF total returns, already net of the fund's fee
+            exp = ETF_EXP / 12.0 * w.drop('USD').sum() if expense else 0.0
             gross = float((w * dep).sum())
             cost = cost_mult * (tc + exp)
             net = gross - cost
