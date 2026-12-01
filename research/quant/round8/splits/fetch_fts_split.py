@@ -3,10 +3,11 @@
   fetch_fts_split.py search  EDGAR full-text search for the phrases of phrases_split.txt in the 8-Ks of every usable
                              CIK, 2003-07-01 to 2026-11-30, 25 CIKs per search -> repo split_hits.csv.gz (acceptable
                              documents only, common.doc_ok)
-  fetch_fts_split.py match   for every forward split (ratio >= 1.25, ex-date from 2004) in Yahoo's split events of a
-                             usable ticker, the earliest acceptable hit of the company filed 200 days before to 1 day
-                             before the ex-date is the announcement; then a second search of that filing for the
-                             ratio's words -> repo split_candidates.csv (one row per Yahoo split)
+  fetch_fts_split.py match   for every forward split (whole-number ratio >= 1.25, denominator <= 10, ex-date from 2004)
+                             in Yahoo's split events of a usable ticker, the earliest acceptable hit of the company
+                             filed 200 days before to 1 day before the ex-date that also contains the ratio's words
+                             (a second search over the same window) is the announcement (PLAN.md Amendment 2)
+                             -> repo split_candidates.csv (one row per Yahoo split)
 The batch search plus the date filter gives the same filings as one search per split over its own window.
 Raw pages go to scratch fts_split/. Reads no price (only Yahoo's split events: dates and ratios)."""
 import csv
@@ -67,7 +68,10 @@ def match():
     by_cik = {}
     for r in common.usable_tickers():
         for ex, num, den in yahoo_splits(r['ticker'].replace('.', '-')):
-            if den > 0 and num / den >= 1.25 and ex >= dt.date(2004, 1, 1):
+            # Amendment 2: a real split has small whole-number terms (Yahoo also lists spin-off price
+            # adjustments as 'splits', e.g. 10000:4798); den <= 10.
+            whole = num == int(num) and den == int(den) and 0 < den <= 10
+            if whole and num / den >= 1.25 and ex >= dt.date(2004, 1, 1):
                 by_cik.setdefault(r['cik'], {}).setdefault(ex, (num, den, r['ticker']))
     rows = []
     for cik in sorted(by_cik):
@@ -78,20 +82,27 @@ def match():
             g = h[(h['file_date'] >= lo) & (h['file_date'] <= hi)].sort_values(['file_date', 'adsh', 'doc_id'])
             row = {'cik': cik, 'ticker': tick, 'ex_date': ex.isoformat(), 'num': num, 'den': den,
                    'n_ok_docs': len(g), 'search_ok': 1}
-            if len(g):
-                x = g.iloc[0]
+            # Amendment 2: the announcement must also contain the ratio's words ("2 for 1" or "two for one"):
+            # one more search over the same window; the earliest split hit that is also a ratio hit is the
+            # announcement. Without one, the split has no announcement (counted).
+            a, b = int(round(num)), int(round(den))
+            alts = [f'"{a} for {b}"']
+            if a in WORDS and b in WORDS:
+                alts.append(f'"{WORDS[a]} for {WORDS[b]}"')
+            rh, _, rok = common.fts_all(' OR '.join(alts), [cik], lo, hi, d + f'{cik}_{ex}_ratiowin')
+            radsh = {z['_source']['adsh'] for z in rh}
+            row['search_ok'] = int(rok)
+            row['earliest_split_hit'] = g['file_date'].iloc[0] if len(g) else ''
+            g2 = g[g['adsh'].isin(radsh)]
+            if len(g2):
+                x = g2.iloc[0]
                 row.update({'file_date': x['file_date'], 'adsh': x['adsh'], 'file_type': x['file_type'],
-                            'file_description': x['file_description'], 'items': x['items']})
-                a, b = int(round(num)), int(round(den))
-                alts = [f'"{a} for {b}"']
-                if a in WORDS and b in WORDS:
-                    alts.append(f'"{WORDS[a]} for {WORDS[b]}"')
-                rh, _, rok = common.fts_all(' OR '.join(alts), [cik], x['file_date'], x['file_date'],
-                                            d + f'{cik}_{ex}_ratio')
-                row['ratio_found'] = int(any(z['_source']['adsh'] == x['adsh'] for z in rh)) if rok else ''
+                            'file_description': x['file_description'], 'items': x['items'], 'ratio_found': 1})
+            elif len(g):
+                row['ratio_found'] = 0
             rows.append(row)
-    cols = ['cik', 'ticker', 'ex_date', 'num', 'den', 'n_ok_docs', 'search_ok', 'file_date', 'adsh', 'file_type',
-            'file_description', 'items', 'ratio_found']
+    cols = ['cik', 'ticker', 'ex_date', 'num', 'den', 'n_ok_docs', 'search_ok', 'earliest_split_hit', 'file_date',
+            'adsh', 'file_type', 'file_description', 'items', 'ratio_found']
     with open(common.HERE + 'split_candidates.csv', 'w', newline='') as f:
         w = csv.DictWriter(f, fieldnames=cols)
         w.writeheader()

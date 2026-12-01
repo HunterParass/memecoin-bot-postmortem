@@ -139,7 +139,8 @@ def main():
     rows = []
 
     # ---- splits ----
-    sc = pd.read_csv(common.HERE + 'split_candidates.csv', dtype=str).fillna('')
+    sc = pd.read_csv(common.HERE + 'split_candidates.csv', dtype=str).fillna('') \
+        if os.path.exists(common.HERE + 'split_candidates.csv') else pd.DataFrame(columns=['cik', 'ex_date', 'adsh'])
     seen = set()
     for r in sc.sort_values(['cik', 'ex_date']).itertuples():
         if not r.adsh or (r.cik, r.adsh) in seen:
@@ -217,7 +218,7 @@ def main():
     cols = ['type', 'cik', 'ticker', 'adsh', 'file_date', 'accepted_ny', 'timing', 'entry_date', 'pre_date', 'items',
             'earnings', 'file_type', 'desc', 'ex_date', 'ratio', 'ratio_found', 'auth_size', 'auth_prev', 'auth_new',
             'size_source', 'shares_out', 'mkt_value', 'size_pct', 'priced', 'member', 'eligible', 'size_dvol', 'ind']
-    ev = pd.DataFrame(rows)[cols].sort_values(['entry_date', 'type', 'cik'])
+    ev = pd.DataFrame(rows).reindex(columns=cols).sort_values(['entry_date', 'type', 'cik'])
     for c in ('auth_size', 'auth_prev', 'auth_new', 'shares_out', 'mkt_value', 'size_dvol'):
         ev[c] = ev[c].round(0)
     ev['size_pct'] = ev['size_pct'].round(4)
