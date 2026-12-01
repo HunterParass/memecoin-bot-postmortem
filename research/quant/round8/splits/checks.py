@@ -63,6 +63,22 @@ def main():
                            'eligible_with_size': int(((x['eligible'] == 1) & x['size_pct'].notna()).sum())}
                   for y, x in g.groupby('year')}
     out['events_by_year'] = tab
+    # The bigger survivorship gap: S&P 500 members the PEAD study could not map to an SEC CIK (most of them taken
+    # over or bankrupt long ago) are not searched at all. Share of member-days covered, by year.
+    usable = {r['ticker'] for r in common.usable_tickers()}
+    snaps = [(d, t.split(',')) for d, t in csv.reader(gzip.open(common.PEAD + 'members.csv.gz', 'rt')) if d != 'date']
+    days = pd.Series([pd.Timestamp(d) for d, _ in snaps])
+    cover = {}
+    for k, (d, ts) in enumerate(snaps):
+        if d < '2004-01-01':
+            continue
+        nxt = days[k + 1] if k + 1 < len(snaps) else pd.Timestamp('2026-11-30')
+        w = (nxt - days[k]).days
+        y = int(d[:4])
+        a = cover.setdefault(y, [0.0, 0.0])
+        a[0] += w * len(ts)
+        a[1] += w * sum(t in usable for t in ts)
+    out['member_days_covered_by_searched_companies'] = {y: round(v[1] / v[0], 3) for y, v in sorted(cover.items())}
     mem = ev[ev['member'] == 1]
     out['survivorship_gap'] = {t: {'member_events': int(len(g)), 'without_prices': int((g['priced'] == 0).sum()),
                                    'share': round(float((g['priced'] == 0).mean()), 4)}

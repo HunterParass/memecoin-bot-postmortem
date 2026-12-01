@@ -87,9 +87,9 @@ def match():
             # announcement. Without one, the split has no announcement (counted).
             a, b = int(round(num)), int(round(den))
             alts = [f'"{a} for {b}"']
-            if a in WORDS and b in WORDS:
-                alts.append(f'"{WORDS[a]} for {WORDS[b]}"')
-            rh, _, rok = common.fts_all(' OR '.join(alts), [cik], lo, hi, d + f'{cik}_{ex}_ratiowin')
+            if a in WORDS and b in WORDS:  # Amendment 2b: mixed forms too ("20-for-one")
+                alts += [f'"{WORDS[a]} for {WORDS[b]}"', f'"{a} for {WORDS[b]}"', f'"{WORDS[a]} for {b}"']
+            rh, _, rok = common.fts_all(' OR '.join(alts), [cik], lo, hi, d + f'{cik}_{ex}_ratiowin2')
             radsh = {z['_source']['adsh'] for z in rh}
             row['search_ok'] = int(rok)
             row['earliest_split_hit'] = g['file_date'].iloc[0] if len(g) else ''

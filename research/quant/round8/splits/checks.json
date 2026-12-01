@@ -1,0 +1,957 @@
+{
+ "yahoo_symbols": {
+  "asked": 629,
+  "ok": 629
+ },
+ "buyback_search": {
+  "hit_rows": 4051,
+  "companies": 524,
+  "acceptable_docs": 3879,
+  "filings": 3113,
+  "filings_by_year": {
+   "2003": 31,
+   "2004": 76,
+   "2005": 99,
+   "2006": 149,
+   "2007": 172,
+   "2008": 138,
+   "2009": 71,
+   "2010": 105,
+   "2011": 163,
+   "2012": 110,
+   "2013": 138,
+   "2014": 145,
+   "2015": 145,
+   "2016": 129,
+   "2017": 123,
+   "2018": 157,
+   "2019": 127,
+   "2020": 90,
+   "2021": 142,
+   "2022": 152,
+   "2023": 142,
+   "2024": 165,
+   "2025": 161,
+   "2026": 183
+  }
+ },
+ "splits": {
+  "yahoo_forward_splits_usable_tickers": 359,
+  "of_which_member_at_ex_date": 207,
+  "member_splits_with_announcement_found": 179,
+  "by_year_member_splits_found": {
+   "2004": [
+    21,
+    15
+   ],
+   "2005": [
+    24,
+    21
+   ],
+   "2006": [
+    20,
+    16
+   ],
+   "2007": [
+    16,
+    13
+   ],
+   "2008": [
+    5,
+    4
+   ],
+   "2009": [
+    1,
+    1
+   ],
+   "2010": [
+    2,
+    0
+   ],
+   "2011": [
+    11,
+    7
+   ],
+   "2012": [
+    9,
+    9
+   ],
+   "2013": [
+    9,
+    9
+   ],
+   "2014": [
+    7,
+    6
+   ],
+   "2015": [
+    10,
+    10
+   ],
+   "2016": [
+    6,
+    6
+   ],
+   "2017": [
+    4,
+    4
+   ],
+   "2018": [
+    5,
+    4
+   ],
+   "2019": [
+    2,
+    2
+   ],
+   "2020": [
+    6,
+    6
+   ],
+   "2021": [
+    8,
+    8
+   ],
+   "2022": [
+    9,
+    8
+   ],
+   "2023": [
+    4,
+    3
+   ],
+   "2024": [
+    16,
+    15
+   ],
+   "2025": [
+    5,
+    5
+   ],
+   "2026": [
+    7,
+    7
+   ]
+  },
+  "search_incomplete": 0,
+  "ratio_words_found_share": 1.0,
+  "announcement_to_ex_days": {
+   "5": 16.9,
+   "25": 27.5,
+   "50": 36.0,
+   "75": 56.0,
+   "95": 104.39999999999998
+  },
+  "ratios": {
+   "2.0": 136,
+   "1.5": 17,
+   "3.0": 15,
+   "4.0": 14,
+   "10.0": 7,
+   "5.0": 7,
+   "1.25": 2,
+   "7.0": 2,
+   "20.0": 2,
+   "15.0": 1,
+   "6.0": 1,
+   "50.0": 1,
+   "25.0": 1,
+   "8.0": 1
+  }
+ },
+ "events_by_year": {
+  "B": {
+   "2003": {
+    "events": 27,
+    "priced": 27,
+    "member": 15,
+    "member_unpriced": 0,
+    "eligible": 15,
+    "eligible_with_size": 0
+   },
+   "2004": {
+    "events": 59,
+    "priced": 59,
+    "member": 33,
+    "member_unpriced": 0,
+    "eligible": 33,
+    "eligible_with_size": 0
+   },
+   "2005": {
+    "events": 78,
+    "priced": 78,
+    "member": 48,
+    "member_unpriced": 0,
+    "eligible": 48,
+    "eligible_with_size": 0
+   },
+   "2006": {
+    "events": 104,
+    "priced": 104,
+    "member": 77,
+    "member_unpriced": 0,
+    "eligible": 75,
+    "eligible_with_size": 0
+   },
+   "2007": {
+    "events": 131,
+    "priced": 131,
+    "member": 91,
+    "member_unpriced": 0,
+    "eligible": 91,
+    "eligible_with_size": 0
+   },
+   "2008": {
+    "events": 93,
+    "priced": 93,
+    "member": 53,
+    "member_unpriced": 0,
+    "eligible": 53,
+    "eligible_with_size": 0
+   },
+   "2009": {
+    "events": 52,
+    "priced": 52,
+    "member": 37,
+    "member_unpriced": 0,
+    "eligible": 37,
+    "eligible_with_size": 0
+   },
+   "2010": {
+    "events": 77,
+    "priced": 77,
+    "member": 49,
+    "member_unpriced": 0,
+    "eligible": 49,
+    "eligible_with_size": 3
+   },
+   "2011": {
+    "events": 115,
+    "priced": 115,
+    "member": 79,
+    "member_unpriced": 0,
+    "eligible": 79,
+    "eligible_with_size": 20
+   },
+   "2012": {
+    "events": 80,
+    "priced": 80,
+    "member": 56,
+    "member_unpriced": 0,
+    "eligible": 56,
+    "eligible_with_size": 17
+   },
+   "2013": {
+    "events": 110,
+    "priced": 110,
+    "member": 84,
+    "member_unpriced": 0,
+    "eligible": 84,
+    "eligible_with_size": 21
+   },
+   "2014": {
+    "events": 113,
+    "priced": 113,
+    "member": 70,
+    "member_unpriced": 0,
+    "eligible": 70,
+    "eligible_with_size": 20
+   },
+   "2015": {
+    "events": 115,
+    "priced": 115,
+    "member": 88,
+    "member_unpriced": 0,
+    "eligible": 88,
+    "eligible_with_size": 26
+   },
+   "2016": {
+    "events": 107,
+    "priced": 107,
+    "member": 79,
+    "member_unpriced": 0,
+    "eligible": 79,
+    "eligible_with_size": 11
+   },
+   "2017": {
+    "events": 99,
+    "priced": 99,
+    "member": 68,
+    "member_unpriced": 0,
+    "eligible": 68,
+    "eligible_with_size": 19
+   },
+   "2018": {
+    "events": 128,
+    "priced": 128,
+    "member": 100,
+    "member_unpriced": 0,
+    "eligible": 100,
+    "eligible_with_size": 28
+   },
+   "2019": {
+    "events": 105,
+    "priced": 105,
+    "member": 75,
+    "member_unpriced": 0,
+    "eligible": 74,
+    "eligible_with_size": 22
+   },
+   "2020": {
+    "events": 78,
+    "priced": 78,
+    "member": 51,
+    "member_unpriced": 0,
+    "eligible": 51,
+    "eligible_with_size": 10
+   },
+   "2021": {
+    "events": 120,
+    "priced": 120,
+    "member": 84,
+    "member_unpriced": 0,
+    "eligible": 84,
+    "eligible_with_size": 26
+   },
+   "2022": {
+    "events": 118,
+    "priced": 118,
+    "member": 78,
+    "member_unpriced": 0,
+    "eligible": 78,
+    "eligible_with_size": 15
+   },
+   "2023": {
+    "events": 106,
+    "priced": 106,
+    "member": 79,
+    "member_unpriced": 0,
+    "eligible": 79,
+    "eligible_with_size": 28
+   },
+   "2024": {
+    "events": 128,
+    "priced": 128,
+    "member": 95,
+    "member_unpriced": 0,
+    "eligible": 95,
+    "eligible_with_size": 24
+   },
+   "2025": {
+    "events": 125,
+    "priced": 125,
+    "member": 101,
+    "member_unpriced": 0,
+    "eligible": 101,
+    "eligible_with_size": 26
+   },
+   "2026": {
+    "events": 135,
+    "priced": 135,
+    "member": 107,
+    "member_unpriced": 0,
+    "eligible": 106,
+    "eligible_with_size": 11
+   }
+  },
+  "S": {
+   "2003": {
+    "events": 3,
+    "priced": 3,
+    "member": 2,
+    "member_unpriced": 0,
+    "eligible": 2,
+    "eligible_with_size": 0
+   },
+   "2004": {
+    "events": 40,
+    "priced": 40,
+    "member": 14,
+    "member_unpriced": 0,
+    "eligible": 14,
+    "eligible_with_size": 0
+   },
+   "2005": {
+    "events": 48,
+    "priced": 48,
+    "member": 22,
+    "member_unpriced": 0,
+    "eligible": 22,
+    "eligible_with_size": 0
+   },
+   "2006": {
+    "events": 28,
+    "priced": 28,
+    "member": 14,
+    "member_unpriced": 0,
+    "eligible": 14,
+    "eligible_with_size": 0
+   },
+   "2007": {
+    "events": 31,
+    "priced": 31,
+    "member": 14,
+    "member_unpriced": 0,
+    "eligible": 14,
+    "eligible_with_size": 0
+   },
+   "2008": {
+    "events": 5,
+    "priced": 5,
+    "member": 3,
+    "member_unpriced": 0,
+    "eligible": 3,
+    "eligible_with_size": 0
+   },
+   "2009": {
+    "events": 3,
+    "priced": 3,
+    "member": 1,
+    "member_unpriced": 0,
+    "eligible": 1,
+    "eligible_with_size": 0
+   },
+   "2010": {
+    "events": 11,
+    "priced": 11,
+    "member": 2,
+    "member_unpriced": 0,
+    "eligible": 2,
+    "eligible_with_size": 0
+   },
+   "2011": {
+    "events": 12,
+    "priced": 12,
+    "member": 6,
+    "member_unpriced": 0,
+    "eligible": 6,
+    "eligible_with_size": 0
+   },
+   "2012": {
+    "events": 15,
+    "priced": 15,
+    "member": 9,
+    "member_unpriced": 0,
+    "eligible": 9,
+    "eligible_with_size": 0
+   },
+   "2013": {
+    "events": 14,
+    "priced": 14,
+    "member": 9,
+    "member_unpriced": 0,
+    "eligible": 9,
+    "eligible_with_size": 0
+   },
+   "2014": {
+    "events": 7,
+    "priced": 7,
+    "member": 5,
+    "member_unpriced": 0,
+    "eligible": 5,
+    "eligible_with_size": 0
+   },
+   "2015": {
+    "events": 15,
+    "priced": 15,
+    "member": 11,
+    "member_unpriced": 0,
+    "eligible": 11,
+    "eligible_with_size": 0
+   },
+   "2016": {
+    "events": 6,
+    "priced": 6,
+    "member": 5,
+    "member_unpriced": 0,
+    "eligible": 5,
+    "eligible_with_size": 0
+   },
+   "2017": {
+    "events": 5,
+    "priced": 5,
+    "member": 4,
+    "member_unpriced": 0,
+    "eligible": 4,
+    "eligible_with_size": 0
+   },
+   "2018": {
+    "events": 6,
+    "priced": 6,
+    "member": 5,
+    "member_unpriced": 0,
+    "eligible": 5,
+    "eligible_with_size": 0
+   },
+   "2019": {
+    "events": 2,
+    "priced": 2,
+    "member": 1,
+    "member_unpriced": 0,
+    "eligible": 1,
+    "eligible_with_size": 0
+   },
+   "2020": {
+    "events": 7,
+    "priced": 7,
+    "member": 6,
+    "member_unpriced": 0,
+    "eligible": 6,
+    "eligible_with_size": 0
+   },
+   "2021": {
+    "events": 10,
+    "priced": 10,
+    "member": 8,
+    "member_unpriced": 0,
+    "eligible": 8,
+    "eligible_with_size": 0
+   },
+   "2022": {
+    "events": 10,
+    "priced": 10,
+    "member": 8,
+    "member_unpriced": 0,
+    "eligible": 8,
+    "eligible_with_size": 0
+   },
+   "2023": {
+    "events": 4,
+    "priced": 4,
+    "member": 4,
+    "member_unpriced": 0,
+    "eligible": 4,
+    "eligible_with_size": 0
+   },
+   "2024": {
+    "events": 16,
+    "priced": 16,
+    "member": 14,
+    "member_unpriced": 0,
+    "eligible": 14,
+    "eligible_with_size": 0
+   },
+   "2025": {
+    "events": 6,
+    "priced": 6,
+    "member": 5,
+    "member_unpriced": 0,
+    "eligible": 5,
+    "eligible_with_size": 0
+   },
+   "2026": {
+    "events": 7,
+    "priced": 7,
+    "member": 7,
+    "member_unpriced": 0,
+    "eligible": 7,
+    "eligible_with_size": 0
+   }
+  }
+ },
+ "member_days_covered_by_searched_companies": {
+  "2004": 0.54,
+  "2005": 0.549,
+  "2006": 0.574,
+  "2007": 0.592,
+  "2008": 0.613,
+  "2009": 0.636,
+  "2010": 0.657,
+  "2011": 0.672,
+  "2012": 0.695,
+  "2013": 0.718,
+  "2014": 0.727,
+  "2015": 0.745,
+  "2016": 0.772,
+  "2017": 0.8,
+  "2018": 0.817,
+  "2019": 0.843,
+  "2020": 0.875,
+  "2021": 0.893,
+  "2022": 0.918,
+  "2023": 0.942,
+  "2024": 0.957,
+  "2025": 0.97,
+  "2026": 0.988
+ },
+ "survivorship_gap": {
+  "B": {
+   "member_events": 1697,
+   "without_prices": 0,
+   "share": 0.0
+  },
+  "S": {
+   "member_events": 179,
+   "without_prices": 0,
+   "share": 0.0
+  }
+ },
+ "eligible": {
+  "B": {
+   "n": 1693,
+   "earnings_release_share": 0.537,
+   "timing": {
+    "next_day": 830,
+    "before_open": 644,
+    "same_day": 219
+   }
+  },
+  "S": {
+   "n": 179,
+   "earnings_release_share": 0.296,
+   "timing": {
+    "next_day": 106,
+    "same_day": 39,
+    "before_open": 34
+   }
+  }
+ },
+ "buyback_sizes": {
+  "eligible": 1693,
+  "with_size": 327,
+  "size_source": {
+   "usd": 332,
+   "shares": 40
+  },
+  "size_pct_quantiles": {
+   "5": 0.733,
+   "25": 2.977,
+   "50": 5.251,
+   "75": 8.83,
+   "95": 17.374
+  },
+  "share_ge_grid": {
+   "0.5": 322,
+   "1.0": 301,
+   "2.0": 269,
+   "3.0": 243,
+   "5.0": 177,
+   "7.5": 109,
+   "10.0": 69
+  },
+  "with_size_by_year": {
+   "2003": [
+    15,
+    0
+   ],
+   "2004": [
+    33,
+    0
+   ],
+   "2005": [
+    48,
+    0
+   ],
+   "2006": [
+    75,
+    0
+   ],
+   "2007": [
+    91,
+    0
+   ],
+   "2008": [
+    53,
+    0
+   ],
+   "2009": [
+    37,
+    0
+   ],
+   "2010": [
+    49,
+    3
+   ],
+   "2011": [
+    79,
+    20
+   ],
+   "2012": [
+    56,
+    17
+   ],
+   "2013": [
+    84,
+    21
+   ],
+   "2014": [
+    70,
+    20
+   ],
+   "2015": [
+    88,
+    26
+   ],
+   "2016": [
+    79,
+    11
+   ],
+   "2017": [
+    68,
+    19
+   ],
+   "2018": [
+    100,
+    28
+   ],
+   "2019": [
+    74,
+    22
+   ],
+   "2020": [
+    51,
+    10
+   ],
+   "2021": [
+    84,
+    26
+   ],
+   "2022": [
+    78,
+    15
+   ],
+   "2023": [
+    79,
+    28
+   ],
+   "2024": [
+    95,
+    24
+   ],
+   "2025": [
+    101,
+    26
+   ],
+   "2026": [
+    106,
+    11
+   ]
+  }
+ },
+ "xbrl_changes_with_event_nearby": {
+  "2011": [
+   24,
+   3
+  ],
+  "2012": [
+   34,
+   13
+  ],
+  "2013": [
+   47,
+   15
+  ],
+  "2014": [
+   50,
+   17
+  ],
+  "2015": [
+   50,
+   18
+  ],
+  "2016": [
+   53,
+   12
+  ],
+  "2017": [
+   56,
+   13
+  ],
+  "2018": [
+   73,
+   16
+  ],
+  "2019": [
+   64,
+   19
+  ],
+  "2020": [
+   41,
+   5
+  ],
+  "2021": [
+   88,
+   21
+  ],
+  "2022": [
+   70,
+   14
+  ],
+  "2023": [
+   61,
+   17
+  ],
+  "2024": [
+   61,
+   20
+  ],
+  "2025": [
+   65,
+   18
+  ],
+  "2026": [
+   49,
+   11
+  ]
+ },
+ "prices": {
+  "calendar": [
+   "2003-01-02",
+   "2026-11-27",
+   6015
+  ],
+  "companies_with_prices": 620,
+  "companies_without_prices": 1,
+  "member_days_without_prices_share": 0.0009,
+  "stitch_cuts": [],
+  "adjust_flags": 9,
+  "member_moves_over_50pct": [
+   [
+    "FNMA",
+    "2008-09-08",
+    -0.896
+   ],
+   [
+    "FMCC",
+    "2008-09-08",
+    -0.827
+   ],
+   [
+    "AIG",
+    "2008-09-15",
+    -0.608
+   ],
+   [
+    "MTG",
+    "2008-09-18",
+    0.746
+   ],
+   [
+    "GNW",
+    "2008-09-19",
+    0.667
+   ],
+   [
+    "GNW",
+    "2008-09-30",
+    0.722
+   ],
+   [
+    "MS",
+    "2008-10-13",
+    0.87
+   ],
+   [
+    "GNW",
+    "2008-10-13",
+    0.806
+   ],
+   [
+    "HBAN",
+    "2008-10-14",
+    0.501
+   ],
+   [
+    "KEY",
+    "2008-10-14",
+    0.543
+   ],
+   [
+    "HIG",
+    "2008-10-30",
+    -0.516
+   ],
+   [
+    "HIG",
+    "2008-11-03",
+    0.578
+   ],
+   [
+    "GNW",
+    "2008-11-11",
+    -0.544
+   ],
+   [
+    "GNW",
+    "2008-11-13",
+    0.53
+   ],
+   [
+    "C",
+    "2008-11-24",
+    0.578
+   ],
+   [
+    "GNW",
+    "2008-11-24",
+    0.889
+   ],
+   [
+    "HIG",
+    "2008-12-05",
+    1.024
+   ],
+   [
+    "STT",
+    "2009-01-20",
+    -0.59
+   ],
+   [
+    "FITB",
+    "2009-02-06",
+    0.604
+   ],
+   [
+    "AIG",
+    "2009-03-16",
+    0.66
+   ],
+   [
+    "CBRE",
+    "2009-03-25",
+    0.64
+   ],
+   [
+    "FITB",
+    "2009-05-08",
+    0.587
+   ],
+   [
+    "AIG",
+    "2009-08-05",
+    0.627
+   ],
+   [
+    "THC",
+    "2010-12-10",
+    0.55
+   ],
+   [
+    "PCG",
+    "2019-01-14",
+    -0.524
+   ],
+   [
+    "OXY",
+    "2020-03-09",
+    -0.52
+   ],
+   [
+    "APA",
+    "2020-03-09",
+    -0.539
+   ],
+   [
+    "GL",
+    "2024-04-11",
+    -0.531
+   ],
+   [
+    "MRNA",
+    "2026-08-19",
+    1.77
+   ]
+  ],
+  "split_exday_moves_over_25pct": []
+ }
+}

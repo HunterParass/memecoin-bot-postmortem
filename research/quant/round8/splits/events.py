@@ -221,6 +221,10 @@ def main():
     ev = pd.DataFrame(rows).reindex(columns=cols).sort_values(['entry_date', 'type', 'cik'])
     for c in ('auth_size', 'auth_prev', 'auth_new', 'shares_out', 'mkt_value', 'size_dvol'):
         ev[c] = ev[c].round(0)
+    # Amendment 3: a size above 50% of market value is a tagging error (dollars filed under the share-count tag,
+    # a share count of 1 ...), so it counts as no size.
+    ev['size_error'] = (ev['size_pct'] > 50).astype(int)
+    ev.loc[ev['size_pct'] > 50, 'size_pct'] = np.nan
     ev['size_pct'] = ev['size_pct'].round(4)
     ev.to_csv(common.HERE + 'events.csv', index=False)
     print('buyback filings', n_filings, 'repeats dropped', n_repeats)
