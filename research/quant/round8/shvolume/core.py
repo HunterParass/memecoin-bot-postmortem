@@ -328,11 +328,13 @@ def month_ends(P, t0):
     return np.sort(me[me > t0])
 
 
-def monthly(E, P, t0):
-    """Monthly returns from equity paths (paths, T); the first month starts at 1.0 at the first trade-day close."""
+def monthly(E, P, t0, first_trade=None):
+    """Monthly returns from equity paths (paths, T) for the months ending after t0. If t0 is the first trade day, the
+    first month starts at 1.0 (so the first buy's cost counts); otherwise at the value at t0's close."""
     me = month_ends(P, t0)
     Eb = E[:, np.concatenate([[t0], me[:-1]])].copy()
-    Eb[:, 0] = 1.0
+    if first_trade is None or t0 == first_trade:
+        Eb[:, 0] = 1.0
     return E[:, me] / Eb - 1, me
 
 
