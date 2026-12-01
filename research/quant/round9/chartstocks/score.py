@@ -61,7 +61,8 @@ def main():
                 ss = sel & (tr['s'] == sgn)
                 if ss.any():
                     o['by_pattern'][f'{PT.NAMES[k]} {"long" if sgn > 0 else "short"}'] = {
-                        'trades': int(ss.sum()), 'avg_net': float(net[ss].mean()), 'hit_rate': float((net[ss] > 0).mean())}
+                        'trades': int(ss.sum()), 'avg_net': float(net[ss].mean()),
+                        'hit_rate': float((net[ss] > 0).mean())}
         res['tests'][t] = o
         print(t, f['H'], o['trades'], 'growth', round(o['strategy']['growth_a_year'], 4), 'bench',
               round(o['benchmark']['growth_a_year'], 4), 'P', o['P_beats_holding'], 'null',

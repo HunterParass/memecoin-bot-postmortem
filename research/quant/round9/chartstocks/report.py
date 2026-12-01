@@ -170,7 +170,8 @@ def main():
             for k in ['zero_cost', 'strategy', 'costs_x2', 'long_side', 'short_side']:
                 cells.append(f"{pct(o[k]['growth_a_year'])}; {usd(o[k]['usd_2000_became'])}")
             L.append(f'| {t} | ' + ' | '.join(cells) + ' |')
-        L += ['', '### By pattern and side (scored trades)', '', '| Test | Pattern, side | Trades | Avg net | Hit rate |',
+        L += ['', '### By pattern and side (scored trades)', '',
+              '| Test | Pattern, side | Trades | Avg net | Hit rate |',
               '|---' * 5 + '|']
         for t, o in T.items():
             for k, d in o['by_pattern'].items():
@@ -200,10 +201,24 @@ def main():
             d = c['btc']
             L.append(f"| BTC | {usd(d['usd_2000_became'])} | {pct(d['growth_a_year'])} | "
                      f"{p(d['worst_drawdown'], 0)} |")
-        L.append(f"| Staking yield alone (~5% a year) | {usd(c['sol_staking_5pct']['usd_2000_became_from_yield_alone'])}"
+        stake = c['sol_staking_5pct']['usd_2000_became_from_yield_alone']
+        L.append(f'| Staking yield alone (~5% a year) | {usd(stake)}'
                  ' | +5.0% | (SOL price moves not included) |')
         L.append('| The memecoin rule | about -5% a trade | | |')
-    txt = '\n'.join(common.clean_label(x) for x in L) + '\n'
+    if os.path.exists(HERE + 'extra.json'):
+        ex = json.load(open(HERE + 'extra.json'))
+        L += ['', '## Year by year (added after scoring; context, no verdict)', '',
+              'Return in each calendar year: the strategy, the median of 200 random-entry copies, the share of copies '
+              'at least as good, and the benchmark (equal-weight members).', '',
+              '| Test | ' + ' | '.join(str(d['year']) for d in ex['T1']['by_year']) + ' |',
+              '|---' * (1 + len(ex['T1']['by_year'])) + '|']
+        for t, o in ex.items():
+            L.append(f'| {t} strategy | ' + ' | '.join(pct(d['strategy'], 0) for d in o['by_year']) + ' |')
+            L.append(f'| {t} random median | ' + ' | '.join(pct(d['null_median'], 0) for d in o['by_year']) + ' |')
+            L.append(f'| {t} share of copies as good | '
+                     + ' | '.join(f"{d['share_null_at_least_as_good']:.2f}" for d in o['by_year']) + ' |')
+        L.append('| Benchmark | ' + ' | '.join(pct(d['benchmark'], 0) for d in ex['T1']['by_year']) + ' |')
+    txt ='\n'.join(common.clean_label(x) for x in L) + '\n'
     open(HERE + 'TABLES.md', 'w').write(txt)
     print('wrote TABLES.md', len(L), 'lines')
 

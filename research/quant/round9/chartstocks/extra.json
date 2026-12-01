@@ -1,0 +1,185 @@
+{
+ "T1": {
+  "H": 10,
+  "by_year": [
+   {
+    "year": 2019,
+    "strategy": 0.1344544531014096,
+    "null_median": -0.04163201158844398,
+    "share_null_at_least_as_good": 0.0,
+    "benchmark": 0.2840087846594308
+   },
+   {
+    "year": 2020,
+    "strategy": 0.10104896409921986,
+    "null_median": -0.07245184624951298,
+    "share_null_at_least_as_good": 0.025,
+    "benchmark": 0.11624851251318899
+   },
+   {
+    "year": 2021,
+    "strategy": -0.00011434995764261328,
+    "null_median": -0.04611431270363095,
+    "share_null_at_least_as_good": 0.095,
+    "benchmark": 0.2809800325256753
+   },
+   {
+    "year": 2022,
+    "strategy": 0.05699255532826787,
+    "null_median": -0.0376230658329944,
+    "share_null_at_least_as_good": 0.1,
+    "benchmark": -0.12269092914833826
+   },
+   {
+    "year": 2023,
+    "strategy": 0.006048920846084839,
+    "null_median": -0.042582913652031006,
+    "share_null_at_least_as_good": 0.11,
+    "benchmark": 0.13343876778042607
+   },
+   {
+    "year": 2024,
+    "strategy": -0.105732662037356,
+    "null_median": -0.058898156871858856,
+    "share_null_at_least_as_good": 0.87,
+    "benchmark": 0.11368722469445175
+   },
+   {
+    "year": 2025,
+    "strategy": -0.01420803396633209,
+    "null_median": -0.05530368189966261,
+    "share_null_at_least_as_good": 0.165,
+    "benchmark": 0.09753462020834261
+   },
+   {
+    "year": 2026,
+    "strategy": 0.03428156851236154,
+    "null_median": -0.018027940685245443,
+    "share_null_at_least_as_good": 0.21,
+    "benchmark": 0.13363455210340358
+   }
+  ]
+ },
+ "T2": {
+  "H": 10,
+  "by_year": [
+   {
+    "year": 2019,
+    "strategy": -0.11430144444881109,
+    "null_median": -0.10709100227629195,
+    "share_null_at_least_as_good": 0.595,
+    "benchmark": 0.2840087846594308
+   },
+   {
+    "year": 2020,
+    "strategy": -0.029714504648746958,
+    "null_median": -0.09362279147794658,
+    "share_null_at_least_as_good": 0.24,
+    "benchmark": 0.11624851251318899
+   },
+   {
+    "year": 2021,
+    "strategy": -0.10409901133333815,
+    "null_median": -0.07938429519192565,
+    "share_null_at_least_as_good": 0.725,
+    "benchmark": 0.2809800325256753
+   },
+   {
+    "year": 2022,
+    "strategy": -0.052192961797185224,
+    "null_median": -0.07963099720647465,
+    "share_null_at_least_as_good": 0.325,
+    "benchmark": -0.12269092914833826
+   },
+   {
+    "year": 2023,
+    "strategy": -0.056919066377997866,
+    "null_median": -0.050652058727375424,
+    "share_null_at_least_as_good": 0.56,
+    "benchmark": 0.13343876778042607
+   },
+   {
+    "year": 2024,
+    "strategy": 0.05664755588612897,
+    "null_median": -0.0494359252118319,
+    "share_null_at_least_as_good": 0.0,
+    "benchmark": 0.11368722469445175
+   },
+   {
+    "year": 2025,
+    "strategy": 0.07360755747610606,
+    "null_median": -0.06439109382121842,
+    "share_null_at_least_as_good": 0.0,
+    "benchmark": 0.09753462020834261
+   },
+   {
+    "year": 2026,
+    "strategy": 0.006159857079111437,
+    "null_median": -0.04589090512437147,
+    "share_null_at_least_as_good": 0.195,
+    "benchmark": 0.13363455210340358
+   }
+  ]
+ },
+ "T4": {
+  "H": 10,
+  "by_year": [
+   {
+    "year": 2019,
+    "strategy": 0.004762247663526489,
+    "null_median": -0.07248020907604284,
+    "share_null_at_least_as_good": 0.0,
+    "benchmark": 0.2840087846594308
+   },
+   {
+    "year": 2020,
+    "strategy": -0.02496706960251832,
+    "null_median": -0.05382351865776317,
+    "share_null_at_least_as_good": 0.32,
+    "benchmark": 0.11624851251318899
+   },
+   {
+    "year": 2021,
+    "strategy": -0.0990954173936691,
+    "null_median": -0.07609736118130964,
+    "share_null_at_least_as_good": 0.84,
+    "benchmark": 0.2809800325256753
+   },
+   {
+    "year": 2022,
+    "strategy": -0.046708775557099,
+    "null_median": -0.05516018098057797,
+    "share_null_at_least_as_good": 0.43,
+    "benchmark": -0.12269092914833826
+   },
+   {
+    "year": 2023,
+    "strategy": -0.015211167957018311,
+    "null_median": -0.04698155644405615,
+    "share_null_at_least_as_good": 0.13,
+    "benchmark": 0.13343876778042607
+   },
+   {
+    "year": 2024,
+    "strategy": -0.05604551535457125,
+    "null_median": -0.052657127178116506,
+    "share_null_at_least_as_good": 0.6,
+    "benchmark": 0.11368722469445175
+   },
+   {
+    "year": 2025,
+    "strategy": -0.01493113423304171,
+    "null_median": -0.06517001607658549,
+    "share_null_at_least_as_good": 0.045,
+    "benchmark": 0.09753462020834261
+   },
+   {
+    "year": 2026,
+    "strategy": -0.02791488721129268,
+    "null_median": -0.038813538797447276,
+    "share_null_at_least_as_good": 0.36,
+    "benchmark": 0.13363455210340358
+   }
+  ]
+ }
+}

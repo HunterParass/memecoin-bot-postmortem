@@ -212,7 +212,6 @@ def main():
     t0 = time.time()
     d0 = int(np.searchsorted(cal.values, np.datetime64('2004-01-02')))
     cols, dets, names, ups, los = [], [], [], [], []
-    windows = np.zeros(len(PT.NAMES) + 1)
     nwin_member = 0
     nwin_etf = 0
     for j in range(len(ticks)):

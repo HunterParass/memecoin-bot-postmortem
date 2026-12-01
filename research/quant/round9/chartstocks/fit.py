@@ -41,7 +41,8 @@ def main():
             o, tr, r = core.evaluate(P, det, t, H, d0, end, seed=common.SEED, n_paths=200, n_boot=2000, extras=False)
             o['label'] = core.TESTS[t]['label']
             runs.append(o)
-            print(t, H, o['trades'], round(o['strategy']['growth_a_year'], 4), round(o['benchmark']['growth_a_year'], 4),
+            print(t, H, o['trades'], round(o['strategy']['growth_a_year'], 4),
+                  round(o['benchmark']['growth_a_year'], 4),
                   round(o['mean_daily_log_excess'] * 252, 4), round(o['null_same_stock_share_at_least_as_good'], 3),
                   flush=True)
             if best is None or o['mean_daily_log_excess'] > best[1]:
