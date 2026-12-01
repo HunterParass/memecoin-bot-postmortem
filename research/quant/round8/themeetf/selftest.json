@@ -1,0 +1,35 @@
+{
+ "no effect": {
+  "T1.all": 0.006666666666666667,
+  "T1.calendar": 0.006666666666666667,
+  "T1.null": 0.42,
+  "T1.per_launch": 0.07666666666666666,
+  "T2.all": 0.006666666666666667,
+  "T2.calendar": 0.01,
+  "T2.null": 0.41333333333333333,
+  "T2.per_launch": 0.2,
+  "T4.calendar": 0.0033333333333333335
+ },
+ "planted -12% a year": {
+  "T1.all": 0.655,
+  "T1.calendar": 0.685,
+  "T1.null": 0.99,
+  "T1.per_launch": 0.805,
+  "T2.all": 0.71,
+  "T2.calendar": 0.715,
+  "T2.null": 0.98,
+  "T2.per_launch": 0.935,
+  "T4.calendar": 0.485
+ },
+ "planted -6% a year": {
+  "T1.all": 0.19,
+  "T1.calendar": 0.205,
+  "T1.null": 0.84,
+  "T1.per_launch": 0.42,
+  "T2.all": 0.235,
+  "T2.calendar": 0.235,
+  "T2.null": 0.815,
+  "T2.per_launch": 0.635,
+  "T4.calendar": 0.105
+ }
+}

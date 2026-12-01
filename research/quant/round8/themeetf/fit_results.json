@@ -1,0 +1,1966 @@
+{
+ "T1": {
+  "broad_mean_gap": 0.02948703205565657,
+  "broad_n": 267,
+  "cal_avg_positions": 13.18421052631579,
+  "cal_mean_month": -0.0008505069891499642,
+  "cal_months": 152,
+  "cal_p": 0.5975,
+  "closed_in_sample": 0,
+  "mean_fund": 0.08236663676686724,
+  "mean_gap": 0.003938763882682754,
+  "mean_spy": 0.08630540064954999,
+  "median_fund": 0.0911161455884888,
+  "median_gap": 0.009011127241603578,
+  "n": 167,
+  "null_mean_gap": 0.02239871417392305,
+  "null_position": 1.0,
+  "null_used": 163,
+  "p_launch": 0.2906,
+  "passes": false,
+  "share_beat_spy": 0.46107784431137727
+ },
+ "T2": {
+  "broad_mean_gap": 0.07680168481464254,
+  "broad_n": 267,
+  "cal_avg_positions": 34.15909090909091,
+  "cal_mean_month": 0.0021212309317746804,
+  "cal_months": 176,
+  "cal_p": 0.1756,
+  "closed_in_sample": 0,
+  "mean_fund": 0.3794883975166494,
+  "mean_gap": 0.049268645479522186,
+  "mean_spy": 0.42875704299617157,
+  "median_fund": 0.33272775612076777,
+  "median_gap": 0.046531107107866676,
+  "n": 167,
+  "null_mean_gap": 0.048061574481444436,
+  "null_position": 0.4507,
+  "null_used": 163,
+  "p_launch": 0.1089,
+  "passes": false,
+  "share_beat_spy": 0.4311377245508982
+ },
+ "T3": {
+  "broad_mean_gap": 0.02948703205565657,
+  "broad_n": 267,
+  "cal_avg_positions": 4.615384615384615,
+  "cal_mean_month": -0.00010782709848169508,
+  "cal_months": 144,
+  "cal_p": 0.5334,
+  "closed_in_sample": 0,
+  "hot_launch_months": 28,
+  "mean_fund": 0.07511751131899151,
+  "mean_gap": -0.015728722281432073,
+  "mean_spy": 0.059388789037559425,
+  "median_fund": 0.08048600012936502,
+  "median_gap": 0.018782915178254145,
+  "n": 50,
+  "null_mean_gap": 0.010201423522557061,
+  "null_position": 1.0,
+  "null_used": 49,
+  "p_launch": 0.6458,
+  "passes": false,
+  "share_beat_spy": 0.4
+ },
+ "T4": {
+  "avg_positions": 34.15909090909091,
+  "end_2000": 1751.938744858211,
+  "mean_month": -0.0003787690682253203,
+  "months": 176,
+  "null_mean_month": -0.0035285597728787386,
+  "null_position": 0.0,
+  "p": 0.5599,
+  "passes": false,
+  "worst_fall": -0.47046252016175893
+ },
+ "X": 0.06009840814074193,
+ "X_fitted": 0.06009840814074193,
+ "by_year": {
+  "2008": {
+   "broad": 3,
+   "sector": 3,
+   "thematic": 3
+  },
+  "2009": {
+   "broad": 10,
+   "sector": 2,
+   "thematic": 2
+  },
+  "2010": {
+   "broad": 18,
+   "sector": 15,
+   "thematic": 2
+  },
+  "2011": {
+   "broad": 16,
+   "sector": 11,
+   "thematic": 3
+  },
+  "2012": {
+   "broad": 9,
+   "sector": 3,
+   "thematic": 3
+  },
+  "2013": {
+   "broad": 19,
+   "sector": 9,
+   "thematic": 3
+  },
+  "2014": {
+   "broad": 8,
+   "sector": 4,
+   "thematic": 8
+  },
+  "2015": {
+   "broad": 29,
+   "sector": 10,
+   "thematic": 4
+  },
+  "2016": {
+   "broad": 34,
+   "sector": 8,
+   "thematic": 14
+  },
+  "2017": {
+   "broad": 41,
+   "sector": 4,
+   "thematic": 7
+  },
+  "2018": {
+   "broad": 37,
+   "sector": 7,
+   "thematic": 18
+  },
+  "2019": {
+   "broad": 43,
+   "sector": 4,
+   "thematic": 20
+  }
+ },
+ "context": {
+  "T4_borrow_0.005": {
+   "end_2000": 2527.9818312711295,
+   "mean_month": 0.0017045642651080139,
+   "null_position": 0.0,
+   "p": 0.2245
+  },
+  "T4_borrow_0.1": {
+   "end_2000": 624.9281806902392,
+   "mean_month": -0.006212102401558653,
+   "null_position": 0.0,
+   "p": 0.9985
+  },
+  "broad_12": {
+   "dollars_mean": 2144.651388766808,
+   "dollars_median": 2166.1396110014643,
+   "dollars_spy": 2203.625452878121,
+   "mean_fund": 0.07232569438340397,
+   "mean_gap": 0.02948703205565657,
+   "mean_spy": 0.10181272643906054,
+   "median_fund": 0.08306980550073217,
+   "median_gap": 0.01881671683674835,
+   "n": 267,
+   "share_beat_spy": 0.34831460674157305,
+   "share_lost_half": 0.0,
+   "share_lost_money": 0.2247191011235955
+  },
+  "broad_36": {
+   "dollars_mean": 2717.37448604598,
+   "dollars_median": 2667.3216396128596,
+   "dollars_spy": 2870.9778556752653,
+   "mean_fund": 0.3586872430229901,
+   "mean_gap": 0.07680168481464254,
+   "mean_spy": 0.43548892783763266,
+   "median_fund": 0.3336608198064297,
+   "median_gap": 0.047905612484840265,
+   "n": 267,
+   "share_beat_spy": 0.3258426966292135,
+   "share_lost_half": 0.0,
+   "share_lost_money": 0.0449438202247191
+  },
+  "broad_60": {
+   "dollars_mean": 3282.3064118949223,
+   "dollars_median": 3279.3048343676114,
+   "dollars_spy": 3647.258120977828,
+   "mean_fund": 0.6411532059474612,
+   "mean_gap": 0.1824758545414528,
+   "mean_spy": 0.823629060488914,
+   "median_fund": 0.6396524171838056,
+   "median_gap": 0.1523558061361685,
+   "n": 267,
+   "share_beat_spy": 0.23220973782771537,
+   "share_lost_half": 0.0,
+   "share_lost_money": 0.02247191011235955
+  },
+  "path_broad": {
+   "1": {
+    "mean": -0.0005882062672207777,
+    "median": 0.00012527232879322447,
+    "n": 267
+   },
+   "3": {
+    "mean": -0.0022030125189469313,
+    "median": -0.0003842121945836219,
+    "n": 267
+   },
+   "6": {
+    "mean": -0.006625009881101986,
+    "median": -0.0006354193346493897,
+    "n": 267
+   },
+   "12": {
+    "mean": -0.021896224471155547,
+    "median": -0.012701616812727745,
+    "n": 267
+   },
+   "24": {
+    "mean": -0.03675954580568507,
+    "median": -0.020699370789360905,
+    "n": 267
+   },
+   "36": {
+    "mean": -0.04675430390386696,
+    "median": -0.030185111392624364,
+    "n": 267
+   },
+   "48": {
+    "mean": -0.07082359676084603,
+    "median": -0.06269279435894903,
+    "n": 267
+   },
+   "60": {
+    "mean": -0.09306894866424599,
+    "median": -0.08583020420674414,
+    "n": 267
+   }
+  },
+  "path_specialized": {
+   "1": {
+    "mean": -0.0023338002301442617,
+    "median": -0.005036689000435524,
+    "n": 167
+   },
+   "3": {
+    "mean": -0.00981162366433295,
+    "median": -0.010466007641041108,
+    "n": 167
+   },
+   "6": {
+    "mean": -0.0075017577425319235,
+    "median": -0.005326574985097476,
+    "n": 167
+   },
+   "12": {
+    "mean": -0.0008879049884889965,
+    "median": -0.013358912868429051,
+    "n": 167
+   },
+   "24": {
+    "mean": 0.0076527476259089615,
+    "median": -0.0015007037825651715,
+    "n": 167
+   },
+   "36": {
+    "mean": -0.037482097091443685,
+    "median": -0.03496584365126332,
+    "n": 167
+   },
+   "48": {
+    "mean": -0.0820451531827164,
+    "median": -0.07953547351103463,
+    "n": 167
+   },
+   "60": {
+    "mean": -0.13438608250806267,
+    "median": -0.13966943328595405,
+    "n": 167
+   }
+  },
+  "path_thematic": {
+   "1": {
+    "mean": -0.006979192951013561,
+    "median": -0.0052754131313399455,
+    "n": 87
+   },
+   "3": {
+    "mean": -0.01811412837217534,
+    "median": -0.015558036875789716,
+    "n": 87
+   },
+   "6": {
+    "mean": -0.024788770032334283,
+    "median": -0.019001534978319135,
+    "n": 87
+   },
+   "12": {
+    "mean": -0.003927640454900082,
+    "median": -0.016480687942081462,
+    "n": 87
+   },
+   "24": {
+    "mean": 0.038105290419310676,
+    "median": 0.016207582512961283,
+    "n": 87
+   },
+   "36": {
+    "mean": -0.006421268289097343,
+    "median": -0.032877311930223585,
+    "n": 87
+   },
+   "48": {
+    "mean": -0.07669196601803854,
+    "median": -0.07219774397990508,
+    "n": 87
+   },
+   "60": {
+    "mean": -0.10856533584917843,
+    "median": -0.12467326548286117,
+    "n": 87
+   }
+  },
+  "sector_12": {
+   "dollars_mean": 2201.8430216061597,
+   "dollars_median": 2208.879904372098,
+   "dollars_spy": 2193.7189835407,
+   "mean_fund": 0.10092151080307991,
+   "mean_gap": -0.004062019032730173,
+   "mean_spy": 0.09685949177034973,
+   "median_fund": 0.10443995218604896,
+   "median_gap": 0.008679246256860451,
+   "n": 80,
+   "share_beat_spy": 0.475,
+   "share_lost_half": 0.0375,
+   "share_lost_money": 0.2875
+  },
+  "sector_36": {
+   "dollars_mean": 2626.2900992791174,
+   "dollars_median": 2577.4493820705084,
+   "dollars_spy": 2811.736962536682,
+   "mean_fund": 0.3131450496395588,
+   "mean_gap": 0.09272343162878206,
+   "mean_spy": 0.4058684812683408,
+   "median_fund": 0.2887246910352542,
+   "median_gap": 0.04886573858654619,
+   "n": 80,
+   "share_beat_spy": 0.4375,
+   "share_lost_half": 0.0375,
+   "share_lost_money": 0.1875
+  },
+  "sector_60": {
+   "dollars_mean": 2999.637005089104,
+   "dollars_median": 2919.062539162555,
+   "dollars_spy": 3548.9012277294214,
+   "mean_fund": 0.49981850254455196,
+   "mean_gap": 0.2746321113201587,
+   "mean_spy": 0.7744506138647107,
+   "median_fund": 0.45953126958127744,
+   "median_gap": 0.292846685984327,
+   "n": 80,
+   "share_beat_spy": 0.3,
+   "share_lost_half": 0.075,
+   "share_lost_money": 0.2375
+  },
+  "specialized_12": {
+   "dollars_mean": 2164.7332735337345,
+   "dollars_median": 2182.2322911769775,
+   "dollars_spy": 2172.6108012991003,
+   "mean_fund": 0.08236663676686724,
+   "mean_gap": 0.003938763882682754,
+   "mean_spy": 0.08630540064954999,
+   "median_fund": 0.0911161455884888,
+   "median_gap": 0.009011127241603578,
+   "n": 167,
+   "share_beat_spy": 0.46107784431137727,
+   "share_lost_half": 0.03592814371257485,
+   "share_lost_money": 0.32934131736526945
+  },
+  "specialized_12_cost_x2_gap": 0.009357361815504794,
+  "specialized_36": {
+   "dollars_mean": 2758.976795033299,
+   "dollars_median": 2665.4555122415354,
+   "dollars_spy": 2857.514085992343,
+   "mean_fund": 0.3794883975166494,
+   "mean_gap": 0.049268645479522186,
+   "mean_spy": 0.42875704299617157,
+   "median_fund": 0.33272775612076777,
+   "median_gap": 0.046531107107866676,
+   "n": 167,
+   "share_beat_spy": 0.4311377245508982,
+   "share_lost_half": 0.041916167664670656,
+   "share_lost_money": 0.17964071856287425
+  },
+  "specialized_36_cost_x2_gap": 0.05617470921543326,
+  "specialized_60": {
+   "dollars_mean": 3133.0779809628584,
+   "dollars_median": 2975.801081109494,
+   "dollars_spy": 3583.372507503368,
+   "mean_fund": 0.5665389904814293,
+   "mean_gap": 0.2251472632702547,
+   "mean_spy": 0.7916862537516841,
+   "median_fund": 0.48790054055474696,
+   "median_gap": 0.2581519242772199,
+   "n": 167,
+   "share_beat_spy": 0.31137724550898205,
+   "share_lost_half": 0.059880239520958084,
+   "share_lost_money": 0.19161676646706588
+  },
+  "thematic_12": {
+   "dollars_mean": 2130.6093672602397,
+   "dollars_median": 2144.0498167980018,
+   "dollars_spy": 2153.2009785482037,
+   "mean_fund": 0.06530468363011997,
+   "mean_gap": 0.011295805643981997,
+   "mean_spy": 0.07660048927410196,
+   "median_fund": 0.07202490839900078,
+   "median_gap": 0.009011127241603578,
+   "n": 87,
+   "share_beat_spy": 0.4482758620689655,
+   "share_lost_half": 0.034482758620689655,
+   "share_lost_money": 0.367816091954023
+  },
+  "thematic_36": {
+   "dollars_mean": 2880.9875497497874,
+   "dollars_median": 2750.007729442462,
+   "dollars_spy": 2899.6079926182388,
+   "mean_fund": 0.4404937748748936,
+   "mean_gap": 0.009310221434225751,
+   "mean_spy": 0.4498039963091193,
+   "median_fund": 0.3750038647212308,
+   "median_gap": 0.046531107107866676,
+   "n": 87,
+   "share_beat_spy": 0.42528735632183906,
+   "share_lost_half": 0.04597701149425287,
+   "share_lost_money": 0.1724137931034483
+  },
+  "thematic_60": {
+   "dollars_mean": 3255.782326593897,
+   "dollars_median": 3015.9134733859073,
+   "dollars_spy": 3615.0702360311348,
+   "mean_fund": 0.6278911632969485,
+   "mean_gap": 0.17964395471861888,
+   "mean_spy": 0.8075351180155674,
+   "median_fund": 0.5079567366929536,
+   "median_gap": 0.24009249592304638,
+   "n": 87,
+   "share_beat_spy": 0.3218390804597701,
+   "share_lost_half": 0.04597701149425287,
+   "share_lost_money": 0.14942528735632185
+  }
+ },
+ "launches": {
+  "broad": 267,
+  "closed_broad": 0,
+  "closed_spec": 0,
+  "sector": 80,
+  "specialized": 167,
+  "thematic": 87
+ },
+ "runup_known": 151,
+ "runup_unknown": 16,
+ "spec_list": [
+  {
+   "closed": false,
+   "day": 20180629,
+   "group": "clean_energy",
+   "runup": 0.07433357170510776,
+   "runup_n": 5,
+   "sym": "ACES",
+   "why": "thematic"
+  },
+  {
+   "closed": false,
+   "day": 20160510,
+   "group": "genomics_medtech_theme",
+   "runup": -0.21309565862247448,
+   "runup_n": 1,
+   "sym": "AGNG",
+   "why": "thematic"
+  },
+  {
+   "closed": false,
+   "day": 20171018,
+   "group": "ai_robotics",
+   "runup": 0.11107344439590316,
+   "runup_n": 3,
+   "sym": "AIEQ",
+   "why": "thematic"
+  },
+  {
+   "closed": false,
+   "day": 20180516,
+   "group": "ai_robotics",
+   "runup": 0.053515052509573925,
+   "runup_n": 3,
+   "sym": "AIQ",
+   "why": "thematic"
+  },
+  {
+   "closed": false,
+   "day": 20140311,
+   "group": "infrastructure_theme",
+   "runup": -0.16628479746316072,
+   "runup_n": 2,
+   "sym": "AIRR",
+   "why": "thematic"
+  },
+  {
+   "closed": false,
+   "day": 20160309,
+   "group": "ai_robotics",
+   "runup": -0.003173246308127653,
+   "runup_n": 1,
+   "sym": "AIVC",
+   "why": "thematic"
+  },
+  {
+   "closed": false,
+   "day": 20100825,
+   "group": "energy",
+   "runup": -0.01886082367901416,
+   "runup_n": 17,
+   "sym": "AMLP",
+   "why": "sector"
+  },
+  {
+   "closed": false,
+   "day": 20141002,
+   "group": "energy",
+   "runup": -0.10701841814833923,
+   "runup_n": 20,
+   "sym": "AMZA",
+   "why": "sector"
+  },
+  {
+   "closed": false,
+   "day": 20190204,
+   "group": "crypto_blockchain",
+   "runup": -0.17281289182606263,
+   "runup_n": 1,
+   "sym": "ARKF",
+   "why": "thematic"
+  },
+  {
+   "closed": false,
+   "day": 20141031,
+   "group": "genomics_medtech_theme",
+   "runup": null,
+   "runup_n": 0,
+   "sym": "ARKG",
+   "why": "thematic"
+  },
+  {
+   "closed": false,
+   "day": 20141031,
+   "group": "innovation",
+   "runup": -0.16533991505142606,
+   "runup_n": 5,
+   "sym": "ARKK",
+   "why": "thematic"
+  },
+  {
+   "closed": false,
+   "day": 20140930,
+   "group": "ev_battery",
+   "runup": -0.045930252556715345,
+   "runup_n": 2,
+   "sym": "ARKQ",
+   "why": "thematic"
+  },
+  {
+   "closed": false,
+   "day": 20140930,
+   "group": "internet_ecommerce",
+   "runup": -0.004383628709774712,
+   "runup_n": 3,
+   "sym": "ARKW",
+   "why": "thematic"
+  },
+  {
+   "closed": false,
+   "day": 20180628,
+   "group": "ai_robotics",
+   "runup": 0.01082870215428263,
+   "runup_n": 3,
+   "sym": "ARTY",
+   "why": "thematic"
+  },
+  {
+   "closed": false,
+   "day": 20180606,
+   "group": "ev_battery",
+   "runup": -0.06831558557843154,
+   "runup_n": 3,
+   "sym": "BATT",
+   "why": "thematic"
+  },
+  {
+   "closed": false,
+   "day": 20141217,
+   "group": "healthcare_biotech",
+   "runup": 0.12775233499597977,
+   "runup_n": 21,
+   "sym": "BBC",
+   "why": "sector"
+  },
+  {
+   "closed": false,
+   "day": 20111221,
+   "group": "healthcare_biotech",
+   "runup": 0.062049148645899506,
+   "runup_n": 16,
+   "sym": "BBH",
+   "why": "sector"
+  },
+  {
+   "closed": false,
+   "day": 20141217,
+   "group": "healthcare_biotech",
+   "runup": 0.12775233499597977,
+   "runup_n": 21,
+   "sym": "BBP",
+   "why": "sector"
+  },
+  {
+   "closed": false,
+   "day": 20180618,
+   "group": "real_estate",
+   "runup": -0.1089916549034402,
+   "runup_n": 17,
+   "sym": "BBRE",
+   "why": "sector"
+  },
+  {
+   "closed": false,
+   "day": 20180322,
+   "group": "industrials_transport",
+   "runup": 0.020785506582882488,
+   "runup_n": 18,
+   "sym": "BDRY",
+   "why": "sector"
+  },
+  {
+   "closed": false,
+   "day": 20180117,
+   "group": "crypto_blockchain",
+   "runup": null,
+   "runup_n": 0,
+   "sym": "BLOK",
+   "why": "thematic"
+  },
+  {
+   "closed": false,
+   "day": 20160913,
+   "group": "ai_robotics",
+   "runup": 0.024911041577457382,
+   "runup_n": 1,
+   "sym": "BOTZ",
+   "why": "thematic"
+  },
+  {
+   "closed": false,
+   "day": 20191031,
+   "group": "cyber",
+   "runup": -0.054874193646066015,
+   "runup_n": 3,
+   "sym": "BUG",
+   "why": "thematic"
+  },
+  {
+   "closed": false,
+   "day": 20110510,
+   "group": "innovation",
+   "runup": 0.04025383280550682,
+   "runup_n": 4,
+   "sym": "CARZ",
+   "why": "thematic"
+  },
+  {
+   "closed": false,
+   "day": 20160419,
+   "group": "values_religious",
+   "runup": null,
+   "runup_n": 0,
+   "sym": "CATH",
+   "why": "thematic"
+  },
+  {
+   "closed": false,
+   "day": 20150707,
+   "group": "cyber",
+   "runup": null,
+   "runup_n": 0,
+   "sym": "CIBR",
+   "why": "thematic"
+  },
+  {
+   "closed": false,
+   "day": 20190416,
+   "group": "cloud_data",
+   "runup": 0.01494252819829886,
+   "runup_n": 4,
+   "sym": "CLOU",
+   "why": "thematic"
+  },
+  {
+   "closed": false,
+   "day": 20190723,
+   "group": "cannabis",
+   "runup": null,
+   "runup_n": 0,
+   "sym": "CNBS",
+   "why": "thematic"
+  },
+  {
+   "closed": false,
+   "day": 20181023,
+   "group": "innovation",
+   "runup": -0.09861261316551105,
+   "runup_n": 11,
+   "sym": "CNRG",
+   "why": "thematic"
+  },
+  {
+   "closed": false,
+   "day": 20140724,
+   "group": "innovation",
+   "runup": -0.02727151263260854,
+   "runup_n": 5,
+   "sym": "CNXT",
+   "why": "thematic"
+  },
+  {
+   "closed": false,
+   "day": 20100420,
+   "group": "materials_mining",
+   "runup": 0.36188168182920005,
+   "runup_n": 9,
+   "sym": "COPX",
+   "why": "sector"
+  },
+  {
+   "closed": false,
+   "day": 20150819,
+   "group": "energy",
+   "runup": -0.43098577041484176,
+   "runup_n": 21,
+   "sym": "CRAK",
+   "why": "sector"
+  },
+  {
+   "closed": false,
+   "day": 20170112,
+   "group": "financials",
+   "runup": 0.1097309558318835,
+   "runup_n": 21,
+   "sym": "DFNL",
+   "why": "sector"
+  },
+  {
+   "closed": false,
+   "day": 20151216,
+   "group": "industrials_transport",
+   "runup": -0.014647631279422264,
+   "runup_n": 15,
+   "sym": "DJD",
+   "why": "sector"
+  },
+  {
+   "closed": false,
+   "day": 20180417,
+   "group": "ev_battery",
+   "runup": -0.011370422699564084,
+   "runup_n": 3,
+   "sym": "DRIV",
+   "why": "thematic"
+  },
+  {
+   "closed": false,
+   "day": 20191007,
+   "group": "innovation",
+   "runup": -0.07942203781972904,
+   "runup_n": 13,
+   "sym": "DRUP",
+   "why": "thematic"
+  },
+  {
+   "closed": false,
+   "day": 20171229,
+   "group": "innovation",
+   "runup": 0.07337248310256837,
+   "runup_n": 11,
+   "sym": "DTEC",
+   "why": "thematic"
+  },
+  {
+   "closed": false,
+   "day": 20181130,
+   "group": "internet_ecommerce",
+   "runup": 0.025967918033779874,
+   "runup_n": 8,
+   "sym": "EBIZ",
+   "why": "thematic"
+  },
+  {
+   "closed": false,
+   "day": 20120621,
+   "group": "infrastructure_theme",
+   "runup": null,
+   "runup_n": 0,
+   "sym": "EMLP",
+   "why": "thematic"
+  },
+  {
+   "closed": false,
+   "day": 20171116,
+   "group": "consumer",
+   "runup": -0.13627602906622355,
+   "runup_n": 19,
+   "sym": "EMTY",
+   "why": "sector"
+  },
+  {
+   "closed": false,
+   "day": 20131101,
+   "group": "infrastructure_theme",
+   "runup": -0.15015581447190685,
+   "runup_n": 2,
+   "sym": "ENFR",
+   "why": "thematic"
+  },
+  {
+   "closed": false,
+   "day": 20181017,
+   "group": "gaming_metaverse",
+   "runup": -0.043476697899855865,
+   "runup_n": 2,
+   "sym": "ESPO",
+   "why": "thematic"
+  },
+  {
+   "closed": false,
+   "day": 20131024,
+   "group": "comms_media",
+   "runup": -0.025400500928902357,
+   "runup_n": 5,
+   "sym": "FCOM",
+   "why": "sector"
+  },
+  {
+   "closed": false,
+   "day": 20111101,
+   "group": "financials",
+   "runup": -0.11002268295837245,
+   "runup_n": 16,
+   "sym": "FDIQ",
+   "why": "sector"
+  },
+  {
+   "closed": false,
+   "day": 20131024,
+   "group": "consumer",
+   "runup": 0.09598543211020433,
+   "runup_n": 15,
+   "sym": "FDIS",
+   "why": "sector"
+  },
+  {
+   "closed": false,
+   "day": 20131024,
+   "group": "energy",
+   "runup": 0.005419360006565605,
+   "runup_n": 20,
+   "sym": "FENY",
+   "why": "sector"
+  },
+  {
+   "closed": false,
+   "day": 20131024,
+   "group": "healthcare_biotech",
+   "runup": 0.13915577070138524,
+   "runup_n": 20,
+   "sym": "FHLC",
+   "why": "sector"
+  },
+  {
+   "closed": false,
+   "day": 20131024,
+   "group": "industrials_transport",
+   "runup": 0.15801744311439697,
+   "runup_n": 14,
+   "sym": "FIDU",
+   "why": "sector"
+  },
+  {
+   "closed": false,
+   "day": 20160913,
+   "group": "fintech",
+   "runup": null,
+   "runup_n": 0,
+   "sym": "FINX",
+   "why": "thematic"
+  },
+  {
+   "closed": false,
+   "day": 20171227,
+   "group": "cyber",
+   "runup": -0.07303477706397199,
+   "runup_n": 2,
+   "sym": "FITE",
+   "why": "thematic"
+  },
+  {
+   "closed": false,
+   "day": 20131024,
+   "group": "materials_mining",
+   "runup": -0.26588648884768495,
+   "runup_n": 14,
+   "sym": "FMAT",
+   "why": "sector"
+  },
+  {
+   "closed": false,
+   "day": 20131024,
+   "group": "financials",
+   "runup": 0.09691975755015483,
+   "runup_n": 20,
+   "sym": "FNCL",
+   "why": "sector"
+  },
+  {
+   "closed": false,
+   "day": 20150205,
+   "group": "real_estate",
+   "runup": 0.12988782876293078,
+   "runup_n": 12,
+   "sym": "FREL",
+   "why": "sector"
+  },
+  {
+   "closed": false,
+   "day": 20131024,
+   "group": "consumer",
+   "runup": 0.09598543211020433,
+   "runup_n": 15,
+   "sym": "FSTA",
+   "why": "sector"
+  },
+  {
+   "closed": false,
+   "day": 20161010,
+   "group": "consumer",
+   "runup": -0.05277540869024411,
+   "runup_n": 17,
+   "sym": "FTXG",
+   "why": "sector"
+  },
+  {
+   "closed": false,
+   "day": 20160922,
+   "group": "healthcare_biotech",
+   "runup": -0.1834281298802973,
+   "runup_n": 23,
+   "sym": "FTXH",
+   "why": "sector"
+  },
+  {
+   "closed": false,
+   "day": 20160921,
+   "group": "semis",
+   "runup": 0.22366164662653598,
+   "runup_n": 3,
+   "sym": "FTXL",
+   "why": "sector"
+  },
+  {
+   "closed": false,
+   "day": 20161007,
+   "group": "financials",
+   "runup": -0.07309417070740348,
+   "runup_n": 21,
+   "sym": "FTXO",
+   "why": "sector"
+  },
+  {
+   "closed": false,
+   "day": 20160922,
+   "group": "industrials_transport",
+   "runup": 0.002993509971164335,
+   "runup_n": 16,
+   "sym": "FTXR",
+   "why": "sector"
+  },
+  {
+   "closed": false,
+   "day": 20131024,
+   "group": "utilities",
+   "runup": -0.1206567283494524,
+   "runup_n": 6,
+   "sym": "FUTY",
+   "why": "sector"
+  },
+  {
+   "closed": false,
+   "day": 20160310,
+   "group": "gaming_metaverse",
+   "runup": -0.05611086622410366,
+   "runup_n": 1,
+   "sym": "GAMR",
+   "why": "thematic"
+  },
+  {
+   "closed": false,
+   "day": 20091111,
+   "group": "materials_mining",
+   "runup": 0.29426948517100127,
+   "runup_n": 9,
+   "sym": "GDXJ",
+   "why": "sector"
+  },
+  {
+   "closed": false,
+   "day": 20160502,
+   "group": "internet_ecommerce",
+   "runup": -0.0028535734942716773,
+   "runup_n": 4,
+   "sym": "GENZ",
+   "why": "thematic"
+  },
+  {
+   "closed": false,
+   "day": 20190410,
+   "group": "genomics_medtech_theme",
+   "runup": 0.1104970715375041,
+   "runup_n": 2,
+   "sym": "GNOM",
+   "why": "thematic"
+  },
+  {
+   "closed": false,
+   "day": 20170628,
+   "group": "materials_mining",
+   "runup": -0.03163202163415271,
+   "runup_n": 18,
+   "sym": "GOAU",
+   "why": "sector"
+  },
+  {
+   "closed": false,
+   "day": 20101104,
+   "group": "materials_mining",
+   "runup": 0.1423865690287963,
+   "runup_n": 9,
+   "sym": "GOEX",
+   "why": "sector"
+  },
+  {
+   "closed": false,
+   "day": 20091117,
+   "group": "clean_energy",
+   "runup": -0.1141934829721567,
+   "runup_n": 3,
+   "sym": "GRID",
+   "why": "thematic"
+  },
+  {
+   "closed": false,
+   "day": 20191104,
+   "group": "innovation",
+   "runup": -0.009110227468271812,
+   "runup_n": 14,
+   "sym": "GXDW",
+   "why": "thematic"
+  },
+  {
+   "closed": false,
+   "day": 20141112,
+   "group": "cyber",
+   "runup": null,
+   "runup_n": 0,
+   "sym": "HACK",
+   "why": "thematic"
+  },
+  {
+   "closed": false,
+   "day": 20171227,
+   "group": "ev_battery",
+   "runup": 0.1575693635517552,
+   "runup_n": 3,
+   "sym": "HAIL",
+   "why": "thematic"
+  },
+  {
+   "closed": false,
+   "day": 20080903,
+   "group": "energy",
+   "runup": 0.2820698850278093,
+   "runup_n": 16,
+   "sym": "HAP",
+   "why": "sector"
+  },
+  {
+   "closed": false,
+   "day": 20191031,
+   "group": "gaming_metaverse",
+   "runup": -0.11723166328119317,
+   "runup_n": 2,
+   "sym": "HERO",
+   "why": "thematic"
+  },
+  {
+   "closed": false,
+   "day": 20190716,
+   "group": "values_religious",
+   "runup": -0.006768845942995982,
+   "runup_n": 1,
+   "sym": "HLAL",
+   "why": "thematic"
+  },
+  {
+   "closed": false,
+   "day": 20190320,
+   "group": "real_estate",
+   "runup": 0.11946479073778553,
+   "runup_n": 17,
+   "sym": "HOMZ",
+   "why": "sector"
+  },
+  {
+   "closed": false,
+   "day": 20160420,
+   "group": "internet_ecommerce",
+   "runup": 0.010313120664850767,
+   "runup_n": 4,
+   "sym": "IBUY",
+   "why": "thematic"
+  },
+  {
+   "closed": false,
+   "day": 20190613,
+   "group": "genomics_medtech_theme",
+   "runup": -0.025562295606130214,
+   "runup_n": 2,
+   "sym": "IDNA",
+   "why": "thematic"
+  },
+  {
+   "closed": false,
+   "day": 20190418,
+   "group": "ev_battery",
+   "runup": -0.12676548791616504,
+   "runup_n": 5,
+   "sym": "IDRV",
+   "why": "thematic"
+  },
+  {
+   "closed": false,
+   "day": 20180323,
+   "group": "tech",
+   "runup": 0.1448707811991746,
+   "runup_n": 13,
+   "sym": "IETC",
+   "why": "sector"
+  },
+  {
+   "closed": false,
+   "day": 20180405,
+   "group": "infrastructure_theme",
+   "runup": -0.16046670848565053,
+   "runup_n": 6,
+   "sym": "IFRA",
+   "why": "thematic"
+  },
+  {
+   "closed": false,
+   "day": 20190613,
+   "group": "cyber",
+   "runup": 0.008428287884664579,
+   "runup_n": 3,
+   "sym": "IHAK",
+   "why": "thematic"
+  },
+  {
+   "closed": false,
+   "day": 20180515,
+   "group": "real_estate",
+   "runup": -0.1273679921658806,
+   "runup_n": 17,
+   "sym": "INDS",
+   "why": "sector"
+  },
+  {
+   "closed": false,
+   "day": 20150716,
+   "group": "internet_ecommerce",
+   "runup": 0.02472702120333096,
+   "runup_n": 3,
+   "sym": "IPAY",
+   "why": "thematic"
+  },
+  {
+   "closed": false,
+   "day": 20131016,
+   "group": "new_issues",
+   "runup": 0.3277461228900258,
+   "runup_n": 1,
+   "sym": "IPO",
+   "why": "thematic"
+  },
+  {
+   "closed": false,
+   "day": 20161011,
+   "group": "internet_ecommerce",
+   "runup": 0.11696840676035195,
+   "runup_n": 5,
+   "sym": "ISHP",
+   "why": "thematic"
+  },
+  {
+   "closed": false,
+   "day": 20150430,
+   "group": "industrials_transport",
+   "runup": -0.005968882309611464,
+   "runup_n": 15,
+   "sym": "JETS",
+   "why": "sector"
+  },
+  {
+   "closed": false,
+   "day": 20180119,
+   "group": "ev_battery",
+   "runup": 0.14746899298675412,
+   "runup_n": 3,
+   "sym": "KARS",
+   "why": "thematic"
+  },
+  {
+   "closed": false,
+   "day": 20111101,
+   "group": "financials",
+   "runup": -0.11002268295837245,
+   "runup_n": 16,
+   "sym": "KBWB",
+   "why": "sector"
+  },
+  {
+   "closed": false,
+   "day": 20101202,
+   "group": "financials",
+   "runup": -0.038020181718955395,
+   "runup_n": 15,
+   "sym": "KBWD",
+   "why": "sector"
+  },
+  {
+   "closed": false,
+   "day": 20101202,
+   "group": "financials",
+   "runup": -0.038020181718955395,
+   "runup_n": 15,
+   "sym": "KBWP",
+   "why": "sector"
+  },
+  {
+   "closed": false,
+   "day": 20180125,
+   "group": "innovation",
+   "runup": 0.10694848720108176,
+   "runup_n": 11,
+   "sym": "LEGR",
+   "why": "thematic"
+  },
+  {
+   "closed": false,
+   "day": 20100723,
+   "group": "ev_battery",
+   "runup": null,
+   "runup_n": 0,
+   "sym": "LIT",
+   "why": "thematic"
+  },
+  {
+   "closed": false,
+   "day": 20160506,
+   "group": "consumer_trends",
+   "runup": null,
+   "runup_n": 0,
+   "sym": "MILN",
+   "why": "thematic"
+  },
+  {
+   "closed": false,
+   "day": 20120419,
+   "group": "energy",
+   "runup": -0.20879188793433867,
+   "runup_n": 19,
+   "sym": "MLPA",
+   "why": "sector"
+  },
+  {
+   "closed": false,
+   "day": 20130807,
+   "group": "infrastructure_theme",
+   "runup": -0.13633163929194736,
+   "runup_n": 2,
+   "sym": "MLPX",
+   "why": "thematic"
+  },
+  {
+   "closed": false,
+   "day": 20191115,
+   "group": "tech",
+   "runup": 0.046331813638255094,
+   "runup_n": 14,
+   "sym": "MOTO",
+   "why": "sector"
+  },
+  {
+   "closed": false,
+   "day": 20151216,
+   "group": "energy",
+   "runup": -0.23653550669341872,
+   "runup_n": 22,
+   "sym": "NANR",
+   "why": "sector"
+  },
+  {
+   "closed": false,
+   "day": 20190604,
+   "group": "gaming_metaverse",
+   "runup": -0.10361315487188139,
+   "runup_n": 2,
+   "sym": "NERD",
+   "why": "thematic"
+  },
+  {
+   "closed": false,
+   "day": 20190322,
+   "group": "real_estate",
+   "runup": 0.11946479073778553,
+   "runup_n": 17,
+   "sym": "NETL",
+   "why": "sector"
+  },
+  {
+   "closed": false,
+   "day": 20180716,
+   "group": "internet_ecommerce",
+   "runup": 0.20793619474646832,
+   "runup_n": 8,
+   "sym": "ONLN",
+   "why": "thematic"
+  },
+  {
+   "closed": false,
+   "day": 20170308,
+   "group": "infrastructure_theme",
+   "runup": 0.14532334890743384,
+   "runup_n": 5,
+   "sym": "PAVE",
+   "why": "thematic"
+  },
+  {
+   "closed": false,
+   "day": 20181106,
+   "group": "consumer_trends",
+   "runup": 0.05890543541358795,
+   "runup_n": 2,
+   "sym": "PAWZ",
+   "why": "thematic"
+  },
+  {
+   "closed": false,
+   "day": 20080613,
+   "group": "internet_ecommerce",
+   "runup": 0.04488449964322749,
+   "runup_n": 1,
+   "sym": "PNQI",
+   "why": "thematic"
+  },
+  {
+   "closed": false,
+   "day": 20120202,
+   "group": "infrastructure_theme",
+   "runup": null,
+   "runup_n": 0,
+   "sym": "POWR",
+   "why": "thematic"
+  },
+  {
+   "closed": false,
+   "day": 20111221,
+   "group": "healthcare_biotech",
+   "runup": 0.062049148645899506,
+   "runup_n": 16,
+   "sym": "PPH",
+   "why": "sector"
+  },
+  {
+   "closed": false,
+   "day": 20180327,
+   "group": "real_estate",
+   "runup": -0.20344096884621302,
+   "runup_n": 17,
+   "sym": "PPTY",
+   "why": "sector"
+  },
+  {
+   "closed": false,
+   "day": 20160719,
+   "group": "innovation",
+   "runup": -0.1366863060070213,
+   "runup_n": 9,
+   "sym": "PRNT",
+   "why": "thematic"
+  },
+  {
+   "closed": false,
+   "day": 20100407,
+   "group": "consumer",
+   "runup": 0.07076790074347043,
+   "runup_n": 13,
+   "sym": "PSCC",
+   "why": "sector"
+  },
+  {
+   "closed": false,
+   "day": 20100407,
+   "group": "consumer",
+   "runup": 0.07076790074347043,
+   "runup_n": 13,
+   "sym": "PSCD",
+   "why": "sector"
+  },
+  {
+   "closed": false,
+   "day": 20100407,
+   "group": "energy",
+   "runup": 0.061291380867895914,
+   "runup_n": 17,
+   "sym": "PSCE",
+   "why": "sector"
+  },
+  {
+   "closed": false,
+   "day": 20100407,
+   "group": "financials",
+   "runup": 0.22262726707025204,
+   "runup_n": 14,
+   "sym": "PSCF",
+   "why": "sector"
+  },
+  {
+   "closed": false,
+   "day": 20100407,
+   "group": "healthcare_biotech",
+   "runup": 0.024895068758366386,
+   "runup_n": 15,
+   "sym": "PSCH",
+   "why": "sector"
+  },
+  {
+   "closed": false,
+   "day": 20100407,
+   "group": "industrials_transport",
+   "runup": 0.1359968044344895,
+   "runup_n": 11,
+   "sym": "PSCI",
+   "why": "sector"
+  },
+  {
+   "closed": false,
+   "day": 20100407,
+   "group": "materials_mining",
+   "runup": 0.36188168182920005,
+   "runup_n": 9,
+   "sym": "PSCM",
+   "why": "sector"
+  },
+  {
+   "closed": false,
+   "day": 20100407,
+   "group": "tech",
+   "runup": 0.1168548347620608,
+   "runup_n": 10,
+   "sym": "PSCT",
+   "why": "sector"
+  },
+  {
+   "closed": false,
+   "day": 20100407,
+   "group": "comms_media",
+   "runup": -0.02693019467744473,
+   "runup_n": 3,
+   "sym": "PSCU",
+   "why": "sector"
+  },
+  {
+   "closed": false,
+   "day": 20081121,
+   "group": "real_estate",
+   "runup": -0.04398403609261792,
+   "runup_n": 9,
+   "sym": "PSR",
+   "why": "sector"
+  },
+  {
+   "closed": false,
+   "day": 20090701,
+   "group": "financials",
+   "runup": -0.052714803191576745,
+   "runup_n": 14,
+   "sym": "QABA",
+   "why": "sector"
+  },
+  {
+   "closed": false,
+   "day": 20180905,
+   "group": "cloud_data",
+   "runup": 0.07538048315739643,
+   "runup_n": 4,
+   "sym": "QTUM",
+   "why": "thematic"
+  },
+  {
+   "closed": false,
+   "day": 20081015,
+   "group": "innovation",
+   "runup": -0.08337766867655794,
+   "runup_n": 3,
+   "sym": "RBLD",
+   "why": "thematic"
+  },
+  {
+   "closed": false,
+   "day": 20080509,
+   "group": "real_estate",
+   "runup": -0.17484884183008156,
+   "runup_n": 4,
+   "sym": "RDOG",
+   "why": "sector"
+  },
+  {
+   "closed": false,
+   "day": 20161107,
+   "group": "real_estate",
+   "runup": -0.0127886020065488,
+   "runup_n": 16,
+   "sym": "REM",
+   "why": "sector"
+  },
+  {
+   "closed": false,
+   "day": 20150528,
+   "group": "clean_energy",
+   "runup": -0.11035345806406405,
+   "runup_n": 4,
+   "sym": "RNRG",
+   "why": "thematic"
+  },
+  {
+   "closed": false,
+   "day": 20180222,
+   "group": "ai_robotics",
+   "runup": 0.1345504584336453,
+   "runup_n": 3,
+   "sym": "ROBT",
+   "why": "thematic"
+  },
+  {
+   "closed": false,
+   "day": 20181107,
+   "group": "comms_media",
+   "runup": -0.06577543941303238,
+   "runup_n": 6,
+   "sym": "RSPC",
+   "why": "sector"
+  },
+  {
+   "closed": false,
+   "day": 20150814,
+   "group": "real_estate",
+   "runup": 0.011218872508798161,
+   "runup_n": 12,
+   "sym": "RSPR",
+   "why": "sector"
+  },
+  {
+   "closed": false,
+   "day": 20160502,
+   "group": "consumer",
+   "runup": 0.045407773495215596,
+   "runup_n": 17,
+   "sym": "RTH",
+   "why": "sector"
+  },
+  {
+   "closed": false,
+   "day": 20141231,
+   "group": "innovation",
+   "runup": -0.14667321793518653,
+   "runup_n": 5,
+   "sym": "SBIO",
+   "why": "thematic"
+  },
+  {
+   "closed": false,
+   "day": 20110113,
+   "group": "real_estate",
+   "runup": 0.0805512981423521,
+   "runup_n": 11,
+   "sym": "SCHH",
+   "why": "sector"
+  },
+  {
+   "closed": false,
+   "day": 20150331,
+   "group": "materials_mining",
+   "runup": -0.2525283501316963,
+   "runup_n": 16,
+   "sym": "SGDJ",
+   "why": "sector"
+  },
+  {
+   "closed": false,
+   "day": 20140715,
+   "group": "materials_mining",
+   "runup": 0.03894728600755347,
+   "runup_n": 15,
+   "sym": "SGDM",
+   "why": "sector"
+  },
+  {
+   "closed": false,
+   "day": 20160308,
+   "group": "consumer_trends",
+   "runup": null,
+   "runup_n": 0,
+   "sym": "SHE",
+   "why": "thematic"
+  },
+  {
+   "closed": false,
+   "day": 20100420,
+   "group": "materials_mining",
+   "runup": 0.36188168182920005,
+   "runup_n": 9,
+   "sym": "SIL",
+   "why": "sector"
+  },
+  {
+   "closed": false,
+   "day": 20121129,
+   "group": "materials_mining",
+   "runup": -0.16052332362724314,
+   "runup_n": 14,
+   "sym": "SILJ",
+   "why": "sector"
+  },
+  {
+   "closed": false,
+   "day": 20171227,
+   "group": "ai_robotics",
+   "runup": 0.11942470644749086,
+   "runup_n": 3,
+   "sym": "SIMS",
+   "why": "thematic"
+  },
+  {
+   "closed": false,
+   "day": 20110706,
+   "group": "cloud_data",
+   "runup": 0.14747427510360722,
+   "runup_n": 2,
+   "sym": "SKYY",
+   "why": "thematic"
+  },
+  {
+   "closed": false,
+   "day": 20160502,
+   "group": "semis",
+   "runup": -0.03271340360165409,
+   "runup_n": 3,
+   "sym": "SMH",
+   "why": "sector"
+  },
+  {
+   "closed": false,
+   "day": 20160916,
+   "group": "cloud_data",
+   "runup": 0.015160944587929936,
+   "runup_n": 3,
+   "sym": "SNSR",
+   "why": "thematic"
+  },
+  {
+   "closed": false,
+   "day": 20111115,
+   "group": "internet_ecommerce",
+   "runup": -0.02676928197136963,
+   "runup_n": 2,
+   "sym": "SOCL",
+   "why": "thematic"
+  },
+  {
+   "closed": false,
+   "day": 20191218,
+   "group": "values_religious",
+   "runup": -0.004726107586760175,
+   "runup_n": 1,
+   "sym": "SPUS",
+   "why": "thematic"
+  },
+  {
+   "closed": false,
+   "day": 20150318,
+   "group": "real_estate",
+   "runup": 0.03767823691470956,
+   "runup_n": 12,
+   "sym": "SRET",
+   "why": "sector"
+  },
+  {
+   "closed": false,
+   "day": 20180516,
+   "group": "infrastructure_theme",
+   "runup": -0.11840188650293965,
+   "runup_n": 6,
+   "sym": "SRVR",
+   "why": "thematic"
+  },
+  {
+   "closed": false,
+   "day": 20080415,
+   "group": "clean_energy",
+   "runup": 0.14972954936765503,
+   "runup_n": 2,
+   "sym": "TAN",
+   "why": "thematic"
+  },
+  {
+   "closed": false,
+   "day": 20120814,
+   "group": "tech",
+   "runup": -0.025263949042158864,
+   "runup_n": 11,
+   "sym": "TDIV",
+   "why": "sector"
+  },
+  {
+   "closed": false,
+   "day": 20191107,
+   "group": "tech",
+   "runup": 0.046331813638255094,
+   "runup_n": 14,
+   "sym": "TDV",
+   "why": "sector"
+  },
+  {
+   "closed": false,
+   "day": 20170321,
+   "group": "energy",
+   "runup": 0.09697659760947434,
+   "runup_n": 24,
+   "sym": "TPYP",
+   "why": "sector"
+  },
+  {
+   "closed": false,
+   "day": 20090729,
+   "group": "ev_battery",
+   "runup": null,
+   "runup_n": 0,
+   "sym": "TPZ",
+   "why": "thematic"
+  },
+  {
+   "closed": false,
+   "day": 20190411,
+   "group": "space_drones",
+   "runup": null,
+   "runup_n": 0,
+   "sym": "UFO",
+   "why": "thematic"
+  },
+  {
+   "closed": false,
+   "day": 20190305,
+   "group": "space_drones",
+   "runup": null,
+   "runup_n": 0,
+   "sym": "UFOX",
+   "why": "thematic"
+  },
+  {
+   "closed": false,
+   "day": 20101105,
+   "group": "resources_theme",
+   "runup": 0.005759971071758407,
+   "runup_n": 4,
+   "sym": "URA",
+   "why": "thematic"
+  },
+  {
+   "closed": false,
+   "day": 20191204,
+   "group": "resources_theme",
+   "runup": -0.10069586498915928,
+   "runup_n": 6,
+   "sym": "URNM",
+   "why": "thematic"
+  },
+  {
+   "closed": false,
+   "day": 20171213,
+   "group": "infrastructure_theme",
+   "runup": -0.18368778120078688,
+   "runup_n": 5,
+   "sym": "USAI",
+   "why": "thematic"
+  },
+  {
+   "closed": false,
+   "day": 20150924,
+   "group": "utilities",
+   "runup": -0.028396517519017235,
+   "runup_n": 7,
+   "sym": "UTES",
+   "why": "sector"
+  },
+  {
+   "closed": false,
+   "day": 20120202,
+   "group": "resources_theme",
+   "runup": -0.21524318685452098,
+   "runup_n": 5,
+   "sym": "VEGI",
+   "why": "thematic"
+  },
+  {
+   "closed": false,
+   "day": 20190910,
+   "group": "consumer_trends",
+   "runup": 0.01572379656443945,
+   "runup_n": 3,
+   "sym": "VEGN",
+   "why": "thematic"
+  },
+  {
+   "closed": false,
+   "day": 20190906,
+   "group": "cloud_data",
+   "runup": -0.06633681422041646,
+   "runup_n": 4,
+   "sym": "WCLD",
+   "why": "thematic"
+  },
+  {
+   "closed": false,
+   "day": 20180828,
+   "group": "consumer_trends",
+   "runup": 0.039144407061268316,
+   "runup_n": 2,
+   "sym": "WOMN",
+   "why": "thematic"
+  },
+  {
+   "closed": false,
+   "day": 20110929,
+   "group": "industrials_transport",
+   "runup": -0.006414915122687696,
+   "runup_n": 12,
+   "sym": "XAR",
+   "why": "sector"
+  },
+  {
+   "closed": false,
+   "day": 20110127,
+   "group": "healthcare_biotech",
+   "runup": 0.026139009168921045,
+   "runup_n": 15,
+   "sym": "XHE",
+   "why": "sector"
+  },
+  {
+   "closed": false,
+   "day": 20110929,
+   "group": "healthcare_biotech",
+   "runup": 0.0747037329321501,
+   "runup_n": 16,
+   "sym": "XHS",
+   "why": "sector"
+  },
+  {
+   "closed": false,
+   "day": 20160114,
+   "group": "innovation",
+   "runup": 0.08265706124477962,
+   "runup_n": 8,
+   "sym": "XITK",
+   "why": "thematic"
+  },
+  {
+   "closed": false,
+   "day": 20180619,
+   "group": "comms_media",
+   "runup": -0.1645462986892654,
+   "runup_n": 6,
+   "sym": "XLC",
+   "why": "sector"
+  },
+  {
+   "closed": false,
+   "day": 20151008,
+   "group": "real_estate",
+   "runup": 0.10907734526816322,
+   "runup_n": 12,
+   "sym": "XLRE",
+   "why": "sector"
+  },
+  {
+   "closed": false,
+   "day": 20110929,
+   "group": "tech",
+   "runup": 0.009779017946282765,
+   "runup_n": 11,
+   "sym": "XSW",
+   "why": "sector"
+  },
+  {
+   "closed": false,
+   "day": 20150324,
+   "group": "innovation",
+   "runup": -0.12027048635571388,
+   "runup_n": 5,
+   "sym": "XT",
+   "why": "thematic"
+  },
+  {
+   "closed": false,
+   "day": 20110127,
+   "group": "comms_media",
+   "runup": 0.107625971686882,
+   "runup_n": 3,
+   "sym": "XTL",
+   "why": "sector"
+  },
+  {
+   "closed": false,
+   "day": 20110127,
+   "group": "industrials_transport",
+   "runup": 0.06498438696912895,
+   "runup_n": 11,
+   "sym": "XTN",
+   "why": "sector"
+  },
+  {
+   "closed": false,
+   "day": 20190418,
+   "group": "cannabis",
+   "runup": null,
+   "runup_n": 0,
+   "sym": "YOLO",
+   "why": "thematic"
+  }
+ ]
+}
