@@ -1,0 +1,39 @@
+{
+ "period": [
+  "2016-12-01",
+  "2026-11-30"
+ ],
+ "hold_spy": {
+  "growth_pct_yr": 14.619936515474086,
+  "end_2000": 7793.819730386515,
+  "worst_drop_pct": -33.69981346090809,
+  "sharpe": 0.8061701196585778
+ },
+ "tbills": {
+  "growth_pct_yr": 2.5074618720166475,
+  "end_2000": 2560.0199822564477,
+  "worst_drop_pct": -0.00010958904109736878,
+  "sharpe": NaN
+ },
+ "hold_ief": {
+  "growth_pct_yr": 1.0078658109774485,
+  "end_2000": 2210.2616366596644,
+  "worst_drop_pct": -23.92453144600305,
+  "sharpe": -0.19339590652169097
+ },
+ "sixty_forty": {
+  "growth_pct_yr": 9.29735755923058,
+  "end_2000": 4851.7779357322115,
+  "worst_drop_pct": -21.284250177258222,
+  "sharpe": 0.6907455079748622
+ },
+ "btc": {
+  "from": "2016-11-30",
+  "to": "2026-11-30",
+  "growth_pct_yr": 55.05543374716335,
+  "end_2000": 160560.6565318927,
+  "worst_drop_pct": -83.78314303412512
+ },
+ "sol_staking_note": "about 5% a year paid in SOL (from the brief); the dollar result depends on SOL's price",
+ "memecoin_rule_note": "about -5% a trade (from the brief; not recomputed): ~$1,550 after 5 trades, ~$1,200 after 10"
+}
