@@ -1,0 +1,82 @@
+{
+ "SPY": {
+  "rows": 2513,
+  "first": "2016-11-30",
+  "last": "2026-11-30",
+  "gaps_over_5_days": [],
+  "max_abs_price_move_pct": 10.942373384821035,
+  "moves_beyond_limit_unexplained": [],
+  "dividends_in_span": 40,
+  "dividends_expected": 40.0
+ },
+ "IEF": {
+  "rows": 2513,
+  "first": "2016-11-30",
+  "last": "2026-11-30",
+  "gaps_over_5_days": [],
+  "max_abs_price_move_pct": 2.641670217298686,
+  "moves_beyond_limit_unexplained": [],
+  "dividends_in_span": 120,
+  "dividends_expected": 120.0
+ },
+ "TLT": {
+  "rows": 2513,
+  "first": "2016-11-30",
+  "last": "2026-11-30",
+  "gaps_over_5_days": [],
+  "max_abs_price_move_pct": 7.519557593741566,
+  "moves_beyond_limit_unexplained": [],
+  "dividends_in_span": 120,
+  "dividends_expected": 120.0
+ },
+ "shared_dates_share": 1.0,
+ "spy_div_yahoo_vs_stockanalysis": {
+  "stockanalysis_rows": 20,
+  "common_ex_dates": 20,
+  "sa_dates_missing_in_yahoo": [],
+  "max_rel_gap": 0.0020960261056079954
+ },
+ "treasury_4w": {
+  "rows": 2727,
+  "first": "2016-01-04",
+  "last": "2026-11-30",
+  "gaps_over_7_days": []
+ },
+ "gsw": {
+  "rows": 13787,
+  "first": "1971-08-16",
+  "last": "2026-11-20",
+  "median_abs_par_price_error": 1.2936623589587803e-06,
+  "p99_abs_par_price_error": 4.360809769893281e-06,
+  "max_abs_daily_return_pct": 4.911798540109058
+ },
+ "french": {
+  "rows": 26338,
+  "first": "1926-07-01",
+  "last": "2026-09-30"
+ },
+ "overlap": {
+  "days": 2470,
+  "first": "2016-12-01",
+  "last": "2026-09-30",
+  "corr_market_vs_spy": 0.9946607200938846,
+  "corr_gsw10_vs_ief": 0.9613051369113031,
+  "corr_rf_vs_tbill": 0.6685883819541054,
+  "monthly_mean_abs_gap_stock_pts": 0.3722469121889997,
+  "monthly_mean_abs_gap_bond_pts": 0.2842671271757229,
+  "monthly_corr_signal_inputs_stock": 0.9951049518231823,
+  "monthly_corr_signal_inputs_bond": 0.9911538489872135
+ },
+ "scored_frame": {
+  "rows": 2512,
+  "first": "2016-12-01",
+  "last": "2026-11-30",
+  "nan_cells": 0
+ },
+ "btc": {
+  "rows": 3682,
+  "first": "2016-11-01",
+  "last": "2026-11-30"
+ },
+ "stop": []
+}

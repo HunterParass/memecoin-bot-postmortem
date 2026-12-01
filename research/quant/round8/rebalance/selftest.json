@@ -1,0 +1,24 @@
+{
+ "mechanics": "ok",
+ "null": {
+  "worlds": 200,
+  "events_mean": 35.665,
+  "share_p_boot_under_0.05": 0.045,
+  "share_p_rand_under_0.05": 0.055,
+  "share_pass_bar_0.01_both": 0.015
+ },
+ "planted_0.5pct_a_window": {
+  "worlds": 100,
+  "events_mean": 35.82,
+  "share_p_boot_under_0.05": 0.24,
+  "share_p_rand_under_0.05": 0.29,
+  "share_pass_bar_0.01_both": 0.07
+ },
+ "planted_1pct_a_window": {
+  "worlds": 100,
+  "events_mean": 35.17,
+  "share_p_boot_under_0.05": 0.67,
+  "share_p_rand_under_0.05": 0.76,
+  "share_pass_bar_0.01_both": 0.39
+ }
+}
