@@ -1,6 +1,6 @@
 # The Treasury auction cycle with plain bond ETFs: plan (Dec 1, 2026)
 
-Written Dec 1, 2026, 02:57-03:20 UTC and committed before any ETF price, dividend, yield or T-bill rate was
+Written Dec 1, 2026, about 02:50-02:58 UTC and committed (c509d0c, 02:58) before any ETF price, dividend, yield or T-bill rate was
 downloaded or read. Before writing it I read: the paper (below), one row of the auction API's field list (to get the
 field names right) and the two fund pages' cost facts (spread, fee, duration). Later changes go in the Amendments
 table at the end, with the time and whether they were decided before any of their data was read.
@@ -200,3 +200,7 @@ and rerun commands. If something passes, a sketch of a forward paper test (propo
 
 | When (UTC) | Change | Before any of its data was read? |
 |---|---|---|
+| Dec 1, 03:02 | **1. Auction terms.** The API's `original_security_term` names the older security an auction reopened, not the auction's cycle: e.g. 2-year auctions in 2015-2017 that reopened old 5- and 7-year notes, a 5-year auction in 2013 that reopened a 7-year note, and 30-year bonds issued as "29-Year 9-Month" in 2007-2008. The term now comes from the auction's own `security_term`, rounded up to the standard term it is within a year of ("9-Year 10-Month" is 10, "1-Year 11-Month" is 2). With this, each term has the expected 12 auctions a year. The Oct 2008 crisis reopenings of older notes with 6-7 years left count as 7-year auctions (real supply). | Yes: no price, yield, rate or auction result had been downloaded. |
+| Dec 1, 03:02 | **2. Tiny auctions dropped.** Two $25-million "auctions" (10-year, 2019-06-21; 20-year, 2021-12-02) are not market supply; offerings under $1 billion are not counted. | Yes: same. |
+| Dec 1, 03:02 | **3. TreasuryDirect.** Its date-range search answered HTTP 500; its `auctioned` (Note, Bond; 75 days), `announced` (40 days) and `upcoming` lists were used instead. They add the 10 auctions of Oct 26 - Nov 25, 2026 (with amounts) and the scheduled Dec 7, 8 and 10 auctions (amounts not yet announced: A5 uses the last same-term amount, as planned). The auction date there is `competitiveAuctionCloseDate`. | Yes: same. |
+
