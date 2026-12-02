@@ -1,5 +1,9 @@
 # memebot
 
+> **This project is finished.** Start with [FINAL_VERDICT.md](FINAL_VERDICT.md): what was built, the 120+ tests and
+> what they showed (the bot lost about 5% a trade on paper, and nothing tested beat simply holding after costs).
+> Everything below describes the bot as it was built. No real money was ever traded.
+
 A risk-first Solana memecoin trading bot. It watches new and trending tokens, rejects scams with
 hard safety filters, scores what's left, enters only when the expected move beats trading costs,
 and manages every position with automatic exits and account-level circuit breakers.
