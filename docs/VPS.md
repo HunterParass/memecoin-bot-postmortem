@@ -44,8 +44,8 @@ ClaudeBot. Permissions: Contents → Read-only. Copy the token, then:
 
 ```
 su - memebot
-git clone -b claude/eager-volta-xefnr7 https://github.com/HunterParass/ClaudeBot.git
-cd ClaudeBot
+git clone https://github.com/HunterParass/memecoin-bot-postmortem.git
+cd memecoin-bot-postmortem
 python3 -m venv .venv
 . .venv/bin/activate
 pip install -e ".[all]"

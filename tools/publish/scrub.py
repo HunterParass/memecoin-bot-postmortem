@@ -75,6 +75,7 @@ def main() -> int:
     ap.add_argument("--name", required=True, help="the owner's name as it should appear on every commit")
     ap.add_argument("--email", required=True, help="the owner's GitHub no-reply address")
     ap.add_argument("--keep-health-notes", action="store_true", help="don't replace the health term")
+    ap.add_argument("--only-main", action="store_true", help="publish only main (drop the old side branches)")
     a = ap.parse_args()
     try:
         import git_filter_repo as fr
@@ -131,6 +132,11 @@ def main() -> int:
     if f"refs/heads/{WORK_BRANCH}" in refs:
         subprocess.run(["git", "-C", str(repo), "branch", "-m", WORK_BRANCH, "main"], check=True)
         subprocess.run(["git", "-C", str(repo), "symbolic-ref", "HEAD", "refs/heads/main"], check=True)
+    if a.only_main:
+        for r in subprocess.run(["git", "-C", str(repo), "for-each-ref", "--format=%(refname)", "refs/heads/"],
+                                capture_output=True, check=False, text=True).stdout.split():
+            if r != "refs/heads/main":
+                subprocess.run(["git", "-C", str(repo), "update-ref", "-d", r], check=True)
     # nothing from the old history may stay reachable in this copy
     subprocess.run(["git", "-C", str(repo), "reflog", "expire", "--expire=now", "--all"], check=True)
     subprocess.run(["git", "-C", str(repo), "gc", "--prune=now", "--quiet"], check=True)

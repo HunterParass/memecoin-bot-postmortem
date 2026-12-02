@@ -174,10 +174,9 @@ window, type `cmd` first to switch. Every time you come back: `cd %USERPROFILE%\
 `.venv\Scripts\activate` (the prompt shows `(.venv)` when it worked).
 
 ```bash
-# 1. get the code (all the work so far is on this branch)
-git clone https://github.com/HunterParass/ClaudeBot.git
-cd ClaudeBot
-git checkout claude/eager-volta-xefnr7
+# 1. get the code
+git clone https://github.com/HunterParass/memecoin-bot-postmortem.git
+cd memecoin-bot-postmortem
 
 # 2. create an isolated Python environment and install
 python3 -m venv .venv              # Windows: python -m venv .venv (Python 3.11+)

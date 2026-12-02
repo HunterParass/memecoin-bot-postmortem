@@ -27,7 +27,10 @@ Three tools, used in this order. Nothing here pushes or uploads anything by itse
   and two others). `verify.py` allows them there only when they look fake. If GitHub's push protection still flags
   one when pushing, it's one of these fakes: mark it as "used in tests".
 
-## Publishing the repository (do this once)
+## Publishing the repository
+
+Published Dec 2, 2026: https://github.com/HunterParass/memecoin-bot-postmortem (`main` only). To refresh it, rerun
+step 3 below: `push --mirror` replaces the public copy with a new scrub of the private repository.
 
 1. On GitHub, create a **new, empty, public** repository (no README, no licence, no .gitignore).
    - Don't make the existing private repository public: its old, unscrubbed commits could stay reachable there.
@@ -37,8 +40,9 @@ Three tools, used in this order. Nothing here pushes or uploads anything by itse
 
    ```
    pip install git-filter-repo
-   python3 tools/publish/scrub.py --source <private repo URL> --out <folder> --name "Your Name" --email <no-reply>
-   python3 tools/publish/verify.py <folder>/repo.git --owner-email <no-reply>
+   python3 tools/publish/scrub.py --source <private repo URL> --out <folder> --name "Your Name" --email <no-reply> \
+       --keep-health-notes --only-main        # the Dec 2 choices
+   python3 tools/publish/verify.py <folder>/repo.git --owner-email <no-reply> --allow-health-notes
    git -C <folder>/repo.git push --mirror <new public repo URL>
    ```
 
