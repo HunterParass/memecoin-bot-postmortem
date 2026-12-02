@@ -64,6 +64,22 @@ tests (`research/EXPOSURE_LOG.md` lists every exposure).
 listings (final read Dec 2030), SOL staking routes (Jun 2027), BTC outside US stock hours (Dec 2027), SPY's 200-day
 line and volatility-targeted QQQ (2033), closed-end fund rule 3 with a monthly recorder that keeps dead funds (2037),
 and crypto 30-day momentum long/short (2028). Most have low power; they were registered because they cost nothing.
+The project no longer runs them (see "Status" below), but every one except the CEF test uses only public data and
+its read script is in the repository, so anyone can run a read on its date.
+
+## Status: closed (December 2026), with some work left unfinished
+
+The project ended on Dec 2, 2026, and the bot was stopped soon after. Left open:
+
+- **The bot's own locked tests won't be read.** Certification test 3 (window Oct 31, 2026 - Jan 29, 2027) and the six
+  frozen order-flow skips (`research/quant/round9/flowtest/`, due from Jan 30, 2027) needed the bot to keep
+  recording. Their frozen plans and read scripts stay here for anyone with similar data.
+- **Recorders stopped:** the farm paper test (55 of its 80 coins, no verdict), the A1 weekly scan (no verdict) and the
+  monthly closed-end fund recorder (one snapshot, Nov 2026). Without the monthly snapshots, the CEF forward test
+  can't be read as registered.
+- **Ideas never tested:** odd-lot priority in cash tender offers (the outside review's strongest untested idea; our
+  CEF event study sold in the market and never tendered), emerging-market currency carry, a Solana CEX-DEX price-gap
+  recorder, and a betting-exchange version of the sports test.
 
 ## Lessons
 
