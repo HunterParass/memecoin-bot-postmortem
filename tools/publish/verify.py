@@ -52,8 +52,9 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("repo")
     ap.add_argument("--owner-email", help="every commit's author and committer must be this address")
+    ap.add_argument("--allow-health-notes", action="store_true", help="the owner chose to keep the health term")
     a = ap.parse_args()
-    rx = {k: re.compile(v) for k, v in BLOCK.items()}
+    rx = {k: re.compile(v) for k, v in BLOCK.items() if not (a.allow_health_notes and k == "health_term_in_notes")}
     fails = collections.defaultdict(collections.Counter)
 
     # 1. paths ever present
@@ -61,7 +62,7 @@ def main() -> int:
     for p in set(names.split("\n")):
         if p.startswith("Second" + "Brain/"):
             fails["notes_vault_path"][p] += 1
-        if ("i-have-" + H.lower()) in p:
+        if ("i-have-" + H.lower()) in p and not a.allow_health_notes:
             fails["health_term_in_notes"][p] += 1
 
     # 2. every blob

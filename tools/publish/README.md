@@ -18,7 +18,8 @@ Three tools, used in this order. Nothing here pushes or uploads anything by itse
 - **Replaced in every text file and commit message:**
   - a Windows user folder name becomes `you` (one test);
   - a private-network example address becomes `100.64.12.34` (two tests);
-  - a health term in the project notes becomes "short-answer". Use `--keep-health-notes` to leave it.
+  - a health term in the project notes becomes "short-answer", unless `--keep-health-notes` (the owner chose to
+    keep it on Dec 2, so the published copy uses `--keep-health-notes` and `verify.py --allow-health-notes`).
 - **Kept as is:** everything else, including `ideas.md`, `Ideas.txt`, the research folders, `research/EXPOSURE_LOG.md`
   and the farm-test and A1 records.
 - **Never in the repository:** `.env` (no commit ever held it) and the journal (`data/`, ignored).

@@ -83,6 +83,10 @@ and crypto 30-day momentum long/short (2028). Most have low power; they were reg
 - Some studies used Slinky21's Pumpfun_v2_dataset on Hugging Face (CC BY 4.0): "Data provided by [Slink21].
   Pumpfun Solana Dataset (2026)."
 
+## Licence
+
+Code: MIT (`LICENSE`). Documents and data: CC BY 4.0 (credit this repository).
+
 ## How this was made
 
 One person directed it; an AI coding and research assistant wrote most of the code and ran the studies (the
