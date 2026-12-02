@@ -114,7 +114,7 @@ def main() -> int:
         tag.message = apply(tag.message)
 
     drops = DROP_PATHS + ([SKILL_DIR] if health else [])
-    argv = ["--force", "--invert-paths"]
+    argv = ["--force", "--prune-empty", "never", "--invert-paths"]   # keep every commit, even emptied ones
     for p in drops:
         argv += ["--path", p]
     args = fr.FilteringOptions.parse_args(argv)
