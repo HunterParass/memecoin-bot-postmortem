@@ -1,0 +1,132 @@
+{
+ "day": "2026-12-01",
+ "recorded_at": 1796172579.206937,
+ "agent_txs": 16241,
+ "picks": 24,
+ "calls": 75,
+ "coins": [
+  {
+   "mint": "Cd5pAA8sCK8N1SuDfEnVaVzVaK4XTcKY3hoMCKQVpump",
+   "pool": "JDJPofc2KP6Hkxu53apVG7JrJpdKtCaCCcvnFC4CpTcH",
+   "curve_sigs": 1000,
+   "kind": "organic"
+  },
+  {
+   "mint": "GJqW1n7YM6dHP9s47a9qr84Sh4xQCAGhwe2UMMh7Px1r",
+   "pool": "4k1icDakYrkuHRjddGgQqCuSc6B8AdArNrp2RYFc9Ko9",
+   "curve_sigs": 1000,
+   "kind": "organic"
+  },
+  {
+   "kind": "not_sol"
+  },
+  {
+   "kind": "not_sol"
+  },
+  {
+   "mint": "DW6ckppD9YwHhU6bM9CV3efDMFLHn6uFnwiER1iNpump",
+   "pool": "DstWDerpiz25dfFbsiiJvjYDtmsX6ZH5kWAV5iHmjppY",
+   "curve_sigs": 1000,
+   "kind": "organic"
+  },
+  {
+   "mint": "H4JxFw816cH3XhRHBZPBhceaCKmphq3doDuEkahHpump",
+   "pool": "G1euYUBNWGz9gUn5jmrtMxLA7pNQMgyQA9tzsrqEsuXV",
+   "curve_sigs": 1000,
+   "kind": "organic"
+  },
+  {
+   "mint": "Fe3q2LFJxNNxmavugUYZB1ooEf1w1z9SXhWw9gaxuMp8",
+   "pool": "26sBFu6wCNdFKYviAVK8rCr9TqH3q956BwWyyrdHCJdy",
+   "curve_sigs": 1000,
+   "kind": "organic"
+  },
+  {
+   "mint": "DYA6YyiT9SYAGDfwZkDYxkudANADgMwDK716gfLJpump",
+   "pool": "5Tgnr5bRsdLuADNJ9sY9qMYEFftRTfmpiEh4pU6fLUeB",
+   "curve_sigs": 1000,
+   "kind": "organic"
+  },
+  {
+   "kind": "not_sol"
+  },
+  {
+   "mint": "A2QifyuzvWEshHRLJwGNzugKXUvQkUcVdLVZF42Zpump",
+   "pool": "4PHwWKPEgfK7KY1t8ZSeB7Fmo8PfhLsQTT9V9N27oAM4",
+   "curve_sigs": 305,
+   "kind": "organic"
+  },
+  {
+   "mint": "FBisTdQ31hdzTXJ5urJWMY41UrNMLdHhnNRrMYyRpump",
+   "pool": "DxddnAnrB3xsJHRuZv2PPWQoxHyDRFRcNmY2cuvR4XMp",
+   "curve_sigs": 175,
+   "kind": "organic"
+  },
+  {
+   "mint": "4mcKLGAfSWp3bu2xmtsTmtnxiDrfAeoQFdCmo3cxpump",
+   "pool": "EcY6ogkBY2TZgoQkT9BdKPkwrG6RomYLhkqPHQgrbYrx",
+   "curve_sigs": 379,
+   "kind": "organic"
+  },
+  {
+   "mint": "7YbPUuuEMWRKyHUCJXCjzXgVCuxCirTCydB6BTtGpump",
+   "pool": "DFYe1qA1rMdmAZuFjraL2LwC2enSyJdBLrKAcSAXtU5Z",
+   "curve_sigs": 1000,
+   "kind": "organic"
+  },
+  {
+   "mint": "5cbHiHtyZ415TY22fFqWRFhX8Hr8y3vCzdfxUtzvpump",
+   "pool": "42xK18Jd1jw3ugUSj8M1FmBGf1HuswRqpyYfPJHLLuY7",
+   "curve_sigs": 939,
+   "kind": "organic"
+  },
+  {
+   "kind": "not_sol"
+  },
+  {
+   "kind": "not_sol"
+  },
+  {
+   "mint": "W73By9bdVQDA2N6HbYyCr68LHMxt1bUswqpaf9Qpump",
+   "pool": "A452w5TdQoZVo733sFYnKUBVVR4saXMFFj4z7XX6KGBK",
+   "curve_sigs": 1000,
+   "kind": "organic"
+  },
+  {
+   "mint": "4uELySf2J2RWzPVTFFMxiqgoqeMqh6gWLhYzoaZ9pump",
+   "pool": "DzNHgAPv4CLqrhGF9JNZewDjNMYY7T4NQgvYswLAmh5z",
+   "curve_sigs": 1000,
+   "kind": "organic"
+  },
+  {
+   "mint": "7JPfWpinqiDHikrUfCaSFcFLTeGNnYwpMzZeCEoLpump",
+   "pool": "7kkga8NATqzcPgdWp4rSsP4QkVrcQeDrVzveVhAxZRBP",
+   "curve_sigs": 1000,
+   "kind": "organic"
+  },
+  {
+   "mint": "XU4fxTeiXpP6UkqXra1UpCNhYxHuDvLyD8U8yStpump",
+   "pool": "614AEQg7rSsEeCB98iGpczTy1B3ztuMNc3Cr8TDCnY8P",
+   "curve_sigs": 1000,
+   "kind": "organic"
+  },
+  {
+   "mint": "EJS9MtPTos4Jqf3kuRBWByFysDfTEQNsTGqc7jDM2H3y",
+   "pool": "Cf8PMWkGggsQsR7Bii8TZExR1vHJXfjhfUnPPXTd5Bgd",
+   "curve_sigs": 247,
+   "kind": "organic"
+  },
+  {
+   "mint": "9Rt4uTek8dvJwXwYrs7vLUo3zYCDkghQyRWTikGdpump",
+   "pool": "8dCAXnZp1VWK8zEAvdy2ofMAmTY2nMFLXbKwEh21bdxn",
+   "curve_sigs": 236,
+   "kind": "organic"
+  },
+  {
+   "kind": "not_sol"
+  },
+  {
+   "kind": "not_sol"
+  }
+ ]
+}
