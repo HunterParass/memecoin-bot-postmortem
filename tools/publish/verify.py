@@ -44,7 +44,7 @@ FAKE_LOOK = re.compile(r"(?i)x{4,}|fake|test|dummy|example|abc|1234|0000|aaaa|re
 
 
 def git(repo, *args, inp=None):
-    return subprocess.run(["git", "-C", repo, *args], input=inp, capture_output=True, text=inp is not None or True,
+    return subprocess.run(["git", "-C", repo, *args], input=inp, capture_output=True, check=False, text=inp is not None or True,
                           errors="replace").stdout
 
 

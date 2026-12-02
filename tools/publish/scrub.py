@@ -40,9 +40,9 @@ TEXT_RULES = [
 ]
 HEALTH_RULES = [
     (re.compile((H + " MODE").encode()), b"SHORT-ANSWER MODE"),
-    (re.compile((H.lower() + " mode").encode(), re.I), b"short-answer mode"),
-    (re.compile(("i-have-" + H.lower()).encode(), re.I), b"short-answers"),
-    (re.compile(("ayghri/short-answers").encode()), b"a short-answer skill"),
+    (re.compile((H.lower() + " mode").encode(), re.IGNORECASE), b"short-answer mode"),
+    (re.compile(("i-have-" + H.lower()).encode(), re.IGNORECASE), b"short-answers"),
+    (re.compile(b"ayghri/short-answers"), b"a short-answer skill"),
     (re.compile((r"\b" + H + r"(?:[- ]style|[- ]friendly)?\b").encode()), b"short-answer"),
 ]
 
@@ -88,11 +88,11 @@ def main() -> int:
     if repo.exists():
         shutil.rmtree(repo)
     subprocess.run(["git", "clone", "--quiet", "--mirror", a.source, str(repo)], check=True)
-    shallow = subprocess.run(["git", "-C", str(repo), "rev-parse", "--is-shallow-repository"], capture_output=True,
+    shallow = subprocess.run(["git", "-C", str(repo), "rev-parse", "--is-shallow-repository"], capture_output=True, check=False,
                              text=True).stdout.strip()
     if shallow == "true":
         sys.exit("the source is a shallow clone: use the full repository (its URL) as --source")
-    before = int(subprocess.run(["git", "-C", str(repo), "rev-list", "--all", "--count"], capture_output=True,
+    before = int(subprocess.run(["git", "-C", str(repo), "rev-list", "--all", "--count"], capture_output=True, check=False,
                                 text=True).stdout)
 
     health = not a.keep_health_notes
@@ -126,7 +126,7 @@ def main() -> int:
     finally:
         os.chdir(prev)
     # the working branch becomes main
-    refs = subprocess.run(["git", "-C", str(repo), "for-each-ref", "--format=%(refname)"], capture_output=True,
+    refs = subprocess.run(["git", "-C", str(repo), "for-each-ref", "--format=%(refname)"], capture_output=True, check=False,
                           text=True).stdout.split()
     if f"refs/heads/{WORK_BRANCH}" in refs:
         subprocess.run(["git", "-C", str(repo), "branch", "-m", WORK_BRANCH, "main"], check=True)
@@ -134,9 +134,9 @@ def main() -> int:
     # nothing from the old history may stay reachable in this copy
     subprocess.run(["git", "-C", str(repo), "reflog", "expire", "--expire=now", "--all"], check=True)
     subprocess.run(["git", "-C", str(repo), "gc", "--prune=now", "--quiet"], check=True)
-    after = int(subprocess.run(["git", "-C", str(repo), "rev-list", "--all", "--count"], capture_output=True,
+    after = int(subprocess.run(["git", "-C", str(repo), "rev-list", "--all", "--count"], capture_output=True, check=False,
                                text=True).stdout)
-    main_n = int(subprocess.run(["git", "-C", str(repo), "rev-list", "--count", "main"], capture_output=True,
+    main_n = int(subprocess.run(["git", "-C", str(repo), "rev-list", "--count", "main"], capture_output=True, check=False,
                                 text=True).stdout or 0)
     print(f"commits before {before}, after {after} (main: {main_n}); dropped paths: {', '.join(drops)}")
     print(f"scrubbed mirror: {repo}\nnext: python3 tools/publish/verify.py {repo}")

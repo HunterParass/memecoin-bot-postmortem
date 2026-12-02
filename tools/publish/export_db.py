@@ -28,7 +28,7 @@ import sqlite3
 import sys
 import time
 import zipfile
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 DROP = ["kv", "events", "vault_sweeps", "cold_sweeps", "books_checks", "books_adjustments", "order_attempts"]
@@ -91,7 +91,7 @@ def main() -> int:
         sys.exit(f"{out} is not empty: give a new --out folder")
     out.mkdir(parents=True, exist_ok=True)
     dst = out / "pumpfun_boost_journal.sqlite"
-    cutoff = None if a.all else datetime.strptime(a.until, "%Y-%m-%d").replace(tzinfo=timezone.utc).timestamp()
+    cutoff = None if a.all else datetime.strptime(a.until, "%Y-%m-%d").replace(tzinfo=UTC).timestamp()
 
     print(f"copying {src} ({src.stat().st_size / 1e9:.2f} GB) ...", flush=True)
     s = sqlite3.connect(f"file:{src}?mode=ro", uri=True)
@@ -104,7 +104,7 @@ def main() -> int:
         if t in DROP:
             d.execute(f'DROP TABLE "{t}"')
     d.commit()
-    manifest = {"created_utc": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+    manifest = {"created_utc": datetime.now(UTC).isoformat(timespec="seconds"),
                 "rows_before": None if cutoff is None else a.until, "dropped_tables": [t for t in tables if t in DROP],
                 "tables": {}}
     for t in [t for t in tables if t not in DROP]:
@@ -122,8 +122,8 @@ def main() -> int:
         if "ts" in names and n:
             lo, hi = d.execute(f'SELECT MIN(ts), MAX(ts) FROM "{t}"').fetchone()
             try:
-                rng = [datetime.fromtimestamp(float(lo), timezone.utc).date().isoformat(),
-                       datetime.fromtimestamp(float(hi), timezone.utc).date().isoformat()]
+                rng = [datetime.fromtimestamp(float(lo), UTC).date().isoformat(),
+                       datetime.fromtimestamp(float(hi), UTC).date().isoformat()]
             except (TypeError, ValueError, OSError):
                 rng = None
         manifest["tables"][t] = {"rows": n, "utc_days": rng, "what": DESCRIBE.get(t, "")}
