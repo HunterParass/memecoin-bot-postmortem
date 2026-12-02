@@ -43,7 +43,8 @@ step 3 below: `push --mirror` replaces the public copy with a new scrub of the p
    python3 tools/publish/scrub.py --source <private repo URL> --out <folder> --name "Your Name" --email <no-reply> \
        --keep-health-notes --only-main        # the Dec 2 choices
    python3 tools/publish/verify.py <folder>/repo.git --owner-email <no-reply> --allow-health-notes
-   git -C <folder>/repo.git push --mirror <new public repo URL>
+   git -C <folder>/repo.git push <public repo URL> main:main     # (a --mirror push also deletes refs; the cloud
+                                                                  # session's git proxy refuses deletions)
    ```
 
    It only pushes after `verify.py` prints CLEAN.
